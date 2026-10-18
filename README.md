@@ -150,7 +150,7 @@ docker compose ps
 
 Revisa primero las nuevas revisiones de `backend/alembic/versions/` y sigue el procedimiento de la guía de base de datos. Conserva tus cambios locales y crea un respaldo antes de modificar una base con información que necesites.
 
-### Pruebas
+### Pruebas del backend
 
 El trabajo backend del CI instala `backend/requirements.txt` y ejecuta desde `backend/`:
 
@@ -163,14 +163,16 @@ Este comando no habilita el acceso PostgreSQL; por eso las pruebas que necesitan
 Las pruebas unitarias de la guarda PostgreSQL no requieren una base de datos y pueden ejecutarse en el contenedor backend:
 
 ```sh
-docker compose exec -T backend python -m pytest tests/test_postgres_safety.py -q
-```
+# backend/tests: pruebas unitarias y de seguridad; PostgreSQL queda omitido aquí.
+docker compose -f docker-compose.test.yml run --build --rm -e ACADEX_RUN_POSTGRES_TESTS=0 api-tests python -m pytest tests -q
 
-Las suites PostgreSQL y API usan un Compose separado con una red interna, una base `acadex_test` efímera en `tmpfs` y sin puerto publicado. El servicio `migrate` ejecuta Alembic antes de cada suite; no se conecta al volumen de la aplicación. Ejecuta una suite por proceso:
-
-```sh
-docker compose -f docker-compose.test.yml run --build --rm integration
+# backend/test: pruebas de API.
 docker compose -f docker-compose.test.yml run --build --rm api-tests
+
+# Integración PostgreSQL, por separado.
+docker compose -f docker-compose.test.yml run --build --rm integration
+
+# Detén y elimina contenedores y red de pruebas al terminar.
 docker compose -f docker-compose.test.yml down
 ```
 
