@@ -20,6 +20,7 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Arquitectura](arquitectura.md) | Componentes, comunicación y organización del código |
 | [Modo de mantenimiento](modo-mantenimiento.md) | Activación en Render, aviso de Pages, comprobación y recuperación |
 | [CD coordinado](cd-coordinado.md) | Criterios de publicación, configuración de GitHub y proveedores, verificación de SHA y evidencias |
+| [Plan de implantación](plan-implantacion.md) | Despliegue, configuración, operación y criterios de aceptación de Acadex |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Comandos de validación, entorno de pruebas PostgreSQL y alcance de CI |
 | [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
 | [Smoke de aceptación](smoke-aceptacion.md) | Verificación posterior al despliegue, evidencias y revisión visual |
