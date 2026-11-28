@@ -52,6 +52,7 @@ const tareaGrupal: TareaBackend = {
   id_grupo: 7,
   max_archivos: 5,
   total_archivos: 2,
+  vencida: false,
   cronometro_activo: false,
   tiempo_acumulado: 0,
 };

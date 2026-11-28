@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../hooks/hooks';
 import { fetchPanelData } from '../store/panelSlice';
-import { ModalDetalleTarea } from '../components/tareas/ModalDetalleTarea';
 import type { AppLayoutContext } from '../types/AppLayoutContext';
 import { listarTareas, actualizarTarea, obtenerTarea, type TareaBackend } from '../services/tareas';
 import { listarCategorias, type Categoria } from '../services/categorias';
