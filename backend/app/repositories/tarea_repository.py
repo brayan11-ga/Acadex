@@ -86,6 +86,6 @@ def _orden_por_prioridad():
     return(case((completada,2),(vencida,1), else_=0),
             Tarea.prioridad.desc().nulls_last(),
             case((vencida, Tarea.fecha_entrega)).desc().nulls_last(),
-            Tarea.dificultad_estimada.desc(),
             Tarea.fecha_entrega.asc(),
+            Tarea.dificultad_estimada.desc(),
             )

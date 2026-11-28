@@ -7,9 +7,9 @@ from app.repositories import prioridad_repository
 VENTANA=10
 MIN_HISTORIAL=3
 SEGUNDOS_POR_MINUTOS=60
-UMBRAL_SCORE=[(1.0,5),(0.8,4),(0.6,3),(0.4,2)] #mas 1 punto de la dificultad
-FACTOR_TIEMPO_MIN = 0.5  # el tiempo efectivo nunca baja de la mitad de lo estimado
-FACTOR_TIEMPO_MAX = 3.0  # ni pasa del triple
+UMBRAL_HORAS=[(24,5),(72,4),(168,3),(336,2)] #mas de 14 dias
+UMBRAL_TIEMPO = 0.2  # 20% desviacion del tiempo
+UMBRAL_DIFICULTAD = 1  # 1 punto de sesgo por dificultad
 
 def _minutos_restantes(fecha_entrega,ahora:datetime | None =None)->float:
     if not isinstance(fecha_entrega,datetime):
@@ -17,43 +17,43 @@ def _minutos_restantes(fecha_entrega,ahora:datetime | None =None)->float:
     ahora=ahora or datetime.now(fecha_entrega.tzinfo)
     return (fecha_entrega-ahora).total_seconds()/60
 
-def _valores_efectivos(tiempo_estimado:int, dificultad_estimada:int, historial: list[dict]):
-    muestra=[h for h in historial[:VENTANA] 
-            if h["tiempo_estimado"] and h["tiempo_real"]and h["tiempo_real"]>0
-            ]
-    if len(muestra)<MIN_HISTORIAL:
-        return tiempo_estimado,dificultad_estimada
-
-    factor=(
-        mean(h["tiempo_real"]/SEGUNDOS_POR_MINUTOS for h in muestra)/ mean(h["tiempo_estimado"] for h in muestra)
-    )
-    factor = max(FACTOR_TIEMPO_MIN, min(FACTOR_TIEMPO_MAX, factor))
-    tiempo_efectivo=tiempo_estimado*factor
-
-    con_dif=[h for h in muestra if h["dificultad_real"] is not None]
-    if con_dif:
-        sesgo=(mean(h["dificultad_real"]for h in con_dif)-mean(h["dificultad_estimada"] for h in con_dif)
-        )
-        dificultad_efectiva=max(1, min (5,math.floor(dificultad_estimada + sesgo + 0.5)))
-    else:
-        dificultad_efectiva=dificultad_estimada
-    return tiempo_efectivo, dificultad_efectiva
-
-def calcular_prioridad(fecha_entrega:datetime,tiempo_estimado:int, dificultad_estimada:int,historial:list[dict],es_primera:bool=False,ahora:datetime|None=None,)->int:
-    if es_primera:
-        return 5
-
-    tiempo_ef, dif_ef=_valores_efectivos(tiempo_estimado,dificultad_estimada,historial)
-    restantes=_minutos_restantes(fecha_entrega, ahora)
-
-    if restantes<=tiempo_ef:
-        return 5
-    
-    score=(tiempo_ef/restantes)*(1+dif_ef /10)
-    for minimo, prioridad in UMBRAL_SCORE:
-        if score>=minimo:
+def prioridad_base(minutos_restantes:float)-> int:
+    horas=minutos_restantes /60
+    for limite, prioridad in UMBRAL_HORAS:
+        if horas <= limite:
             return prioridad
     return 1
+
+def _ajuste_historial(historial: list[dict])-> int:
+    muestra=[
+        h for h in historial[:VENTANA]
+        if h ["tiempo_estimado"] and h ["tiempo_real"] and h["tiempo_real"]>0
+    ]
+    if len(muestra)<MIN_HISTORIAL:
+        return 0
+    ratio=(
+        mean(h["tiempo_real"]/SEGUNDOS_POR_MINUTOS for h in muestra)
+        / mean(h["tiempo_estimado"] for h in muestra)
+    )
+    sube=ratio>=1 + UMBRAL_TIEMPO
+    baja=ratio<=1 - UMBRAL_TIEMPO
+    con_dif=[h for h in muestra if h.get("dificultad_real") is not None]
+    if con_dif:
+        sesgo=(mean(h["dificultad_real"] for h in con_dif)
+                - mean(h["dificultad_estimada"] for h in con_dif))
+        sube=sube or sesgo >= UMBRAL_DIFICULTAD
+        baja= baja or sesgo<= -UMBRAL_DIFICULTAD
+    if sube and not baja:
+        return 1
+    if baja and not sube:
+        return -1
+    return 0
+
+def calcular_prioridad(fecha_entrega: datetime, tiempo_estimado: int, dificultad_estimada:int,
+                        historial: list[dict], es_primera: bool=False,
+                        ahora: datetime | None =None)-> int:
+    base= prioridad_base(_minutos_restantes(fecha_entrega,ahora))
+    return max(1, min(5,base+_ajuste_historial(historial)))
 
 def _calcular_para(db,tarea,es_primera=False)->int:
     historial=prioridad_repository.obtener_historial(

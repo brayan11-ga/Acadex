@@ -737,12 +737,15 @@ def listar_tareas_calendario(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tienes permiso para consultar las tareas de este grupo.",
         )
-    return _adjuntar_total_archivos(
-        db,
-        tarea_repository.obtener_tareas_por_rango(
-            db, desde, hasta, id_usuario_actual, id_grupo
-        ),
+    tareas=tarea_repository.obtener_tareas_por_rango(
+        db, desde, hasta, id_usuario_actual, id_grupo
     )
+    prioridad_service.recalcular_visibles(db, tareas)
+    db.commit()
+    tareas= tarea_repository.obtener_tareas_por_rango(
+        db, desde, hasta, id_usuario_actual, id_grupo
+    )
+    return _adjuntar_total_archivos(db, tareas)
 
 def crear_tarea_grupal(
     db: Session, id_grupo: int, datos: TareaGrupalCreate, usuario: Usuario
