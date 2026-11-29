@@ -1,3 +1,4 @@
+
 // Ruta: frontend/src/router/AppRouter.tsx
 import { lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
@@ -6,6 +7,7 @@ import { RutaAdmin } from "./RutaAdmin";
 import { RouteContent } from "./RouteContent";
 import { loadLandingPage } from "./loadLandingPage";
 
+// Páginas públicas
 const Inicio = lazy(loadLandingPage);
 const IniciarSesion = lazy(() => import("../pages/Login"));
 const Registrarse = lazy(() => import("../pages/Register"));
@@ -13,14 +15,20 @@ const OlvideContrasena = lazy(() => import("../pages/OlvideContrasena"));
 const RestablecerContrasena = lazy(() => import("../pages/RestablecerContrasena"));
 const LegalInformation = lazy(() => import("../pages/LegalInformation"));
 
+// Páginas protegidas
 const AppLayout = lazy(() => import("../layouts/AppLayout"));
 const Panel = lazy(() => import("../pages/Panel"));
 const Tareas = lazy(() => import("../pages/Tareas"));
 const Perfil = lazy(() => import("../pages/Perfil"));
 const Calendario = lazy(() => import("../pages/Calendario"));
-const Estadisticas = lazy(() => import("../pages/Estadisticas").then(({ Estadisticas }) => ({ default: Estadisticas })));
+const Estadisticas = lazy(() =>
+  import("../pages/Estadisticas").then(({ Estadisticas }) => ({
+    default: Estadisticas,
+  })),
+);
 const Grupos = lazy(() => import("../pages/Grupos"));
 const TareasGrupoPage = lazy(() => import("../pages/TareasGrupoPage"));
+const DetalleTareaGrupoPage = lazy(() => import("../pages/DetalleTareaGrupoPage"));
 const GrupoIntegrantesPage = lazy(() => import("../pages/GrupoIntegrantesPage"));
 const Lider = lazy(() => import("../pages/Lider"));
 const Admin = lazy(() => import("../pages/Admin"));
@@ -48,6 +56,10 @@ function AppRouter() {
             <Route path="/estadisticas" element={<Estadisticas />} />
             <Route path="/grupos" element={<Grupos />} />
             <Route path="/grupos/:idGrupo/tareas" element={<TareasGrupoPage />} />
+            <Route
+              path="/grupos/:idGrupo/tareas/:idTarea"
+              element={<DetalleTareaGrupoPage />}
+            />
             <Route path="/grupos/:idGrupo" element={<GrupoIntegrantesPage />} />
             <Route path="/grupos/:idGrupo/lider" element={<Lider />} />
           </Route>

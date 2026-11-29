@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import '../../styles/ThemeToggle.css';
-import { useTheme } from '../../contexts/ThemeContext';
+import { useTheme } from '../../contexts/useTheme';
 
 export const ThemeToggle = ({ label }: { label?: string }) => {
     const inputId = useId();

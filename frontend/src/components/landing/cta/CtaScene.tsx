@@ -1,6 +1,6 @@
 import logoDark from '../../../assets/logos/logo_acadex_dark.png';
 import logoLight from '../../../assets/logos/logo_acadex_light.png';
-import { useTheme } from '../../../contexts/ThemeContext';
+import { useTheme } from '../../../contexts/useTheme';
 import { DestinationPortal } from './DestinationPortal';
 import { useCtaMotion } from './useCtaMotion';
 

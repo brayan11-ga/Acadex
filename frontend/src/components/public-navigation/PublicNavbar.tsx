@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import logoDark from '../../assets/logos/logo_acadex_dark_nav.webp';
 import logoLight from '../../assets/logos/logo_acadex_light_nav.webp';
-import { useTheme } from '../../contexts/ThemeContext';
+import { useTheme } from '../../contexts/useTheme';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { landingNavigation } from './landingNavigation';
 import type { LandingSectionId } from './landingNavigation';

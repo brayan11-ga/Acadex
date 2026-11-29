@@ -19,12 +19,6 @@ const ETIQUETAS_ROL: Record<RolIntegrante, string> = {
   miembro: "Miembro",
 };
 
-export const MENSAJE_SIN_ASIGNADOS = "Elige al menos un integrante";
-
-export function validarAsignados(idsSeleccionados: number[]): string | undefined {
-  return idsSeleccionados.length === 0 ? MENSAJE_SIN_ASIGNADOS : undefined;
-}
-
 function obtenerInicial(integrante: IntegranteAsignable): string {
   const base = integrante.nombre?.trim() || integrante.correo_electronico.trim();
   return base.charAt(0).toUpperCase() || "?";
@@ -127,6 +121,11 @@ export default function AsignarIntegrantes({
                           {integrante.nombre || integrante.correo_electronico}
                         </span>
                         {esUsuarioActual && <span className="tareas-grupo-etiqueta-tu">TÚ</span>}
+                        {integrante.completado && (
+                          <span className="detalle-tarea-insignia-estado detalle-tarea-insignia-completo">
+                            Completó
+                          </span>
+                        )}
                       </span>
                       {integrante.nombre && (
                         <span className="tareas-grupo-asignar-secundario tareas-grupo-truncar">

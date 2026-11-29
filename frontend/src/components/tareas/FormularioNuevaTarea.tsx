@@ -16,6 +16,7 @@ import {
   analizarDocumentoIA,
   subirArchivoTarea,
   crearTareaGrupal,
+  type ActualizarTareaPayload,
   type TareaBackend,
 } from "../../services/tareas";
 import { SeccionAdjuntosTarea } from "./SeccionAdjuntosTarea";
@@ -25,9 +26,8 @@ import {
   claveArchivo,
   TAMANO_MAXIMO_ADJUNTO,
 } from "./validacionArchivosTarea";
-import AsignarIntegrantes, {
-  validarAsignados,
-} from "../tareas-grupo/AsignarIntegrantes";
+import AsignarIntegrantes from "../tareas-grupo/AsignarIntegrantes";
+import { validarAsignados } from "../tareas-grupo/validarAsignados";
 import type { IntegranteAsignable } from "../../types/tareaGrupo";
 
 const NIVELES_DIFICULTAD = [
@@ -37,6 +37,9 @@ const NIVELES_DIFICULTAD = [
   { nivel: 4, icono: caraNivel4, etiqueta: "Difícil" },
   { nivel: 5, icono: caraNivel5, etiqueta: "Muy difícil" },
 ];
+
+// Tope fijo del sistema, igual que MAX_ARCHIVOS_POR_TAREA en el backend.
+const MAX_ARCHIVOS_SISTEMA = 10;
 
 interface FormularioProps {
   onDescartar: () => void;
@@ -65,13 +68,15 @@ function FormularioNuevaTarea({
   formId,
 }: FormularioProps) {
   const esGrupal = modo === "grupal";
+  const [tareaAnterior, setTareaAnterior] = useState(tareaAEditar);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [titulo, setTitulo] = useState("");
-  const [idCategoria, setIdCategoria] = useState<number | null>(null);
-  const [fecha, setFecha] = useState("");
-  const [dificultad, setDificultad] = useState(3);
-  const [tiempoEstimado, setTiempoEstimado] = useState("");
-  const [descripcion, setDescripcion] = useState("");
+  const [titulo, setTitulo] = useState(tareaAEditar?.nombre ?? "");
+  const [idCategoria, setIdCategoria] = useState<number | null>(tareaAEditar?.id_categoria ?? null);
+  const [fecha, setFecha] = useState(tareaAEditar?.fecha_entrega.slice(0, 16) ?? "");
+  const [dificultad, setDificultad] = useState(tareaAEditar?.dificultad_estimada ?? 3);
+  const [tiempoEstimado, setTiempoEstimado] = useState(tareaAEditar ? String(tareaAEditar.tiempo_estimado) : "");
+  const [maxArchivos, setMaxArchivos] = useState(tareaAEditar ? String(tareaAEditar.max_archivos) : "3");
+  const [descripcion, setDescripcion] = useState(tareaAEditar?.descripcion ?? "");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorSubidaAdjuntos, setErrorSubidaAdjuntos] = useState<string | null>(null);
@@ -159,26 +164,35 @@ function FormularioNuevaTarea({
   };
 
   useEffect(() => {
+    let activo = true;
     listarCategorias()
       .then((datos) => {
+        if (!activo) return;
         setCategorias(datos);
         if (!tareaAEditar && datos.length > 0) {
           setIdCategoria(datos[0].id_categoria);
         }
       })
-      .catch(() => setError("No se pudieron cargar las categorías"));
+      .catch(() => {
+        if (activo) setError("No se pudieron cargar las categorías");
+      });
+    return () => {
+      activo = false;
+    };
   }, [tareaAEditar]);
 
-  useEffect(() => {
+  if (tareaAEditar !== tareaAnterior) {
+    setTareaAnterior(tareaAEditar);
     if (tareaAEditar) {
       setTitulo(tareaAEditar.nombre);
       setIdCategoria(tareaAEditar.id_categoria);
       setFecha(tareaAEditar.fecha_entrega.slice(0, 16));
       setDificultad(tareaAEditar.dificultad_estimada);
       setTiempoEstimado(String(tareaAEditar.tiempo_estimado));
+      setMaxArchivos(String(tareaAEditar.max_archivos));
       setDescripcion(tareaAEditar.descripcion ?? "");
     }
-  }, [tareaAEditar]);
+  }
 
   const manejarAutocompletadoIA = async () => {
     if (!archivoIA || !archivoIA.name.toLowerCase().endsWith(".pdf")) {
@@ -269,7 +283,22 @@ function FormularioNuevaTarea({
       return;
     }
 
-    if (esGrupal) {
+    const maxArchivosNum = Number(maxArchivos);
+    if (
+      esGrupal
+      && tareaAEditar
+      && (!maxArchivos.trim()
+        || !Number.isInteger(maxArchivosNum)
+        || maxArchivosNum < 1
+        || maxArchivosNum > MAX_ARCHIVOS_SISTEMA)
+    ) {
+      setError(
+        `El máximo de archivos debe ser un número entero entre 1 y ${MAX_ARCHIVOS_SISTEMA}`,
+      );
+      return;
+    }
+
+    if (esGrupal && !tareaAEditar) {
       const errorAsignacion = validarAsignados(asignados);
       if (errorAsignacion) {
         setErrorAsignados(errorAsignacion);
@@ -283,7 +312,7 @@ function FormularioNuevaTarea({
 
     marcarEnviando(true);
     try {
-      if (esGrupal && idGrupo != null) {
+      if (esGrupal && idGrupo != null && !tareaAEditar) {
         await crearTareaGrupal(idGrupo, {
           nombre: titulo,
           descripcion,
@@ -295,14 +324,16 @@ function FormularioNuevaTarea({
         });
         onTareaCreada();
       } else if (tareaAEditar) {
-        await actualizarTarea(tareaAEditar.id_tarea, {
+        const datosActualizar: ActualizarTareaPayload = {
           nombre: titulo,
           descripcion,
           fecha_entrega: fecha,
           dificultad_estimada: dificultad,
           tiempo_estimado: tiempoEstimadoNum,
           id_categoria: idCategoria,
-        });
+        };
+        if (esGrupal) datosActualizar.max_archivos = maxArchivosNum;
+        await actualizarTarea(tareaAEditar.id_tarea, datosActualizar);
         onTareaCreada();
       } else {
         const datosTarea = {
@@ -482,6 +513,21 @@ function FormularioNuevaTarea({
         </label>
       </div>
 
+      {esGrupal && tareaAEditar && (
+        <label className="pixel-field">
+          <span className="pixel-field-label">Máximo de archivos</span>
+          <input
+            type="number"
+            min="1"
+            max={MAX_ARCHIVOS_SISTEMA}
+            className="pixel-input"
+            value={maxArchivos}
+            disabled={idTareaCreada !== null}
+            onChange={(e) => setMaxArchivos(e.target.value)}
+          />
+        </label>
+      )}
+
       <label className="pixel-field pixel-field-grow">
         <span className="pixel-field-label">Descripción</span>
         <textarea
@@ -493,7 +539,7 @@ function FormularioNuevaTarea({
         />
       </label>
 
-      {esGrupal && (
+      {esGrupal && !tareaAEditar && (
         <AsignarIntegrantes
           integrantes={integrantes}
           seleccionados={asignados}
