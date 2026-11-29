@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../src/contexts/ThemeContext';
 
-import Header from '../src/components/landing/Header';
+import { PublicNavbar } from '../src/components/public-navigation/PublicNavbar';
 import Features from '../src/components/landing/Features';
 
 describe('CP-003 - Navegación hacia Funcionalidades', () => {
@@ -11,7 +11,7 @@ describe('CP-003 - Navegación hacia Funcionalidades', () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
-          <Header />
+          <PublicNavbar />
           <Features />
         </ThemeProvider>
       </MemoryRouter>
@@ -20,7 +20,7 @@ describe('CP-003 - Navegación hacia Funcionalidades', () => {
     const navegacion = screen.getByRole('navigation');
 
     const enlaceFuncionalidades = within(navegacion).getByRole('link', {
-      name: 'Funcionalidades',
+      name: 'Herramientas',
     });
 
     expect(enlaceFuncionalidades).toBeInTheDocument();

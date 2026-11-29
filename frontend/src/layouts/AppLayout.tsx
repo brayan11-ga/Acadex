@@ -12,6 +12,7 @@ import { usePerfilActual } from "../hooks/usePerfilActual";
 import { BannerModoPrueba } from '../components/layout/BannerModoPrueba';
 import { Topbar } from '../components/layout/Topbar';
 
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import "../styles/pixel-theme.css";
 import "../styles/layout.css";
 import "../styles/tareas.css";
