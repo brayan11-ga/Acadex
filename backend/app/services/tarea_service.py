@@ -16,9 +16,34 @@ from app.schemas.tarea import TareaGrupalCreate
 from app.config.settings import MAX_ARCHIVOS_POR_TAREA
 from app.models.usuario import Usuario
 from app.services import archivo_service
+from app.services import prioridad_service
+from app.services import dificultad_service
+from app.services import estadistica_service
 
 logger = logging.getLogger(__name__)
 
+def _registrar_finalizacion_individual(db: Session, tarea:Tarea, id_usuario:int)->None:
+    #Historial, estadística y prioridades al completar una tarea individual (sin commit)
+    tiempo_real_seg= (tarea.tiempo_acumulado or 0)*60 #el acumulado es en minutos
+    db.add(
+        HistorialTarea(
+            id_tarea=tarea.id_tarea,
+            id_usuario=id_usuario,
+            id_grupo=None,
+            fechahora_fin=datetime.now(),
+            tiempo_real=tiempo_real_seg,
+            dificultad_real=dificultad_service.calcular_dificultad_real(tarea.dificultad_estimada, tarea.tiempo_estimado, tiempo_real_seg),
+        )
+    )
+    db.flush()
+    estadistica_service.recalcular_estadistica_categoria(db, id_usuario, tarea.id_categoria, commit=False)
+    prioridad_service.recalcular_pendientes(db, tarea.id_categoria, tarea.id_usuario, tarea.id_grupo)
+
+def finalizar_tarea_individual(db:Session, tarea:Tarea, id_usuario:int)->None:
+    if (tarea.estado or "").lower()=="completada":
+        return
+    tarea.estado ="Completada"
+    _registrar_finalizacion_individual(db, tarea, id_usuario)
 
 def _es_lider(db: Session, id_usuario: int, id_grupo: int) -> bool:
     integrante = grupo_repository.obtener_integrante(db, id_usuario, id_grupo)
@@ -133,7 +158,12 @@ def crear_tarea(db: Session, datos: TareaCreate, usuario: Usuario, *, commit: bo
                 detail="No tienes permiso para crear tareas en este grupo.",
             )
         datos_seguridad = datos.model_copy(update={"id_usuario": None})
-    return tarea_repository.crear_tarea(db, datos_seguridad, commit=commit)
+    tarea=tarea_repository.crear_tarea(db, datos_seguridad, commit=False)
+    prioridad_service.asignar_prioridad_inicial(db,tarea)
+    if commit:
+        db.commit()
+        db.refresh(tarea)
+    return tarea
 
 
 def crear_tarea_con_pdf(
@@ -198,11 +228,12 @@ def _adjuntar_total_archivos(db: Session, tareas: List[Tarea]) -> List[Tarea]:
         tarea.total_archivos = conteos.get(tarea.id_tarea, 0)
     return tareas
 
-
 def listar_tareas(db: Session, id_usuario: int) -> List[Tarea]:
-    return _adjuntar_total_archivos(
-        db, tarea_repository.obtener_tareas_visibles_para_usuario(db, id_usuario)
-    )
+    tareas=tarea_repository.obtener_tareas_visibles_para_usuario(db, id_usuario)
+    prioridad_service.recalcular_visibles(db, tareas)
+    db.commit()
+    tareas= tarea_repository.obtener_tareas_visibles_para_usuario(db, id_usuario)
+    return _adjuntar_total_archivos(db, tareas)
 
 def actualizar_tarea(db: Session, id_tarea: int, datos: TareaUpdate, id_usuario: int) -> Tarea:
     tarea = obtener_tarea(db, id_tarea, id_usuario)
@@ -264,6 +295,8 @@ def actualizar_tarea(db: Session, id_tarea: int, datos: TareaUpdate, id_usuario:
         tarea_actualizada = tarea_repository.actualizar_tarea(
             db, tarea, datos, commit=False
         )
+        if {"fecha_entrega","dificultad_estimada", "tiempo_estimado"} & cambios.keys():
+            prioridad_service.recaulcular_tarea(db, tarea_actualizada)
         estado_nuevo = tarea_actualizada.estado
 
         # Tarea, historial y estadística se confirman en un único commit.
@@ -275,27 +308,37 @@ def actualizar_tarea(db: Session, id_tarea: int, datos: TareaUpdate, id_usuario:
             and estado_nuevo.lower() == "completada"
             and estado_anterior.lower() != "completada"
         ):
-            db.add(
-                HistorialTarea(
-                    id_tarea=tarea_actualizada.id_tarea,
-                    id_usuario=id_usuario_historial,
-                    id_grupo=tarea_actualizada.id_grupo,
-                    fechahora_fin=datetime.now(),
-                    tiempo_real=tarea_actualizada.tiempo_acumulado,
-                    dificultad_real=tarea_actualizada.dificultad_estimada,
+            _registrar_finalizacion_individual(
+                db, tarea_actualizada, id_usuario_historial
+            )
+        # C9: si la fecha de entrega cambió de verdad, avisa a los asignados
+        # (menos al líder) en la misma transacción del PUT. Solo grupales.
+        if _cambio_fecha_entrega(tarea_actualizada, cambios, fecha_anterior):
+            nombre_cambio = _recortar_nombre_tarea(tarea_actualizada.nombre)
+            fecha_vieja_txt = _formatear_fecha_corta(fecha_anterior)
+            fecha_nueva_txt = _formatear_fecha_corta(
+                tarea_actualizada.fecha_entrega
+            )
+            asignados_cambio = (
+                asignacion_tarea_repository.obtener_usuarios_asignados(
+                    db, tarea_actualizada.id_tarea
                 )
             )
-            if db is not None:
-                db.flush()
-
-            from app.services import estadistica_service
-
-            estadistica_service.recalcular_estadistica_categoria(
-                db,
-                id_usuario_historial,
-                tarea_actualizada.id_categoria,
-                commit=False,
-            )
+            for asignado in asignados_cambio:
+                if asignado.id_usuario == id_usuario:
+                    continue
+                notificacion_repository.crear_notificacion(
+                    db,
+                    titulo="Cambió la fecha de entrega",
+                    detalles=(
+                        f"«{nombre_cambio}»: de {fecha_vieja_txt} "
+                        f"a {fecha_nueva_txt}."
+                    )[:100],
+                    tipo="tarea_fecha_cambiada",
+                    id_usuario=asignado.id_usuario,
+                    id_tarea=tarea_actualizada.id_tarea,
+                    commit=False,
+                )
 
         # C9: si la fecha de entrega cambió de verdad, avisa a los asignados
         # (menos al líder) en la misma transacción del PUT. Solo grupales.
@@ -385,7 +428,9 @@ def completar_parte_tarea(
     tiempo_real = sesion_cronometro_repository.sumar_duracion_cerrada(
         db, id_tarea, id_usuario
     )
-
+    dificultad_real=dificultad_service.calcular_dificultad_real(tarea.dificultad_estimada, tarea.tiempo_estimado, tiempo_real
+    )
+    
     try:
         historial_tarea_repository.upsert(
             db,
@@ -403,6 +448,9 @@ def completar_parte_tarea(
         ids_asignados = {usuario.id_usuario for usuario in asignados}
         tarea.estado = _calcular_estado_grupal(tarea, ids_asignados, completados)
 
+        if tarea.estado =="Completada":
+            db.flush()
+            prioridad_service.recalcular_pendientes(db, tarea.id_categoria, None, tarea.id_grupo)
         db.commit()
         db.refresh(tarea)
         tarea.total_archivos = archivo_repository.contar_archivos_de_tarea(db, id_tarea)
@@ -776,6 +824,7 @@ def crear_tarea_grupal(
         tarea = tarea_repository.crear_tarea(
             db, tarea_datos, commit=False, max_archivos=datos.max_archivos
         )
+        prioridad_service.asignar_prioridad_inicial(db,tarea)
 
         for integrante in integrantes:
             asignacion_tarea_repository.crear_asignacion(
@@ -806,9 +855,11 @@ def crear_tarea_grupal(
     return tarea
 
 def listar_tareas_asignadas(db: Session, id_usuario: int) -> List[Tarea]:
-    return _adjuntar_total_archivos(
-        db, asignacion_tarea_repository.obtener_tareas_asignadas_a_usuario(db, id_usuario)
-    )
+    tareas=asignacion_tarea_repository.obtener_tareas_asignadas_a_usuario(db, id_usuario)
+    prioridad_service.recalcular_visibles(db, tareas)
+    db.commit()
+    tareas= asignacion_tarea_repository.obtener_tareas_asignadas_a_usuario(db, id_usuario)
+    return _adjuntar_total_archivos(db, tareas)
 
 def listar_tareas_de_grupo(db: Session, id_grupo: int, id_usuario: int) -> List[Tarea]:
     if grupo_repository.obtener_integrante(db, id_usuario, id_grupo) is None:
@@ -816,9 +867,11 @@ def listar_tareas_de_grupo(db: Session, id_grupo: int, id_usuario: int) -> List[
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tienes permiso para consultar las tareas de este grupo.",
         )
-    return _adjuntar_total_archivos(
-        db, tarea_repository.obtener_tareas_por_grupo(db, id_grupo)
-    )
+    tareas= tarea_repository.obtener_tareas_por_grupo(db, id_grupo)
+    prioridad_service.recalcular_visibles(db, tareas)
+    db.commit()
+    tareas=tarea_repository.obtener_tareas_por_grupo(db, id_grupo)
+    return _adjuntar_total_archivos(db, tareas)
 
 def listar_asignados_de_tarea(db: Session, id_tarea: int, id_usuario: int) -> List[dict]:
     # obtener_tarea ya valida el acceso: dueño en las individuales y miembro del grupo

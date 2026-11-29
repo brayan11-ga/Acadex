@@ -63,6 +63,7 @@ const tarea: TareaBackend = {
   id_grupo: null,
   max_archivos: 3,
   total_archivos: 0,
+  vencida: false,
   cronometro_activo: false,
   tiempo_acumulado: 0,
 };
