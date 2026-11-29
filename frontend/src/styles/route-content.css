@@ -1,0 +1,21 @@
+.route-content {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-block-size: 60vh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.route-content > button {
+  min-block-size: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.route-content > button:hover { border-color: var(--azure); }

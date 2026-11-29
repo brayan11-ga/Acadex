@@ -1,0 +1,142 @@
+.landing-hero__station {
+  position: absolute;
+  top: 26%;
+  left: 28%;
+  width: 52%;
+  min-width: 0;
+  border: 1px solid var(--landing-edge);
+  background: var(--landing-panel);
+  color: var(--landing-ink);
+  box-shadow: 5px 7px 0 var(--landing-island-base), 9px 12px 0 var(--landing-shadow), 0 0 28px var(--landing-glow);
+  transform: perspective(1000px) rotateY(-9deg) rotateX(5deg);
+}
+
+.landing-hero__station-aura {
+  position: absolute;
+  inset: -5px;
+  border-block: 1px solid var(--landing-violet);
+  border-inline: 1px solid var(--landing-blue);
+  opacity: 0.2;
+}
+
+.landing-hero__station-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--landing-edge);
+  background: var(--landing-panel-top);
+}
+
+.landing-hero__station-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display);
+  font-size: 0.5rem;
+}
+
+.landing-hero__station-brand > span {
+  width: 7px;
+  height: 7px;
+  background: var(--landing-green);
+  box-shadow: 3px -3px 0 var(--landing-violet);
+}
+
+.landing-hero__station-port {
+  width: 30px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--landing-violet) 0 4px, transparent 4px 8px);
+}
+
+.landing-hero__station-body { padding: clamp(10px, 1.5vw, 20px); }
+
+.landing-hero__station-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-block-end: 12px;
+}
+
+.landing-hero__station-title strong { font-size: clamp(0.875rem, 1.4vw, 1.25rem); line-height: 1.2; }
+.landing-hero__station-title > span { color: var(--landing-violet); font-size: 0.6875rem; }
+
+.landing-hero__station-tasks {
+  display: grid;
+  border: 1px solid var(--landing-border);
+  background: var(--landing-task);
+  font-size: clamp(0.625rem, 0.95vw, 0.8125rem);
+}
+
+.landing-hero__station-tasks > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+}
+
+.landing-hero__station-tasks > span + span { border-top: 1px solid var(--landing-border); }
+
+.landing-hero__station-tasks i {
+  flex: 0 0 9px;
+  height: 9px;
+  border: 1px solid var(--landing-edge);
+}
+
+.landing-hero__station-tasks > span:first-child i {
+  background: var(--landing-green);
+  border-color: var(--landing-green);
+  clip-path: polygon(0 46%, 22% 46%, 22% 68%, 40% 68%, 40% 46%, 58% 46%, 58% 24%, 76% 24%, 76% 0, 100% 0, 100% 36%, 82% 36%, 82% 58%, 64% 58%, 64% 80%, 46% 80%, 46% 100%, 20% 100%, 20% 79%, 0 79%);
+}
+
+.landing-hero__station-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 0.6875rem;
+  color: var(--landing-muted);
+}
+
+.landing-hero__station-summary > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.landing-hero__station-summary > div + div {
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--landing-border);
+}
+
+.landing-hero__station-summary strong { margin-inline-start: 3px; color: var(--landing-green); }
+.landing-hero__station-team,
+.landing-hero__task-pixels { display: flex; align-items: center; gap: 3px; min-height: 18px; }
+
+.landing-hero__station-team i {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 2px;
+  border: 1px solid var(--landing-border);
+  background: var(--landing-panel-top);
+  color: var(--landing-blue);
+  font-size: 0.5rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.landing-hero__task-pixels i { flex: 1; height: 4px; background: var(--landing-border); }
+.landing-hero__task-pixels i:first-child { background: var(--landing-green); }
+
+@media (max-width: 480px) {
+  .landing-hero__station { top: 18%; left: 24%; width: 60%; }
+  .landing-hero__station-bar { min-height: 24px; padding-block: 4px; }
+  .landing-hero__station-title { padding-block-end: 7px; }
+  .landing-hero__station-tasks > span { padding-block: 3px; }
+  .landing-hero__station-summary { margin-top: 7px; }
+}

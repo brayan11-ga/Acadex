@@ -63,11 +63,23 @@ describe('Hero cinematográfico de Acadex', () => {
 
     expect(within(hero).getByRole('link', { name: 'Crear mi espacio' })).toHaveAttribute('href', '/registrarse');
     expect(within(hero).getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/iniciarSesion');
-    expect(within(hero).getByRole('link', { name: 'Explora Acadex' })).toHaveAttribute('href', '#funcionalidades');
+    expect(within(hero).getByRole('link', { name: 'Explora Acadex' })).toHaveAttribute('href', '#problema');
     expect(within(hero).getByRole('link', { name: 'Crear mi espacio' })).toBeVisible();
     expect(within(hero).queryByText(/120|35|80%/)).not.toBeInTheDocument();
     expect(hero.querySelector('[data-hero-scene]')).toHaveAttribute('aria-hidden', 'true');
     expect(within(hero).getByText(/Vista conceptual/)).toBeInTheDocument();
+  });
+
+  test('mantiene la escena y los enlaces si falla el inicio de ScrollTrigger', () => {
+    vi.spyOn(ScrollTrigger, 'create').mockImplementation(() => {
+      throw new Error('ScrollTrigger no disponible');
+    });
+
+    const { container } = renderHero();
+    expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Crear mi espacio' })).toBeVisible();
+    expect(container.querySelector('[data-hero-scene]')).toBeVisible();
+    expect(gsap.getTweensOf(container.querySelectorAll('.landing-hero *'))).toHaveLength(0);
   });
 
   test('StrictMode no duplica ScrollTriggers y desmontar elimina animaciones y estilos', () => {

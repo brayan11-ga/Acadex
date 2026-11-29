@@ -6,6 +6,7 @@ import { Resumen } from '../components/admin/Resumen';
 import { Sidebar} from '../components/admin/Sidebar';
 import { TABS_ADMIN } from '../services/entidadesConfig';
 import { usePerfilActual } from '../hooks/usePerfilActual';
+import '../styles/pixel-theme.css';
 import '../styles/admin.css';
 
 const TAB_RESUMEN = { clave: 'resumen', titulo: 'Resumen' };
