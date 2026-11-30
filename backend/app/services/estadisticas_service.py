@@ -37,7 +37,7 @@ def _meta_semanal(db: Session, id_usuario: int) -> MetaSemanalSchema:
 def _evaluar_categoria(nombre: str, filas: list) -> RendimientoCategoriaSchema:
     # `filas` viene ordenada de la más reciente a la más antigua: [(historial, tarea), ...]
     tiempos_reales = [h.tiempo_real for h, _ in filas]
-    tiempo_real = _promedio(tiempos_reales)
+    tiempo_real = _promedio(tiempos_reales)/60 #segundos a min
     tiempo_est = _promedio([t.tiempo_estimado for _, t in filas])
     dif_est = _promedio([t.dificultad_estimada for _, t in filas])
     dif_real = _promedio([h.dificultad_real for h, _ in filas])
@@ -54,7 +54,7 @@ def _evaluar_categoria(nombre: str, filas: list) -> RendimientoCategoriaSchema:
     if len(filas) < MIN_TAREAS_CATEGORIA:
         return RendimientoCategoriaSchema(**base, estado="insuficiente", recomendacion="sin_datos")
 
-    eficiente = tiempo_real <= tiempo_est and (dif_real is None or dif_real <= dif_est)
+    eficiente = tiempo_real <= tiempo_est * 1.10 and (dif_real is None or dif_real <= dif_est)
 
     # Mejora de tiempo: mitad más reciente vs. mitad anterior de la muestra
     mitad = len(tiempos_reales) // 2
