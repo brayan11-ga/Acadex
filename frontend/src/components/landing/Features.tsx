@@ -1,55 +1,35 @@
+import { useState } from 'react';
+import { FeatureStation } from './solution/FeatureStation';
+import type { FeatureId } from './solution/featureModules';
+import { useSolutionMotion } from './solution/useSolutionMotion';
+import '../../styles/landing-solution.css';
+import '../../styles/landing-solution-demos.css';
+
 export const Features = () => {
-    return (
-    <section id="funcionalidades" className="section features">
-            <div className="container">
+  const [activeId, setActiveId] = useState<FeatureId>('tasks');
+  const sectionRef = useSolutionMotion(activeId);
 
-                <div className="section-header" data-reveal>
-                    <span className="eyebrow">Funcionalidades</span>
-                    <h2>Todo lo que necesitas para mantener el control</h2>
-                    <p>
-                        Herramientas pensadas para organizar, colaborar y avanzar sin perder el foco.
-                    </p>
-                </div>
+  return (
+    <section id="funcionalidades" className="landing-solution" aria-labelledby="solution-title" tabIndex={-1} ref={sectionRef}>
+      <div className="landing-solution__approach">
+        <svg className="landing-solution__feed" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path className="landing-solution__feed-wide" d="M0 0V16L16 23H89L99 30V100" vectorEffect="non-scaling-stroke" />
+          <path className="landing-solution__feed-compact" d="M0 0V15L8 20H92L99 25V90L91 97H88V100" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div className="landing-solution__intro">
+          <p className="landing-solution__chapter">03 / LA SOLUCIÓN</p>
+          <h2 id="solution-title">Un espacio. <span>Todas tus herramientas</span></h2>
+          <p>Descubre cómo Acadex transforma tu manera de trabajar</p>
+        </div>
+      </div>
 
-                <div className="plain-grid">
+      <FeatureStation activeId={activeId} onSelect={setActiveId} />
 
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-list-task plain-icon"></i>
-                        <h3>Gestión de tareas</h3>
-                        <p>
-                            Crea, organiza y controla tareas desde una sola interfaz clara y ordenada.
-                        </p>
-                    </article>
-
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-people plain-icon"></i>
-                        <h3>Grupos de trabajo</h3>
-                        <p>
-                            Coordina proyectos con compañeros y asigna responsabilidades de forma eficiente.
-                        </p>
-                    </article>
-
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-alarm plain-icon"></i>
-                        <h3>Seguimiento de tiempo</h3>
-                        <p>
-                            Registra el tiempo real que dedicas a cada actividad y mejora tu productividad.
-                        </p>
-                    </article>
-
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-clipboard-data plain-icon"></i>
-                        <h3>Progreso inteligente</h3>
-                        <p>
-                            Visualiza avances, detecta pendientes y prioriza lo importante con más claridad.
-                        </p>
-                    </article>
-
-                </div>
-
-            </div>
-        </section>
-    );
+      <a className="landing-solution__exit" href="#como-funciona">
+        Ver cómo funciona <span aria-hidden="true">↓</span>
+      </a>
+    </section>
+  );
 };
 
 export default Features;

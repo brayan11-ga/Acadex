@@ -1,0 +1,22 @@
+
+.landing-container {
+  --landing-connection-x: 73%;
+  --landing-problem-grid-width: min(1280px, 92%);
+  --landing-solution-inlet: calc(
+    (100% + var(--landing-problem-grid-width)) / 2 -
+    (var(--landing-problem-grid-width) - 30px) * 0.25669
+  );
+}
+
+@media (max-width: 959px) {
+  .landing-container {
+    --landing-connection-x: 55%;
+    --landing-solution-inlet: calc(50% + min(92%, 760px) * 0.0375);
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-container {
+    --landing-solution-inlet: 53.375%;
+  }
+}
