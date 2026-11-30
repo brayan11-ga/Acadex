@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.models.grupo import Grupo
 from app.models.integrante import Integrante
-from app.repositories import grupo_repository
+from app.models.usuario import Usuario
+from app.repositories import grupo_repository, notificacion_repository
 
 ALFABETO_CODIGO = string.ascii_uppercase + string.digits
 LONGITUD_CODIGO = 8
@@ -91,6 +92,103 @@ def regenerar_codigo_acceso(db: Session, id_grupo: int) -> Grupo:
     return grupo_repository.actualizar_codigo_acceso(
         db, grupo, nuevo_codigo, fecha_expiracion_codigo
     )
+
+
+def _recortar_nombre_grupo(nombre: str, maximo: int = 35) -> str:
+    """Mismo recorte que usa tarea_service para que quepa en una notificación."""
+    texto = (nombre or "").strip()
+    if len(texto) <= maximo:
+        return texto
+    return texto[: maximo - 1].rstrip() + "…"
+
+
+def puede_ver_codigo(db: Session, id_grupo: int, usuario: Usuario) -> bool:
+    """Misma regla del GET de grupos: líder del grupo o admin."""
+    if getattr(usuario, "es_admin", False):
+        return True
+    integrante = grupo_repository.obtener_integrante(db, usuario.id_usuario, id_grupo)
+    return integrante is not None and integrante.rol == "lider"
+
+
+def transferir_liderazgo(
+    db: Session,
+    id_grupo: int,
+    id_usuario_destino: int,
+    usuario: Usuario,
+) -> Grupo:
+    # 1. Bloquea la fila del grupo y lee el líder después del bloqueo. Así dos
+    #    transferencias simultáneas se serializan y no pueden dejar dos líderes.
+    grupo = grupo_repository.obtener_grupo_para_actualizar(db, id_grupo)
+    if not grupo:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Grupo no encontrado")
+
+    # 2. Re-verifica quién llama después del bloqueo: la dependencia corrió antes
+    #    y pudo quedar desactualizada si otra transferencia ya lo degradó.
+    if not getattr(usuario, "es_admin", False):
+        solicitante = grupo_repository.obtener_integrante(
+            db, usuario.id_usuario, id_grupo
+        )
+        if solicitante is None or solicitante.rol != "lider":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No tiene permisos de líder sobre este grupo",
+            )
+
+    lider_actual = grupo_repository.obtener_lider_de_grupo(db, id_grupo)
+
+    # 3. Sin otro integrante además del líder: el mensaje sugiere eliminar el grupo.
+    integrantes = grupo_repository.obtener_integrantes_de_grupo(db, id_grupo)
+    if len(integrantes) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "No hay a quién transferir el liderazgo. El grupo solo tiene un "
+                "integrante; si ya no se necesita, puede eliminarse"
+            ),
+        )
+
+    # 4. El destino debe pertenecer al grupo.
+    destino = grupo_repository.obtener_integrante(db, id_usuario_destino, id_grupo)
+    if destino is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El usuario no pertenece a este grupo",
+        )
+
+    # 5. El destino no puede ser ya el líder actual.
+    if lider_actual is not None and destino.id_usuario == lider_actual.id_usuario:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Esa persona ya es la líder del grupo",
+        )
+
+    try:
+        # 6. Orden de escritura: primero baja el anterior, flush, luego sube el nuevo.
+        if lider_actual is not None:
+            grupo_repository.actualizar_rol_integrante(db, lider_actual, "miembro")
+        grupo_repository.actualizar_rol_integrante(db, destino, "lider")
+
+        # 7. Notificación al nuevo líder en la misma transacción (commit=False).
+        #    titulo <= 50 y detalles <= 100: el nombre se recorta a 35.
+        nombre_grupo = _recortar_nombre_grupo(grupo.nombre_grupo)
+        notificacion_repository.crear_notificacion(
+            db,
+            titulo="Nuevo líder del grupo",
+            detalles=(
+                f"Ahora eres el líder del grupo '{nombre_grupo}'. "
+                "Tienes los permisos de líder."
+            ),
+            tipo="transferencia_liderazgo",
+            id_usuario=destino.id_usuario,
+            commit=False,
+        )
+
+        db.commit()
+        db.refresh(grupo)
+        return grupo
+    except Exception:
+        db.rollback()
+        raise
 
 
 def listar_grupos_de_usuario(db: Session, id_usuario: int, es_admin: bool = False) -> List[dict]:
