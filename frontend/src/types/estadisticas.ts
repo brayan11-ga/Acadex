@@ -12,6 +12,8 @@ export type MejoraTiempo='mejora'|'estable'|'empeora';
 export type RecomendacionDificultad='subir'|'mantener'|'bajar'|'sin_datos';
 
 export interface RendimientoCategoria{
+  completadas_con_retraso?:number;
+  vencidas_sin_completar: number;
   categoria:string;
   total_tareas:number;
   tiempo_estimado_prom:number;
