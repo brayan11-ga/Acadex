@@ -3,6 +3,9 @@
 ========================= */
 
 :root {
+    --page-gutter: clamp(12px, 3vw, 40px);
+    --touch-target: 44px;
+
     /* superficies */
     --paper: #0d1526;       /* pixel-bg-start */
     --paper-deep: #070c17;  /* pixel-bg-end */
@@ -106,7 +109,6 @@ body {
     color: var(--ink);
     font-family: var(--font-body);
     line-height: 1.6;
-    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     transition: background 0.3s ease, color 0.3s ease;
 }
@@ -358,4 +360,15 @@ p {
     h1 {
         font-size: 1.2rem;
     }
+}
+
+/* Regiones bidimensionales que conservan sus columnas en pantallas estrechas. */
+.responsive-scroll {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.responsive-scroll:focus-visible {
+    outline-offset: -2px;
 }

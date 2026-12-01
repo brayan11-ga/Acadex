@@ -157,3 +157,58 @@
 .btn-cerrar-sesion:hover {
   background-color: rgba(255, 77, 77, 0.1);
 }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar-actions :is(.user-profile-wrapper, .user-profile-clickable, .user-info) {
+  min-width: 0;
+}
+
+.user-profile-clickable {
+  min-height: var(--touch-target);
+  text-align: start;
+}
+
+.user-profile > :is(.pixel-avatar, .btn-notificacion) {
+  flex-shrink: 0;
+}
+
+.user-dropdown-menu[hidden] {
+  display: none;
+}
+
+.user-dropdown-menu button {
+  min-height: var(--touch-target);
+}
+
+.search-container,
+.pixel-input-search {
+  min-width: 0;
+}
+
+.search-container:focus-within {
+  outline: 2px solid var(--azure);
+}
+
+@media (width <= 640px) {
+  .panel-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .search-container {
+    max-width: none;
+    min-height: var(--touch-target);
+  }
+
+  .topbar-actions {
+    justify-content: space-between;
+  }
+}

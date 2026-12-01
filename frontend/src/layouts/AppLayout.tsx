@@ -4,7 +4,6 @@ import { Outlet, useNavigate } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
 import FormularioNuevaTarea from "../components/tareas/FormularioNuevaTarea";
 import type { TareaBackend } from "../services/tareas";
-import { ThemeToggle } from "../components/landing/ThemeToggle";
 import { ModalConfirmacion } from "../components/layout/ModalConfirmacion";
 import { usePerfilActual } from "../hooks/usePerfilActual";
 
@@ -87,10 +86,6 @@ function AppLayout() {
           }}
         />
       </main>
-
-      <div className="floating-theme-toggle">
-        <ThemeToggle />
-      </div>
 
       {isModalOpen && (
         <div className="pixel-tarea-form-overlay">
