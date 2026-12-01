@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 28px 32px;
+  padding: 28px 0;
 }
 
 .pixel-perfil-header {
@@ -30,7 +30,7 @@
   background-color: var(--pixel-panel);
   border: 1px solid var(--pixel-border);
   border-radius: var(--pixel-radius);
-  padding: 20px 22px;
+  padding: clamp(12px, 3vw, 22px);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -64,7 +64,7 @@
 
 .pixel-perfil-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 14px;
 }
 
@@ -80,7 +80,10 @@
   border-radius: var(--pixel-radius-sm);
   color: var(--pixel-ink);
   font-family: var(--pixel-font-body);
-  font-size: 14px;
+  font-size: 1rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--touch-target);
   padding: 8px 10px;
 }
 
@@ -165,4 +168,17 @@
 
 .pixel-switch input:checked + .pixel-switch-slider::before {
   transform: translateX(18px);
+}
+
+.pixel-switch:focus-within {
+  outline: 2px solid var(--pixel-accent);
+  outline-offset: 3px;
+}
+
+@media (any-pointer: coarse) {
+  .pixel-switch-slider::after {
+    content: "";
+    position: absolute;
+    inset: -12px -3px;
+  }
 }

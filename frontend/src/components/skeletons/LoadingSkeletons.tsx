@@ -259,7 +259,7 @@ export function AdminTableLoadingSkeleton({
 }) {
   return (
     <SkeletonStatus label="Cargando los registros" className="loading-table-state">
-      <div className="loading-table-scroll">
+      <div className="responsive-scroll admin-table-scroll">
         <table className="tabla-admin">
           <thead>
             <tr>

@@ -38,7 +38,7 @@ export function GroupDetail({
         </div>
 
         {isLeader && (
-          <div className="detail-header-actiion">
+          <div className="detail-header-actions">
           <button className="detail-btn" onClick={()=>navigate(`/grupos/${group.id_grupo}/lider`)}>
             Panel de Lider
           </button>
