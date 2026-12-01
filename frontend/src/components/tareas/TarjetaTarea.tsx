@@ -1,5 +1,5 @@
 // src/components/tareas/TarjetaTarea.tsx
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import type { TareaBackend } from "../../services/tareas";
 import { 
   CalendarDays, 
@@ -35,6 +35,8 @@ export const TarjetaTarea = ({
   
   const [menuAbierto, setMenuAbierto] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
 
   useEffect(() => {
     const manejarClicFuera = (event: MouseEvent) => {
@@ -46,8 +48,13 @@ export const TarjetaTarea = ({
     return () => document.removeEventListener("mousedown", manejarClicFuera);
   }, []);
 
-  const ejecutarAccion = (accion: () => void) => {
+  const cerrarMenu = () => {
     setMenuAbierto(false);
+    menuButton.current?.focus();
+  };
+
+  const ejecutarAccion = (accion: () => void) => {
+    cerrarMenu();
     accion();
   };
 
@@ -92,9 +99,19 @@ export const TarjetaTarea = ({
             )}
           </button>
 
-          <div className="pixel-menu-kebab-container">
-            <button 
-              className="pixel-btn-kebab" 
+          <div
+            className="pixel-menu-kebab-container"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menuAbierto) cerrarMenu();
+            }}
+          >
+            <button
+              ref={menuButton}
+              className="pixel-btn-kebab"
+              type="button"
+              aria-label="Más opciones"
+              aria-expanded={menuAbierto}
+              aria-controls={menuId}
               onClick={() => setMenuAbierto(!menuAbierto)}
               title="Más opciones"
             >
@@ -102,7 +119,7 @@ export const TarjetaTarea = ({
             </button>
 
             {menuAbierto && (
-              <div className="pixel-dropdown-menu">
+              <div className="pixel-dropdown-menu" id={menuId}>
                 <button type="button" onClick={() => ejecutarAccion(() => onVerDetalles(tarea.id_tarea))}>
                   <Eye size={16} /> Ver Detalles
                 </button>

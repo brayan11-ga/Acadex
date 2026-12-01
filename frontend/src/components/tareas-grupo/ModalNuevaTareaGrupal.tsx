@@ -1,5 +1,6 @@
 // Ruta: frontend/src/components/tareas-grupo/ModalNuevaTareaGrupal.tsx
-import { useEffect, useState } from "react";
+import { ModalOverlay } from "../ui/ModalOverlay";
+import { useRef, useState } from "react";
 import FormularioNuevaTarea from "../tareas/FormularioNuevaTarea";
 import type { IntegranteAsignable } from "../../types/tareaGrupo";
 import "../../styles/tareas-grupo.css";
@@ -23,44 +24,29 @@ export default function ModalNuevaTareaGrupal({
 }: ModalNuevaTareaGrupalProps) {
   const [enviando, setEnviando] = useState(false);
   const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
+  const descartarRef = useRef<HTMLButtonElement>(null);
 
   function solicitarCierre() {
     if (enviando) return;
     setConfirmandoDescarte(true);
   }
 
-  useEffect(() => {
-    function alPulsarTecla(evento: KeyboardEvent) {
-      if (evento.key !== "Escape" || enviando) return;
-      if (confirmandoDescarte) setConfirmandoDescarte(false);
-      else setConfirmandoDescarte(true);
-    }
-    document.addEventListener("keydown", alPulsarTecla);
-    return () => document.removeEventListener("keydown", alPulsarTecla);
-  }, [enviando, confirmandoDescarte]);
-
-  useEffect(() => {
-    const desbordeAnterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = desbordeAnterior;
-    };
-  }, []);
+  function seguirEditando() {
+    setConfirmandoDescarte(false);
+    descartarRef.current?.focus();
+  }
 
   return (
-    <div
+    <ModalOverlay
       className="tareas-grupo-overlay"
-      onMouseDown={(evento) => {
-        if (evento.target === evento.currentTarget) solicitarCierre();
+      labelledBy="tareas-grupo-modal-titulo"
+      describedBy="tareas-grupo-modal-subtitulo"
+      onDismiss={(reason) => {
+        if (reason === "escape" && confirmandoDescarte) seguirEditando();
+        else solicitarCierre();
       }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tareas-grupo-modal-titulo"
-        aria-describedby="tareas-grupo-modal-subtitulo"
-        className="tareas-grupo-modal"
-      >
+      <div className="tareas-grupo-modal">
         <header className="tareas-grupo-modal-cabecera">
           <div>
             <h2 id="tareas-grupo-modal-titulo" className="tareas-grupo-modal-titulo">
@@ -72,6 +58,7 @@ export default function ModalNuevaTareaGrupal({
           </div>
           <button
             type="button"
+            ref={descartarRef}
             className="tareas-grupo-boton tareas-grupo-boton--descartar"
             onClick={solicitarCierre}
             disabled={enviando}
@@ -88,7 +75,7 @@ export default function ModalNuevaTareaGrupal({
                 type="button"
                 className="tareas-grupo-boton tareas-grupo-boton--secundario tareas-grupo-boton--pequeno"
                 autoFocus
-                onClick={() => setConfirmandoDescarte(false)}
+                onClick={seguirEditando}
               >
                 Seguir editando
               </button>
@@ -129,6 +116,6 @@ export default function ModalNuevaTareaGrupal({
           </button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

@@ -1,4 +1,5 @@
 // frontend/src/components/grupos/CreateGroupModal.tsx
+import { ModalOverlay } from "../ui/ModalOverlay";
 import { useState } from "react";
 import type { Grupo } from "../../types/grupo";
 import "../../styles/create-group-modal.css";
@@ -57,14 +58,8 @@ export function CreateGroupModal({ isOpen, onClose, onCreate }: CreateGroupModal
   };
 
   return (
-    <div className="modal-overlay" onClick={handleClose} role="presentation">
-      <div
-        className="modal-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="create-group-title"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <ModalOverlay className="modal-overlay" labelledBy="create-group-title" onDismiss={handleClose}>
+      <div className="modal-card">
         <button className="modal-close" onClick={handleClose} aria-label="Cerrar">
           ✕
         </button>
@@ -117,7 +112,7 @@ export function CreateGroupModal({ isOpen, onClose, onCreate }: CreateGroupModal
         ) : (
           <div className="success-view">
             <div className="success-check" aria-hidden="true">✓</div>
-            <h2 className="modal-title">¡Grupo creado!</h2>
+            <h2 id="create-group-title" className="modal-title">¡Grupo creado!</h2>
             <p className="modal-subtitle">Comparte este código de acceso para que otros se unan.</p>
 
             <div className="code-box">
@@ -133,6 +128,6 @@ export function CreateGroupModal({ isOpen, onClose, onCreate }: CreateGroupModal
           </div>
         )}
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

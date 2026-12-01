@@ -1,12 +1,6 @@
 /* frontend/src/styles/join-group-modal.css */
 .join-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem;
+  padding: var(--page-gutter);
   background: rgba(5, 4, 15, 0.72);
   backdrop-filter: blur(4px);
   animation: join-fade-in 0.15s ease-out;
@@ -15,47 +9,51 @@
   position: relative;
   width: 100%;
   max-width: 420px;
-  padding: 2rem;
+  padding: clamp(16px, 5vw, 32px);
+  max-height: calc(100dvh - 2 * var(--page-gutter));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid rgba(139, 92, 246, 0.28);
   border-radius: 14px;
-  background: #14121f;
+  background: var(--pixel-panel);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
-  color: #e5e7eb;
+  color: var(--pixel-ink);
   animation: join-pop-in 0.18s ease-out;
 }
 .join-close {
   position: absolute;
   top: 0.9rem;
   right: 0.9rem;
-  width: 30px;
-  height: 30px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #8b8ba7;
+  color: var(--pixel-ink-faint);
   font-size: 0.85rem;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 .join-close:hover {
   background: rgba(139, 92, 246, 0.15);
-  color: #fff;
+  color: var(--pixel-ink);
 }
 .join-title {
+  padding-inline-end: 42px;
   margin: 0;
   font-family: "Press Start 2P", "Courier New", monospace;
   font-size: 1.05rem;
   line-height: 1.5;
   letter-spacing: 0.5px;
-  color: #f5f3ff;
+  color: var(--pixel-ink);
 }
 .join-subtitle {
   margin: 0.6rem 0 1.5rem;
   font-size: 0.9rem;
-  color: #9b9bb3;
+  color: var(--pixel-ink-soft);
 }
 .join-form {
   display: flex;
@@ -70,7 +68,7 @@
 .join-field-label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #c7c7d9;
+  color: var(--pixel-ink-soft);
 }
 .join-field-error {
   margin: 0;
@@ -82,8 +80,8 @@
   padding: 0.85rem 1rem;
   border: 1px solid rgba(139, 92, 246, 0.22);
   border-radius: 9px;
-  background: #0d0b16;
-  color: #a78bfa;
+  background: var(--pixel-bg-end);
+  color: var(--pixel-accent);
   font-family: "Press Start 2P", "Courier New", monospace;
   font-size: 1.05rem;
   letter-spacing: 6px;
@@ -93,7 +91,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .join-code-input::placeholder {
-  color: #4a4a5f;
+  color: var(--pixel-ink-faint);
   letter-spacing: 6px;
 }
 .join-code-input:focus {
@@ -102,10 +100,12 @@
 }
 .join-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.7rem;
 }
 .join-btn {
+  min-height: var(--touch-target);
   padding: 0.62rem 1.15rem;
   border-radius: 9px;
   font-size: 0.88rem;
@@ -119,12 +119,12 @@
   transform: translateY(1px);
 }
 .join-btn-primary {
-  background: #8b5cf6;
+  background: var(--pixel-accent);
   color: #fff;
   box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
 }
 .join-btn-primary:hover {
-  background: #7c48f0;
+  background: var(--pixel-accent-strong);
 }
 .join-btn-primary:disabled {
   opacity: 0.45;
@@ -133,7 +133,7 @@
 }
 .join-btn-ghost {
   background: transparent;
-  color: #c7c7d9;
+  color: var(--pixel-ink-soft);
   border-color: rgba(139, 92, 246, 0.25);
 }
 .join-btn-ghost:hover {
@@ -146,4 +146,10 @@
 @keyframes join-pop-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (any-pointer: coarse) {
+  .join-card .join-code-input {
+    font-size: 1rem;
+  }
 }

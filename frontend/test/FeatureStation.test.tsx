@@ -106,11 +106,15 @@ describe('Estación de control de Acadex', () => {
     expect(ScrollTrigger.getAll().filter((trigger) => trigger.vars.id === 'landing-solution')).toHaveLength(1);
     expect(gsap.getTweensOf(targets)).toHaveLength(2);
 
+    // GSAP omite cambios de media consecutivos dentro de su ventana de 2 ms.
+    const start = Date.now();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(start + 10);
     mockMotionPreference(true);
     act(() => gsap.matchMediaRefresh());
     expect(ScrollTrigger.getById('landing-solution')).toBeUndefined();
     expect(gsap.getTweensOf(targets)).toHaveLength(0);
 
+    now.mockReturnValue(start + 20);
     mockMotionPreference(false);
     act(() => gsap.matchMediaRefresh());
     expect(ScrollTrigger.getById('landing-solution')).toBeDefined();

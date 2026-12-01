@@ -88,3 +88,54 @@ html.light-mode {
   --sidebar-gradient-3: rgba(232, 226, 248, 1);
 }
 
+.pixel-btn-primario {
+  background-color: var(--pixel-accent);
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--pixel-radius);
+  cursor: pointer;
+  font-family: var(--pixel-font-body);
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.pixel-btn-primario:hover {
+  background-color: var(--pixel-accent-strong);
+}
+
+.pixel-btn-icono {
+  font-family: var(--pixel-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--pixel-radius-sm);
+  border: 1px solid var(--pixel-border-strong);
+  background: transparent;
+  color: var(--pixel-ink-soft);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pixel-btn-icono:hover {
+  background-color: var(--pixel-panel-alt);
+  border-color: var(--pixel-accent-soft);
+  color: var(--pixel-ink);
+}
+
+.pixel-btn-peligro {
+  border-color: rgba(255, 77, 109, 0.4);
+  color: #ff4d6d;
+}
+
+.pixel-btn-peligro:hover {
+  background-color: rgba(255, 77, 109, 0.12);
+  border-color: #ff4d6d;
+  color: #ff4d6d;
+}
+
+@media (any-pointer: coarse) {
+  :is(.pixel-btn-primario, .pixel-btn-icono) {
+    min-height: var(--touch-target);
+  }
+}
