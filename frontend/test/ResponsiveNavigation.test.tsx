@@ -15,7 +15,7 @@ test('el menú móvil se cierra con Escape y devuelve el foco al botón', async 
       <Sidebar onCrearRapido={vi.fn()} />
     </MemoryRouter>,
   );
-  const menu = screen.getByRole('button', { name: 'Menú', exact: true });
+  const menu = screen.getByRole('button', { name: 'Menú' });
   expect(menu).toHaveAttribute('aria-expanded', 'false');
   await user.click(menu);
   expect(menu).toHaveAttribute('aria-expanded', 'true');
@@ -36,7 +36,7 @@ test('seleccionar un destino cierra el menú móvil y navega', async () => {
       </Routes>
     </MemoryRouter>,
   );
-  const menu = screen.getByRole('button', { name: 'Menú', exact: true });
+  const menu = screen.getByRole('button', { name: 'Menú' });
   await user.click(menu);
   await user.click(screen.getByRole('link', { name: 'tareas' }));
   expect(screen.getByRole('heading', { name: 'Tareas' })).toBeVisible();
