@@ -1,7 +1,8 @@
 /* frontend/src/styles/my-groups.css */
 .groups-view {
   width: 100%;
-  color: #e5e7eb;
+  color: var(--pixel-ink);
+  padding: clamp(20px, 4vw, 32px) 0;
 }
 .groups-header {
   display: flex;
@@ -14,20 +15,20 @@
 .groups-title {
   margin: 0;
   font-family: "Press Start 2P", "Courier New", monospace;
-  font-size: 1.9rem;
+  font-size: clamp(1.25rem, 3vw, 1.9rem);
   line-height: 1.3;
   letter-spacing: 1px;
-  color: #f5f3ff;
+  color: var(--pixel-ink);
 }
 .groups-subtitle {
   margin: 0.85rem 0 0;
   font-size: 0.95rem;
-  color: #9b9bb3;
+  color: var(--pixel-ink-soft);
 }
 .groups-header-actions {
   display: flex;
   gap: 0.7rem;
-  flex-shrink: 0;
+  flex-wrap: wrap;
 }
 .groups-btn {
   padding: 0.7rem 1.2rem;
@@ -43,7 +44,7 @@
   transform: translateY(1px);
 }
 .groups-btn-primary {
-  background: #8b5cf6;
+  background: var(--pixel-accent);
   color: #fff;
   box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
 }
@@ -52,7 +53,7 @@
 }
 .groups-btn-ghost {
   background: transparent;
-  color: #c7c7d9;
+  color: var(--pixel-ink-soft);
   border-color: rgba(139, 92, 246, 0.25);
 }
 .groups-btn-ghost:hover {
@@ -63,7 +64,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 1.1rem;
 }
 .group-card {
@@ -75,7 +76,7 @@
   padding: 1.3rem;
   border: 1px solid rgba(139, 92, 246, 0.18);
   border-radius: 14px;
-  background: #14121f;
+  background: var(--pixel-panel);
   color: inherit;
   cursor: pointer;
   font-family: inherit;
@@ -84,7 +85,7 @@
 .group-card:hover {
   transform: translateY(-3px);
   border-color: rgba(139, 92, 246, 0.55);
-  background: #171528;
+  background: var(--pixel-panel-alt);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
 }
 .group-card-top {
@@ -97,7 +98,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  color: #f5f3ff;
+  color: var(--pixel-ink);
 }
 .role-badge {
   flex-shrink: 0;
@@ -123,7 +124,7 @@
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: #9b9bb3;
+  color: var(--pixel-ink-soft);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -139,23 +140,14 @@
   font-size: 0.82rem;
 }
 .group-card-cta {
-  color: #a78bfa;
+  color: var(--pixel-accent-soft);
   font-weight: 600;
 }
 @media (max-width: 640px) {
-  .groups-title {
-    font-size: 1.4rem;
-  }
   .groups-header-actions {
     width: 100%;
   }
   .groups-header-actions .groups-btn {
     flex: 1;
   }
-}
-.groups-view {
-  width: 100%;
-  padding: 2rem 3rem;
-  box-sizing: border-box;
-  color: #e5e7eb;
 }

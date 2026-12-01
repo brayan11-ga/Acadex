@@ -7,7 +7,7 @@
 
 .cronometro-tiempo {
     font-family: monospace;
-    font-size: 32px;
+    font-size: clamp(1.25rem, 5vw, 2rem);
     font-weight: bold;
 }
 
@@ -34,11 +34,13 @@
 .cronometro-acciones {
     display: flex;
     gap: 8px;
+    flex-wrap: wrap;
     width: 100%;
 }
 
 .cronometro-acciones button {
-    flex: 1;
+    flex: 1 1 7rem;
+    min-height: var(--touch-target);
 }
 
 .pixel-btn-play {
@@ -107,9 +109,11 @@
 
 .cronometro-confirmacion-acciones {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
 .cronometro-confirmacion-acciones button {
-    flex: 1;
+    flex: 1 1 7rem;
+    min-height: var(--touch-target);
 }

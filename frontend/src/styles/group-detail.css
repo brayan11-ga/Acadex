@@ -1,7 +1,8 @@
 /* frontend/src/styles/group-detail.css */
 .detail-view {
   width: 100%;
-  color: #e5e7eb;
+  color: var(--pixel-ink);
+  padding-block: 20px;
 }
 .detail-back {
   display: inline-flex;
@@ -11,7 +12,7 @@
   padding: 0.4rem 0.2rem;
   border: none;
   background: transparent;
-  color: #a78bfa;
+  color: var(--pixel-accent-soft);
   font-size: 0.9rem;
   font-weight: 600;
   font-family: inherit;
@@ -35,6 +36,7 @@
 .detail-header-actions{
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .detail-header-info {
@@ -46,13 +48,13 @@
   font-size: 1.6rem;
   line-height: 1.35;
   letter-spacing: 1px;
-  color: #f5f3ff;
+  color: var(--pixel-ink);
 }
 .detail-desc {
   margin: 0.9rem 0 0;
   font-size: 0.95rem;
   line-height: 1.55;
-  color: #9b9bb3;
+  color: var(--pixel-ink-soft);
   max-width: 60ch;
 }
 .detail-btn {
@@ -84,7 +86,7 @@
   margin: 0 0 1.1rem;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #e5e7eb;
+  color: var(--pixel-ink);
 }
 .detail-count {
   padding: 0.1rem 0.55rem;
@@ -110,12 +112,12 @@
   padding: 0.85rem 1.1rem;
   border: 1px solid rgba(139, 92, 246, 0.14);
   border-radius: 12px;
-  background: #14121f;
+  background: var(--pixel-panel);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .member-row:hover {
   border-color: rgba(139, 92, 246, 0.3);
-  background: #171528;
+  background: var(--pixel-panel-alt);
 }
 .member-info {
   display: flex;
@@ -204,4 +206,32 @@
 @media (max-width: 640px) {
   .detail-title { font-size: 1.2rem; }
   .member-row { flex-wrap: wrap; }
+}
+
+.detail-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+:is(.detail-back, .detail-btn, .member-kick) {
+  min-height: var(--touch-target);
+}
+
+.member-info {
+  max-width: 100%;
+}
+
+.light-mode :is(.detail-view, .groups-view) :is(.role-badge--leader, .member-role--leader, .detail-count) {
+  color: var(--pixel-accent);
+}
+
+.light-mode :is(.role-badge--member, .member-role--member) {
+  color: #146b51;
+}
+
+.light-mode .detail-view :is(.detail-btn-danger, .member-kick, .detail-error) {
+  color: #a61c37;
 }
