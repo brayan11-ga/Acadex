@@ -2,12 +2,41 @@
 from collections import defaultdict
 from datetime import datetime,timedelta
 from sqlalchemy.orm import Session
+from app.services import tarea_service
 from app.repositories.estadisticas_repository import estadisticas_repository
-from app.schemas.estadisticas_schema import (MetaSemanalSchema, RendimientoCategoriaSchema, ResumenEstadisticasResponse,)
+from app.schemas.estadisticas_schema import (IntegranteProgresoSchema, RendimientoCategoriaSchema, MetaSemanalSchema, ResumenEstadisticasResponse, TareaProgresoSchema, ProgresoGrupoResponse)
+
 MUESTRA_POR_CATEGORIA = 10   # RF-022
 MIN_TAREAS_CATEGORIA = 3     # RF-024
 UMBRAL_MEJORA = 0.10         # variación del 10 % para hablar de mejora o empeora
 ORDEN_ESTADO = {"deficiente": 0, "eficiente": 1, "insuficiente": 2}
+
+def _campo(obj, nombre):
+    return obj[nombre] if isinstance(obj, dict) else getattr(obj, nombre)
+
+def obtener_progreso_grupo(db:Session, id_grupo: int, id_usuario:int)->ProgresoGrupoResponse:
+    # verifica que el usuario pertenesca a un grupo
+    tareas=tarea_service.listar_tareas_de_grupo(db, id_grupo, id_usuario)
+    progreso=[]
+    for t in tareas:
+        id_tarea=_campo(t, "id_tarea")
+        asignados=tarea_service.listar_asignados_de_tarea(db, id_tarea, id_usuario)
+        progreso.append(TareaProgresoSchema(
+            id_tarea=id_tarea,
+            nombre=_campo(t, "nombre"),
+            integrantes=[
+                IntegranteProgresoSchema(
+                    id_usuario=_campo(a, "id_usuario"),
+                    completado=bool(_campo(a, "completado")),
+                )
+                for a in asignados
+            ],
+        ))
+    completadas= sum(1 for p in progreso if p.integrantes and all(i.completado for i in p.integrantes))
+    return ProgresoGrupoResponse(
+        id_grupo=id_grupo, total_tareas=len(progreso),
+        tareas_completadas=completadas, tareas=progreso,
+    )
 
 
 def _promedio(valores):

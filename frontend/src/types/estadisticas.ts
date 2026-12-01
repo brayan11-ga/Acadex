@@ -1,5 +1,27 @@
 // src/types/estadisticas.ts
 
+export type EstadoCategoria='eficiente'|'deficiente'|'insuficiente';
+export type MejoraTiempo='mejora'|'estable'|'empeora';
+export type RecomendacionDificultad='subir'|'mantener'|'bajar'|'sin_datos';
+
+export interface IntegranteProgreso{
+  id_usuario:number;
+  completado:boolean;
+}
+
+export interface TareaProgreso{
+  id_tarea:number;
+  nombre:string;
+  integrantes:IntegranteProgreso[];
+}
+
+export interface ProgresoGrupo{
+  id_usuario:number;
+  total_tareas:number;
+  tareas_completadas:number;
+  tareas:TareaProgreso[];
+}
+
 export interface MetaSemanal {
   porcentaje: number;
   completadas: number;
@@ -7,9 +29,6 @@ export interface MetaSemanal {
   tendencia: string;
 }
 
-export type EstadoCategoria='eficiente'|'deficiente'|'insuficiente';
-export type MejoraTiempo='mejora'|'estable'|'empeora';
-export type RecomendacionDificultad='subir'|'mantener'|'bajar'|'sin_datos';
 
 export interface RendimientoCategoria{
   completadas_con_retraso?:number;

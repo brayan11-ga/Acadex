@@ -24,3 +24,18 @@ class RendimientoCategoriaSchema(BaseModel):
 class ResumenEstadisticasResponse(BaseModel):
     meta_semanal: MetaSemanalSchema
     categorias:list[RendimientoCategoriaSchema]
+
+class IntegranteProgresoSchema(BaseModel):
+    id_usuario:int
+    completado:bool
+
+class TareaProgresoSchema(BaseModel):
+    id_tarea:int
+    nombre:str
+    integrantes:List[IntegranteProgresoSchema]
+
+class ProgresoGrupoResponse(BaseModel):
+    id_grupo:int
+    total_tareas:int
+    tareas_completadas:int
+    tareas:list[TareaProgresoSchema]

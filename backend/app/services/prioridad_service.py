@@ -75,9 +75,9 @@ def calcular_dificultad_real(dificultad_estimada:int, tiempo_estimado:int, tiemp
     # sin timpos registrados no se podra medir, se conservara la estimacion
     if not tiempo_real or tiempo_real <= 0 or not tiempo_estimado:
         return dificultad_estimada
-    minutos_reales=tiempo_real / SEGUNDOS_POR_MINUTOS
-    valor=dificultad_estimada*minutos_reales/tiempo_estimado
-    return max(1, min(5, math.floor(valor+0.5)))
+    ratio=(tiempo_real/ SEGUNDOS_POR_MINUTOS)/tiempo_estimado
+    ajuste=-1 if ratio <= 0.75 else 0 if ratio <= 1.25 else 1 if ratio <= 2 else 2
+    return max(1, min(5, dificultad_estimada + ajuste))
 
 def recalcular_visibles(db, tareas) -> None:
     historiales = {}

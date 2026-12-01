@@ -1,6 +1,9 @@
 // src/services/estadisticasService.ts
 import { apiFetch } from './api';
-import type { ResumenEstadisticas } from '../types/estadisticas';
+import type { ResumenEstadisticas, ProgresoGrupo } from '../types/estadisticas';
+
+export const obtenerProgresoGrupo=(idGrupo:number,):Promise<ProgresoGrupo>=>
+  apiFetch<ProgresoGrupo>(`/estadisticas/grupos/${idGrupo}/progreso`);
 
 export const obtenerEstadisticas = async (): Promise<ResumenEstadisticas> => {
   try {

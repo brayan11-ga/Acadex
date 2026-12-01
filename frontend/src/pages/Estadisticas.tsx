@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { obtenerEstadisticas } from '../services/estadisticasService';
 import type { ResumenEstadisticas } from '../types/estadisticas';
+import {EstadisticasGrupal} from '../components/estadisticas/EstadisticasGrupal';
 import { MetaSemanalTira } from '../components/estadisticas/MetaSemanalTira'; 
 import { TablaCategorias } from '../components/estadisticas/TablaCategorias' 
 import { StatisticsPageLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
@@ -68,9 +69,7 @@ export const Estadisticas: React.FC = () => {
           <TablaCategorias categorias={data.categorias} />
         </>
       ) : (
-        <p className="stats-vacio">
-          Las estadísticas de grupo estarán aquí cuando el backend las exponga.
-        </p>
+        <EstadisticasGrupal />
       )}
     </div>
   );
