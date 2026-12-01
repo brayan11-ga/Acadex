@@ -108,6 +108,7 @@ const restablecerPassword = async (fila: any) => {
                     </div>
                 ) : (
                     <GenericTable
+                    titulo={configActual!.titulo}
                     columnas={configActual!.columnas}
                     filas={filas}
                     cargando={cargando}

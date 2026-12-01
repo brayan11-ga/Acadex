@@ -1,22 +1,3 @@
-* {
-    box-sizing: border-box;
-}
-
-html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    min-height: 100%;
-}
-
-/* agrega esto en el mismo archivo donde pusiste el reset (después del bloque #root que ya tienes) */
-#root {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-}
-
 .admin-page {
     display: flex;
     min-height: 100vh;
@@ -28,16 +9,18 @@ html, body {
 
 .admin-content {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 2.5rem 1.5rem;
+    padding: clamp(20px, 4vw, 40px) var(--page-gutter);
     width: 100%;
     box-sizing: border-box;
 }
 
 .admin-page h1 {
     font-family: var(--pixel-font-display);
-    font-size: 1.8rem;
+    font-size: clamp(1.125rem, 3vw, 1.8rem);
     line-height: 1.4;
     color: var(--pixel-ink);
     margin-bottom: 2rem;
@@ -54,7 +37,7 @@ html, body {
 
 /* ===== Sidebar (reemplaza el bloque "Tabs") ===== */
 .admin-sidebar {
-    width: 270px;/*ancho de navbar*/
+    width: clamp(12rem, 21vw, 270px);
     flex-shrink: 0;
     background: var(--pixel-panel);
     border-right: 2px solid var(--pixel-border-strong);
@@ -67,12 +50,15 @@ html, body {
 .admin-sidebar-header {
     padding: 0 0.5rem;
     display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
 }
 
 /* titulo de panel  */
 .admin-sidebar-logo {
+    display: block;
     font-family: var(--pixel-font-display);
     font-size: 1.1rem;
     color: var(--pixel-ink);
@@ -101,7 +87,8 @@ html, body {
     font-family: var(--pixel-font-body);
     font-weight: 600;
     font-size: 0.85rem;
-    padding: 0.65rem 0.8rem;
+    padding: 0.5rem 0.65rem;
+    min-height: var(--touch-target);
     background: transparent;
     color: var(--pixel-ink-soft);
     border: 1px solid transparent;
@@ -123,22 +110,19 @@ html, body {
     box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.2);
 }
 
-@media (max-width: 768px) {
+@media (width <= 768px) {
     .admin-page {
         flex-direction: column;
     }
     .admin-sidebar {
         width: 100%;
-        flex-direction: row;
-        overflow-x: auto;
+        gap: 8px;
         border-right: none;
         border-bottom: 2px solid var(--pixel-border-strong);
     }
     .admin-sidebar-nav {
-        flex-direction: row;
-    }
-    .admin-content {
-        padding: 1.5rem 1rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     }
 }
 
@@ -206,6 +190,7 @@ html, body {
 /* ===== Tabla ===== */
 .tabla-admin {
     width: 100%;
+    min-width: 32rem;
     border-collapse: separate;
     border-spacing: 0;
     background: var(--pixel-panel);
@@ -247,9 +232,10 @@ html, body {
 }
 
 /* Contenedor de botones de acción en la tabla */
-.tabla-admin td:last-child {
+.admin-table-actions {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
     align-items: center;
 }
 
@@ -378,4 +364,16 @@ html, body {
     .tabla-admin td, .tabla-admin th {
         padding: 0.75rem;
     }
+}
+
+.admin-table-scroll {
+    padding: 2px 4px 6px 2px;
+}
+
+.admin-table-actions button {
+    min-height: var(--touch-target);
+}
+
+.admin-sidebar-link svg {
+    flex-shrink: 0;
 }

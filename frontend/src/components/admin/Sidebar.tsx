@@ -1,6 +1,7 @@
 // Sidebar-admin
 import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ThemeToggle } from '../shared/ThemeToggle';
 import { LayoutDashboard, Users, UsersRound, Tag, UserCog, } from 'lucide-react';
 
 export interface TabAdmin {
@@ -26,11 +27,14 @@ export const Sidebar = ({ tabs, tabActivo, onCambiarTab }: Props) => {
   return (
     <aside className="admin-sidebar">
       <div className="admin-sidebar-header">
-        <span className="admin-sidebar-logo">Acadex</span>
-        <span className="admin-sidebar-subtitulo">Panel Admin</span>
+        <div>
+          <span className="admin-sidebar-logo">Acadex</span>
+          <span className="admin-sidebar-subtitulo">Panel Admin</span>
+        </div>
+        <ThemeToggle />
       </div>
 
-      <nav className="admin-sidebar-nav">
+      <nav className="admin-sidebar-nav" aria-label="Administración">
         <Link to="/panel" className="admin-sidebar-link">
         <LayoutDashboard size={18} />
         <span>Inicio</span>
