@@ -10,10 +10,10 @@ export const Paginacion = ({ paginaActual, totalPaginas, onCambiarPagina }: Pagi
   if (totalPaginas <= 1) return null;
 
   return (
-    <div className="pixel-paginacion-container">
+    <nav className="pixel-paginacion-container" aria-label="Paginación de tareas">
       <button
         className="pixel-btn-primario"
-        style={{ padding: "8px 16px", background: paginaActual === 1 ? "#ccc" : undefined }}
+        type="button"
         disabled={paginaActual === 1}
         onClick={() => onCambiarPagina(paginaActual - 1)}
       >
@@ -24,12 +24,12 @@ export const Paginacion = ({ paginaActual, totalPaginas, onCambiarPagina }: Pagi
       </span>
       <button
         className="pixel-btn-primario"
-        style={{ padding: "8px 16px", background: paginaActual === totalPaginas ? "#ccc" : undefined }}
+        type="button"
         disabled={paginaActual === totalPaginas}
         onClick={() => onCambiarPagina(paginaActual + 1)}
       >
         Siguiente
       </button>
-    </div>
+    </nav>
   );
 };

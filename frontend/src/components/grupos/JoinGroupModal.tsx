@@ -1,4 +1,5 @@
 // frontend/src/components/grupos/JoinGroupModal.tsx
+import { ModalOverlay } from "../ui/ModalOverlay";
 import { useState } from "react";
 import "../../styles/join-group-modal.css";
 
@@ -39,14 +40,8 @@ export function JoinGroupModal({ isOpen, onClose, onJoin }: JoinGroupModalProps)
   };
 
   return (
-    <div className="join-overlay" onClick={handleClose} role="presentation">
-      <div
-        className="join-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="join-group-title"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <ModalOverlay className="join-overlay" labelledBy="join-group-title" onDismiss={handleClose}>
+      <div className="join-card">
         <button className="join-close" onClick={handleClose} aria-label="Cerrar">
           ✕
         </button>
@@ -78,6 +73,6 @@ export function JoinGroupModal({ isOpen, onClose, onJoin }: JoinGroupModalProps)
           </div>
         </form>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

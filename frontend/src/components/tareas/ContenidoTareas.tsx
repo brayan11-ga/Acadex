@@ -27,7 +27,7 @@ function ContenidoTareas({ onNuevaTarea, onEditarTarea, refreshKey }: ContenidoT
   } = useTareas(refreshKey);
 
   return (
-    <main className="pixel-tareas-main">
+    <section className="pixel-tareas-main">
       <header className="pixel-tareas-header">
         <div>
           <h1 className="pixel-tareas-title">Tus Tareas</h1>
@@ -44,19 +44,21 @@ function ContenidoTareas({ onNuevaTarea, onEditarTarea, refreshKey }: ContenidoT
         </button>
       </header>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
+      <div className="pixel-tareas-controles">
         <FiltrosTareas filtroActivo={filtroActivo} onCambiarFiltro={setFiltroActivo} />
 
-        <div className="pixel-tareas-filtros" style={{ marginBottom: "2rem" }}>
+        <div className="pixel-tareas-filtros">
           <span className="pixel-filtro-label">Vista:</span>
           <button
             className={`pixel-filtro-btn ${modoVista === "lista" ? "activo" : ""}`}
+            aria-pressed={modoVista === "lista"}
             onClick={() => setModoVista("lista")}
           >
             ☰ Lista
           </button>
           <button
             className={`pixel-filtro-btn ${modoVista === "cuadricula" ? "activo" : ""}`}
+            aria-pressed={modoVista === "cuadricula"}
             onClick={() => setModoVista("cuadricula")}
           >
             ⊞ Cuadrícula
@@ -128,7 +130,7 @@ function ContenidoTareas({ onNuevaTarea, onEditarTarea, refreshKey }: ContenidoT
         onConfirm={confirmarEliminar}
         onCancel={cancelarEliminar}
       />
-    </main>
+    </section>
   );
 }
 

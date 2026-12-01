@@ -724,12 +724,6 @@
 /* ---------- Modal ---------- */
 
 .tareas-grupo-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 8px;
   background: color-mix(in srgb, var(--pixel-bg-end) 82%, transparent);
   backdrop-filter: blur(2px);
@@ -1205,4 +1199,21 @@
 .tareas-grupo-asignar-vacio {
   color: var(--pixel-ink-faint);
   font-size: 14px;
+}
+
+.tareas-grupo-modal-cabecera {
+  flex-wrap: wrap;
+}
+
+@media (any-pointer: coarse) {
+  .tareas-grupo-modal :is(input:not([type="checkbox"]), select, textarea) {
+    font-size: 1rem;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .tareas-grupo-pagina :is(.tareas-grupo-boton, .tareas-grupo-boton-icono, .tareas-grupo-volver),
+  .tareas-grupo-modal .tareas-grupo-boton {
+    min-height: var(--touch-target);
+  }
 }

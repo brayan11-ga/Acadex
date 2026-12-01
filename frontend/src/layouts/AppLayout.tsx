@@ -1,4 +1,5 @@
 // src/layouts/AppLayout.tsx
+import { ModalOverlay } from "../components/ui/ModalOverlay";
 import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
@@ -88,20 +89,20 @@ function AppLayout() {
       </main>
 
       {isModalOpen && (
-        <div className="pixel-tarea-form-overlay">
-          <div
-            className="pixel-tarea-form-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="formulario-tarea-titulo"
-          >
+        <ModalOverlay
+          className="pixel-tarea-form-overlay"
+          labelledBy="formulario-tarea-titulo"
+          onDismiss={cerrarModal}
+          dismissOnBackdrop={false}
+        >
+          <div className="pixel-tarea-form-modal">
             <FormularioNuevaTarea
               onDescartar={cerrarModal}
               onTareaCreada={manejarTareaGuardada}
               tareaAEditar={tareaEditando}
             />
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
       {/* Modal global de cierre de sesión */}
