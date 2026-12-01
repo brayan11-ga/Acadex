@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
 import Admin from '../src/pages/Admin';
+import { ThemeProvider } from '../src/contexts/ThemeContext';
 
 const { listarMock, eliminarMock, restablecerMock } = vi.hoisted(() => ({
   listarMock: vi.fn(),
@@ -30,7 +31,9 @@ vi.mock('../src/components/admin/Resumen', () => ({
 function renderPanel() {
   return render(
     <MemoryRouter>
-      <Admin />
+      <ThemeProvider>
+        <Admin />
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }
@@ -58,6 +61,8 @@ describe('acciones del panel administrativo', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Usuarios' }));
 
+    const records = await screen.findByRole('region', { name: 'Usuarios' });
+    expect(records).toHaveAttribute('tabindex', '0');
     expect(await screen.findByText('estudiante@example.test')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '+ Nuevo' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
