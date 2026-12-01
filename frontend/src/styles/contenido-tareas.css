@@ -2,7 +2,7 @@
 
 /* Contenedor principal */
 .pixel-tareas-main {
-  padding: 2rem 3rem;
+  padding: clamp(20px, 4vw, 32px) 0;
   width: 100%;
   box-sizing: border-box;
   color: var(--pixel-ink);
@@ -13,12 +13,14 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 1.5rem;
 }
 
 .pixel-tareas-title {
   font-family: var(--pixel-font-display);
-  font-size: 1.8rem;
+  font-size: clamp(1.125rem, 3vw, 1.8rem);
   margin: 0 0 0.8rem 0;
 }
 
@@ -50,9 +52,10 @@
   display: flex;
   gap: 0.8rem;
   align-items: center;
-  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
   background-color: var(--pixel-sidebar);
-  padding: 1rem 1.5rem;
+  padding: clamp(12px, 3vw, 24px);
   border-radius: var(--pixel-radius);
 }
 
@@ -95,7 +98,7 @@
   background-color: var(--pixel-panel);
   border: 1px solid var(--pixel-border);
   border-radius: var(--pixel-radius);
-  padding: 1.5rem;
+  padding: clamp(12px, 3vw, 24px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -232,8 +235,8 @@
 
 .pixel-tareas-lista.vista-cuadricula {
   display: grid;
-  /* Crea columnas responsivas: mínimo 320px de ancho cada una */
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  /* Mantiene columnas de hasta 320px como mínimo cuando hay espacio. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1.5rem;
 }
 
@@ -946,5 +949,33 @@
   .pixel-adjunto-vista-descargar svg {
     width: 17px;
     height: 17px;
+  }
+}
+
+@media (width <= 640px) {
+  .pixel-tarea-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pixel-tarea-acciones,
+  .pixel-tarea-botones {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .pixel-tarea-header-card {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pixel-tarea-titulo {
+    white-space: normal;
+  }
+}
+
+@media (any-pointer: coarse) {
+  :is(.pixel-filtro-btn, .pixel-btn-icono, .pixel-tareas-main .pixel-btn-primario) {
+    min-height: var(--touch-target);
   }
 }

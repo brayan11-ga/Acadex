@@ -5,7 +5,7 @@
   width: 100%;
   max-width: var(--container-width, 1180px);
   margin: 0 auto;
-  padding: 28px 24px 40px;
+  padding: clamp(20px, 4vw, 28px) 0 40px;
   box-sizing: border-box;
 }
 
@@ -334,7 +334,7 @@
 @media (max-width: 640px) {
   .panel-contenedor {
     gap: 22px;
-    padding: 20px 16px 32px;
+    padding-bottom: 32px;
   }
 
   .prioridad-top,
