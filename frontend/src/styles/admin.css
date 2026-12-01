@@ -20,7 +20,7 @@
 
 .admin-page h1 {
     font-family: var(--pixel-font-display);
-    font-size: clamp(1.125rem, 3vw, 1.8rem);
+    font-size: clamp(1rem, 3vw, 1.8rem);
     line-height: 1.4;
     color: var(--pixel-ink);
     margin-bottom: 2rem;
@@ -206,17 +206,18 @@
 
 .tabla-admin th {
     text-align: left;
+    overflow-wrap: normal;
     font-size: 0.8rem;
     font-weight: bold;
     color: var(--pixel-ink-soft);
-    padding: 1rem 1.2rem;
+    padding: clamp(0.75rem, 2vw, 1.2rem);
     border-bottom: 2px solid var(--pixel-border-strong);
     text-transform: uppercase;
     letter-spacing: 1px;
 }
 
 .tabla-admin td {
-    padding: 1rem 1.2rem;
+    padding: clamp(0.75rem, 2vw, 1.2rem);
     font-size: 0.95rem;
     color: var(--pixel-ink);
     border-bottom: 1px solid var(--pixel-border);
@@ -357,15 +358,6 @@
 }
 
 /* Adaptación para móviles en el admin */
-@media (max-width: 768px) {
-    .admin-page {
-        padding: 1.5rem 1rem;
-    }
-    .tabla-admin td, .tabla-admin th {
-        padding: 0.75rem;
-    }
-}
-
 .admin-table-scroll {
     padding: 2px 4px 6px 2px;
 }

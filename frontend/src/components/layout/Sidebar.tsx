@@ -56,10 +56,11 @@ const enlaces=[
         Menú
       </button>
       {/* Botón de toggle con Bootstrap Icons y estilo para pixel-art */}
-      <button 
+      <button
         type="button"
         className="btn-toggle-sidebar"
-        aria-expanded={!isCollapsed}
+        aria-label="Compactar navegación"
+        aria-pressed={isCollapsed}
         aria-controls={contentId}
         onClick={() => setIsCollapsed(!isCollapsed)}
         title={isCollapsed ? "Expandir menú" : "Colapsar menú"}
@@ -100,9 +101,9 @@ const enlaces=[
                   <span></span><span></span><span></span><span></span>
                 </span>
               )}
-            
+
               <span className="nav-text">{enlace.label}</span>
-              {isCollapsed && <span className="pixel-tooltip">{enlace.label}</span>}
+              {isCollapsed && <span className="pixel-tooltip" aria-hidden="true">{enlace.label}</span>}
             </NavLink>
           ))}
         </nav>

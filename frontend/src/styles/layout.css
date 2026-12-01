@@ -52,9 +52,9 @@
 
 /* === BOTÓN TOGGLE (PIXEL ART STYLE) === */
 .btn-toggle-sidebar {
-  position: absolute;
-  top: 32px;
-  right: -8px; /* Mantiene el control junto al borde del sidebar. */
+  align-self: flex-end;
+  flex-shrink: 0;
+  margin-bottom: 8px;
   width: var(--touch-target);
   height: var(--touch-target);
   background: var(--pixel-accent, #7c5cff); /* Color vibrante */
@@ -303,7 +303,7 @@
   }
 }
 
-@media (width > 1024px) and (height < 700px) {
+@media (width > 1024px) and (height < 49rem) {
   .pixel-sidebar {
     position: static;
     height: auto;

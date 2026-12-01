@@ -27,7 +27,7 @@
 }
 
 .pixel-title-main {
-  font-size: 1.8rem;
+  font-size: clamp(1.05rem, 3vw, 1.8rem);
   font-weight: bold;
   color: var(--text-main, #ffffff);
   margin: 0;
@@ -121,7 +121,7 @@
 }
 
 .prioridad-titulo {
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-size: clamp(1rem, 2vw, 1.5rem);
   font-weight: bold;
   color: var(--text-main, #ffffff);
   margin: 0;

@@ -31,7 +31,7 @@ export const Sidebar = ({ tabs, tabActivo, onCambiarTab }: Props) => {
           <span className="admin-sidebar-logo">Acadex</span>
           <span className="admin-sidebar-subtitulo">Panel Admin</span>
         </div>
-        <ThemeToggle />
+        <ThemeToggle label="Tema claro" />
       </div>
 
       <nav className="admin-sidebar-nav" aria-label="Administración">
