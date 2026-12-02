@@ -50,7 +50,7 @@ Registra quién asume cada rol para la intervención. Gestiona accesos y secreto
 ### Postimplantación
 
 1. Si hubo bloqueo, confirma primero la salud interna de la API. Levanta el mantenimiento cuando corresponda y comprueba que Pages vuelve a estado operativo. Si falla la verificación externa, detén el cierre y aplica [contingencia y rollback](#5-contingencia-y-rollback).
-2. Ejecuta Smoke y la revisión visual sobre el entorno autorizado. Comprueba portada, ruta interna, CORS y los métodos GET y HEAD de `/health/live` y `/health/ready`. UptimeRobot monitoriza Pages y ambas sondas. El [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) incorporó HEAD a `main` tras los HTTP 405 del monitor. Las capturas muestran los tres monitores en estado operativo tras el incidente. [Monitoreo](despliegue-nube.md#monitoreo).
+2. Ejecuta Smoke y la revisión visual sobre el entorno autorizado. Comprueba portada, ruta interna, CORS y los métodos GET y HEAD de `/health/live` y `/health/ready`. Consulta el [registro de UptimeRobot](#monitoreo-de-uptimerobot) para el corte y la [guía de monitoreo](despliegue-nube.md#monitoreo) para el procedimiento operativo.
 3. Guarda los resultados con fecha, ambiente y versión, registra las incidencias y comunica la decisión de cierre a soporte. El rendimiento se documenta en [Calidad y pruebas](calidad-y-pruebas.md#rendimiento-en-laboratorio).
 
 ## 5. Contingencia y rollback
@@ -79,7 +79,7 @@ La persona responsable registra el ambiente, la versión evaluada, la evidencia 
 | A03 · Asignación ([RF-036](RF/RF-036.md), [RF-038](RF/RF-038.md)) | Como líder, asignar una tarea. Como integrante, verificar que aparece en sus asignaciones. | **Validado** en la API del [ensayo local](#ensayo-local-del-2-de-diciembre-de-2026). El líder asignó la tarea y el integrante la vio en su listado. |
 | A04 · Permisos ([RF-053](RF/RF-053.md), [RF-058](RF/RF-058.md), [RNF-023](RNF/RNF-023.md)) | Verificar el acceso del líder y el rechazo de las operaciones reservadas al usar una cuenta sin privilegios. | **Validado** el rechazo HTTP de operaciones de líder y administración en el Smoke local, dentro de su alcance. |
 | A05 · Adjuntos ([RF-002](RF/RF-002.md)) | Subir, descargar y eliminar un adjunto sin borrar la tarea. Verificar sus bytes y el acceso con otra cuenta. | **Validado** el alcance HTTP en laboratorio. El resultado de producción del 22 de noviembre incluye además la vista previa. |
-| A06 · Disponibilidad | Registrar el periodo evaluado de UptimeRobot y compararlo con [RNF-009](RNF/RNF-009.md) cuando se evalúe disponibilidad. | **Validado** el funcionamiento de las sondas GET/HEAD. Las capturas acreditan el incidente y la recuperación del monitor. El porcentaje requiere el historial del periodo. |
+| A06 · Disponibilidad | Registrar el periodo evaluado de UptimeRobot y compararlo con [RNF-009](RNF/RNF-009.md) cuando se evalúe disponibilidad. | Las sondas GET/HEAD pasaron en el Smoke anterior. Las capturas del [registro de UptimeRobot](#monitoreo-de-uptimerobot) muestran los incidentes HTTP 405 resueltos. La evaluación de disponibilidad requiere el historial del periodo acordado. |
 | A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, conservar la integridad y comprobar el servicio. Contrastar la antigüedad de la copia y el tiempo de recuperación con los objetivos. [RNF-010](RNF/RNF-010.md). | **Confirmados por el operador** la retención y el paquete de R2. **Validadas** la restauración histórica de `public` y la [recuperación local sintética de PostgreSQL y adjuntos](#ensayo-local-del-2-de-diciembre-de-2026). **Pendiente** la recuperación integral a partir de un paquete real de R2. |
 
 ### Evidencia del 22 de noviembre de 2026
@@ -112,8 +112,24 @@ La carpeta `Acadex-Continuidad-2026-12-02/` se custodia fuera de Git. Su `INDICE
 | --- | --- |
 | `Smoke/evidencias-smoke-acadex.zip` | **30/30** comprobaciones locales con datos sintéticos. El ZIP incluye también la primera prueba pública, con 9 aprobadas y 2 omitidas. |
 | `Smoke/Produccion-aceptada-102001-CO/resumen.md` y `reporte.json` | **11/11** comprobaciones de producción el 2 de diciembre a las 10:20:01, hora de Colombia, incluidas las dos consultas autorizadas de solo lectura. `18572f3` corresponde a la suite. El informe deja `target_commit` vacío y precede al despliegue de Render capturado a las 13:59:18 COL. El SHA servido durante el Smoke queda sin atribuir hasta cotejar los historiales de Pages y Render a esa hora. [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). |
-| Capturas del 1 y 2 de diciembre | Render con mantenimiento activo, aviso en Pages, retorno al panel y recuperación de los monitores después de los HTTP 405. Sirven para acreditar esas observaciones. |
+| Capturas del 1 y 2 de diciembre | Render con mantenimiento activo, aviso en Pages y retorno al panel. Las capturas de salud están en el [registro de UptimeRobot](#monitoreo-de-uptimerobot). |
 | Informes de carga y landing | El ZIP de Locust está referenciado en [Calidad y pruebas](calidad-y-pruebas.md#rendimiento-en-laboratorio). `Landing/diagnostico-landing.json.zip` conserva los informes de la interfaz. |
+
+### Monitoreo de UptimeRobot
+
+El operador informó estas lecturas el 2 de diciembre de 2026. Los tres monitores estaban `Up` y verificaban cada 5 minutos. El periodo de estas cifras no quedó especificado.
+
+| Monitor | Disponibilidad informada | Tiempo de respuesta informado | Incidentes informados |
+| --- | ---: | ---: | --- |
+| Frontend | 100 % | 433 ms | 0 |
+| Backend (`/health/live`) | 43,149 % | 76 ms | 1, de 8 h 24 min 19 s |
+| Readiness (`/health/ready`) | 43,775 % | 466 ms | 1, de 8 h 23 min 44 s |
+
+La captura histórica muestra que `HEAD /health/live` recibió HTTP 405 y `Allow: GET`. UptimeRobot registró el mismo 405 en Readiness. El [PR #113](https://github.com/brayan11-ga/Acadex/pull/113) habilitó HEAD junto a GET en ambas sondas en `develop`. El [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) llevó la corrección a `main` en `843925c`. Los detalles posteriores muestran ambos incidentes resueltos y las sondas en `Up`.
+
+La duración de los incidentes corresponde al fallo de la sonda. El HTTP 405 acredita el rechazo del método. Para establecer la disponibilidad real de la aplicación, incluso durante el incidente, hace falta evidencia del periodo evaluado. Las cifras del tablero no acreditan 30 días completos ni permiten concluir cumplimiento de [RNF-009](RNF/RNF-009.md) o de un SLA.
+
+El índice del expediente local, `INDICE-EVIDENCIAS.md`, enlaza la vista general, el HTTP 405 y los detalles de Backend y Readiness bajo `Implantacion/Monitoreo/`. Las cifras leídas de las capturas conservan sus ventanas de medición y su fuente. Frontend aparece en la vista general. Su detalle de latencia e incidentes queda pendiente.
 
 ### Ensayo local del 2 de diciembre de 2026
 
