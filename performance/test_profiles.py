@@ -60,5 +60,13 @@ class MetricsTest(unittest.TestCase):
         self.assertTrue(generator)
 
 
+    def test_incomplete_stage_is_distinct_from_insufficient_samples(self):
+        stage = {"stage": "nivel-100", "target_users": "100", "started": "1", "ended": "8",
+                 "completed": "False", "requests": "121", "p95_ms": "8000", "failure_pct": "100"}
+        capacity, _, _, _, qualified = diagnostics([stage], [], 20, 0.5, False)
+        self.assertIsNone(capacity)
+        self.assertIn("etapa interrumpida", qualified[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()

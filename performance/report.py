@@ -66,16 +66,17 @@ def diagnostics(stages, resources, minimum, locust_cap, cpu_warning):
                    if float(stage["started"]) <= float(sample["timestamp"]) <= float(stage["ended"])]
         reliable = sum(number(sample, "locust_cpu_pct") is not None for sample in samples) >= 2
         limited = cpu_warning or limit_hits(samples, "locust_cpu_pct", locust_cap * 80)
-        enough = stage["completed"] == "True" and int(stage["requests"]) >= minimum
+        completed = stage["completed"] == "True"
+        enough = completed and int(stage["requests"]) >= minimum
         p95, failures = number(stage, "p95_ms"), number(stage, "failure_pct")
         good = enough and p95 < 2000 and failures < 1
-        result = "muestra insuficiente"
+        result = "muestra insuficiente" if completed else "etapa interrumpida"
         if enough:
             result = "cumple" if good else "incumple"
         if limited:
             result += " · generador bajo presión"
         if not reliable:
-            result += " · sin CPU del generador"
+            result += " · telemetría insuficiente del generador"
         qualified.append((stage, result))
         if stage["stage"] == "recuperacion" or not enough:
             continue
@@ -109,6 +110,8 @@ def summarize(directory):
                   else run["recovery_guard"] or plateau)
     recovery = (f'{run["recovery_seconds"]} s' if run["recovery_seconds"] is not None
                 else "sin evidencia" if run["peak_breach"] else "sin sobrecarga comprobada")
+    if config["profile"] not in ("spike", "recovery"):
+        recovery = "no aplica a este perfil"
     data = config["docker"]
     peak_users = max((int(row["users"]) for row in users), default=0)
     peak_connections = max((int(row["pg_connections"]) for row in resources if row["pg_connections"]), default=None)
