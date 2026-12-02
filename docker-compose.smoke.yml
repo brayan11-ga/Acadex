@@ -1,0 +1,44 @@
+services:
+  smoke-api:
+    extends:
+      file: docker-compose.test.yml
+      service: migrate
+    environment:
+      ACADEX_SMOKE_LAB: disposable-smoke-v1
+      ACADEX_UPLOADS_DIR: /tmp/attachments
+      ATTACHMENTS_ENABLED: "true"
+      ATTACHMENTS_STORAGE_BACKEND: local
+      PASSWORD_RESET_ENABLED: "false"
+      CORS_ORIGINS: http://localhost:4173
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./smoke:/suite/smoke:ro
+    tmpfs:
+      - /tmp/attachments
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=3).close()"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  smoke-frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_ATTACHMENTS_ENABLED: "true"
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: smoke-frontend
+    command: ["sh", "-ec", "pnpm exec vite build && pnpm preview --host 0.0.0.0 --port 4173 --strictPort"]
+    networks: [test-only]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+      start_period: 15s
+
+  db:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
