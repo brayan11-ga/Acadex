@@ -23,7 +23,10 @@ del repositorio. Usa una copia aislada para ensayar el procedimiento.
 ## Estado informado de Supabase
 
 El 22 de noviembre de 2026 se confirmó PostgreSQL 17.11 en Supabase con la
-revisión Alembic `20261018_01` registrada. La revisión aplicada al corte del 2 de diciembre queda por confirmar.
+revisión Alembic `20261018_01` registrada. El 2 de diciembre, el operador
+informó que `SELECT version_num FROM public.alembic_version;` devolvió
+`20261115_01` en Supabase de producción. La consulta registra la revisión
+aplicada en ese corte. [Registro del operador](plan-implantacion.md#confirmaciones-del-operador-y-evidencia-capturada).
 Antes de una nueva operación en producción, confirma el destino y la revisión
 vigente, compara el esquema y revisa los permisos y las políticas RLS aplicables.
 

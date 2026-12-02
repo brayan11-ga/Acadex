@@ -15,7 +15,7 @@ Usa esta guía con la versión, la ventana y el responsable aprobados en el [Pla
 
 Pages sirve la interfaz por HTTPS. Render publica el origen HTTPS y enruta al puerto HTTP del proceso. Usa PostgreSQL remoto con TLS. Si se incorpora un dominio propio, registra zona, titular, nombre, tipo y destino del registro que exige cada proveedor. Verifica resolución, certificado, redirecciones y la lista de orígenes que la API permite al navegador (CORS) antes de usarlo. Las reglas de publicación y acceso están en [Acceso y custodia de secretos](#acceso-y-custodia-de-secretos). [Dominios en Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Servicios web de Render](https://render.com/docs/web-services#port-binding).
 
-**Pendiente para reproducir el alta:** los operadores registran en los paneles los IDs de despliegue, la rama y los parámetros efectivos de build de Pages, y la fuente, raíz y contexto de la imagen de Render. Documentan dominio propio, región y reglas de red si aplican. El PR acredita el commit de liberación; el SHA del artefacto de Pages se confirma en su historial de despliegues. [PR #82](https://github.com/brayan11-ga/Acadex/pull/82).
+Para reproducir el alta, registra los IDs de despliegue, la rama y los parámetros efectivos de build de Pages, y la fuente, raíz y contexto de la imagen de Render. Documenta el dominio propio, la región y las reglas de red si aplican. [Comprobación de las publicaciones](#comprobar-las-publicaciones).
 
 ## Preparar la entrega
 
@@ -50,7 +50,7 @@ Esta secuencia sirve para un alta o una actualización autorizada. Los orígenes
 
 GitHub Actions ejecuta las pruebas descritas en [Calidad y pruebas](calidad-y-pruebas.md#qué-ejecuta-ci). En Render, **After CI Checks Pass** espera los checks del commit que va a desplegarse. Antes de iniciar la API, Render ejecuta el [Pre-Deploy](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). El operador guarda el enlace a CI, el SHA, el resultado de Pre-Deploy y el ID de despliegue. Los checks requeridos para fusionar se confirman con el administrador del repositorio. [Protecciones y revisión](../CONTRIBUTING.md#8-integra-y-comprueba-el-cierre) · [CI en Render](https://render.com/docs/deploys#integrating-with-ci).
 
-Pages aloja la compilación de Vite. El operador comprueba por separado qué commit se publicó, cómo se disparó la publicación y qué dirección quedó activa. En [la evidencia de la entrega](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026) quedan los hechos comprobados.
+Pages aloja la compilación de Vite. El operador registra el commit, el disparador y la dirección activa. El 2 de diciembre confirmó `843925c` en producción de Pages y Render. Las capturas muestran ese SHA en ambos paneles y el despliegue manual de Render a las 13:59:18 COL. El Smoke de las 10:20:01 COL conserva su resultado 11/11 con el SHA objetivo sin registrar. [Registro del corte](plan-implantacion.md#confirmaciones-del-operador-y-evidencia-capturada).
 
 ## Variables por ambiente
 

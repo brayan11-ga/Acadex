@@ -7,10 +7,10 @@ Acadex permite organizar tareas académicas individuales y grupales. La interfaz
 | Campo | Alcance |
 | --- | --- |
 | Despliegue inicial | 12 de octubre de 2026, según la fecha aportada para este plan. [Historial de cambios de `main`](https://github.com/brayan11-ga/Acadex/commits/main/?since=2026-10-12&until=2026-10-13). |
-| Referencia técnica | Corte del 2 de diciembre de 2026. `main` en `843925c` es la referencia del repositorio. Los SHA servidos por Pages y Render y la revisión aplicada en Supabase requieren confirmación. [Liberación #114](https://github.com/brayan11-ga/Acadex/pull/114). |
+| Referencia técnica | Corte del 2 de diciembre de 2026. `main` en `843925c` es la referencia del repositorio. El operador confirmó `843925c` en Pages y Render y `20261115_01` en Supabase de producción. [Registro del corte](#confirmaciones-del-operador-y-evidencia-capturada) · [Liberación #114](https://github.com/brayan11-ga/Acadex/pull/114). |
 | Entornos | Producción en Pages, Render y Supabase. El desarrollo local y los ensayos usan instancias aisladas con datos sintéticos. [Inicio con Docker](inicio-docker.md) · [Inicio manual](inicio-manual.md) · [Práctica de laboratorio](laboratorio-implantacion.md). |
 
-**Estados.** Implementado indica que el mecanismo existe en el código o la configuración documentada. Validado indica un resultado con evidencia, fecha y alcance. Propuesto identifica una condición por acordar. Pendiente indica una comprobación necesaria sin evidencia suficiente.
+**Estados.** Implementado indica que el mecanismo existe en el código o la configuración. Validado indica un resultado con evidencia, fecha y alcance. Confirmado por el operador identifica una observación manual informada para este corte. Propuesto identifica una condición por acordar. Pendiente indica una comprobación necesaria sin evidencia suficiente.
 
 ## 2. Roles y responsabilidades
 
@@ -39,7 +39,7 @@ Registra quién asume cada rol para la intervención. Gestiona accesos y secreto
 
 1. Completa los prerrequisitos y registra los despliegues a recuperar, el punto de respaldo y la persona que decide el retorno.
 2. Si el cambio incluye migraciones, prueba el paso desde la revisión de origen en una copia aislada. Comprueba los permisos, el resultado del DDL y la compatibilidad de la API anterior con el esquema resultante. [Ensayo de Alembic](DESPLIEGUE_ALEMBIC.md#2-ensayar-en-una-copia).
-3. Comprueba el estado operativo de Pages y Render y la última copia disponible. El [workflow de respaldo](respaldo-y-restauracion.md#copia-programada-o-bajo-demanda) está implementado en `main`. Empaqueta el volcado de `public` y los objetos de Storage, verifica SHA-256 y escribe `_SUCCESS` al terminar la carga a R2. La retención documentada es de 30 días.
+3. Comprueba el estado operativo de Pages y Render y la última copia disponible. El [workflow de respaldo](respaldo-y-restauracion.md#copia-programada-o-bajo-demanda) está implementado en `main`. Empaqueta el volcado de `public` y los objetos de Storage, verifica SHA-256 y escribe `_SUCCESS` al terminar la carga a R2. El operador confirmó la retención de 30 días. [Registro de R2](#confirmaciones-del-operador-y-evidencia-capturada).
 
 ### Ejecución
 
@@ -73,14 +73,14 @@ La persona responsable registra el ambiente, la versión evaluada, la evidencia 
 
 | Comprobación | Criterio | Evidencia disponible |
 | --- | --- | --- |
-| Publicación y salud | Pages y Render sirven las versiones previstas, Supabase tiene la revisión objetivo y responden sus comprobaciones de salud. | **Validado** el Smoke del 2 de diciembre. **Pendiente** correlacionar los SHA desplegados y la revisión efectiva. |
+| Publicación y salud | Pages y Render sirven las versiones previstas, Supabase tiene la revisión objetivo y responden sus comprobaciones de salud. | **Confirmado por el operador** `843925c` en Pages y Render y `20261115_01` en Supabase. El Smoke de las 10:20:01 COL registró **11/11** y dejó el SHA objetivo sin registrar. |
 | A01 · Cuenta ([RF-001](RF/RF-001.md), [RF-023](RF/RF-023.md)) | Registrar una cuenta sintética e iniciar sesión. | **Validado** por HTTP en el Smoke local. |
 | A02 · Tarea ([RF-003](RF/RF-003.md), [RNF-017](RNF/RNF-017.md)) | Crear, consultar y modificar una tarea. Verificar al recargar que conserva los cambios y comprobar su eliminación. | **Validado** el flujo HTTP y la persistencia tras reiniciar la API en el Smoke local. El [ensayo del 2 de diciembre](#ensayo-local-del-2-de-diciembre-de-2026) comprobó también la persistencia tras recargar en Chrome y Edge y la eliminación. |
 | A03 · Asignación ([RF-036](RF/RF-036.md), [RF-038](RF/RF-038.md)) | Como líder, asignar una tarea. Como integrante, verificar que aparece en sus asignaciones. | **Validado** en la API del [ensayo local](#ensayo-local-del-2-de-diciembre-de-2026). El líder asignó la tarea y el integrante la vio en su listado. |
 | A04 · Permisos ([RF-053](RF/RF-053.md), [RF-058](RF/RF-058.md), [RNF-023](RNF/RNF-023.md)) | Verificar el acceso del líder y el rechazo de las operaciones reservadas al usar una cuenta sin privilegios. | **Validado** el rechazo HTTP de operaciones de líder y administración en el Smoke local, dentro de su alcance. |
 | A05 · Adjuntos ([RF-002](RF/RF-002.md)) | Subir, descargar y eliminar un adjunto sin borrar la tarea. Verificar sus bytes y el acceso con otra cuenta. | **Validado** el alcance HTTP en laboratorio. El resultado de producción del 22 de noviembre incluye además la vista previa. |
 | A06 · Disponibilidad | Registrar el periodo evaluado de UptimeRobot y compararlo con [RNF-009](RNF/RNF-009.md) cuando se evalúe disponibilidad. | **Validado** el funcionamiento de las sondas GET/HEAD. Las capturas acreditan el incidente y la recuperación del monitor. El porcentaje requiere el historial del periodo. |
-| A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, conservar la integridad y comprobar el servicio. Contrastar la antigüedad de la copia y el tiempo de recuperación con los objetivos. [RNF-010](RNF/RNF-010.md). | **Validada** la restauración histórica de `public`, la ejecución del respaldo combinado y la [recuperación local sintética de PostgreSQL y adjuntos](#ensayo-local-del-2-de-diciembre-de-2026). **Pendiente** la recuperación integral a partir de un paquete completo de R2. |
+| A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, conservar la integridad y comprobar el servicio. Contrastar la antigüedad de la copia y el tiempo de recuperación con los objetivos. [RNF-010](RNF/RNF-010.md). | **Confirmados por el operador** la retención y el paquete de R2. **Validadas** la restauración histórica de `public` y la [recuperación local sintética de PostgreSQL y adjuntos](#ensayo-local-del-2-de-diciembre-de-2026). **Pendiente** la recuperación integral a partir de un paquete real de R2. |
 
 ### Evidencia del 22 de noviembre de 2026
 
@@ -92,14 +92,26 @@ La persona responsable registra el ambiente, la versión evaluada, la evidencia 
 | E04 · Permisos | La consulta de catálogo encontró RLS activo en las 19 tablas, sin políticas registradas ni aplicación forzada al propietario. Los roles `anon` y `authenticated` carecían de superusuario y de `BYPASSRLS`. |
 | E05 · Operación | En producción se comprobó inicio de sesión, alta y consulta de tarea, y subida, vista previa, descarga y eliminación de su adjunto. La tarea permaneció tras eliminar el archivo. Después se eliminó la tarea de prueba. Ambas sondas respondieron después del Pre-Deploy. |
 
+### Confirmaciones del operador y evidencia capturada
+
+Registro de producción al 2 de diciembre de 2026. Las capturas se conservan en el expediente de continuidad fuera de Git.
+
+| Componente | Confirmación del operador | Evidencia disponible |
+| --- | --- | --- |
+| Cloudflare Pages | `843925c` en producción. | La captura del panel muestra `main`, `843925c` y el despliegue exitoso. |
+| Render | `843925c` en producción. | La captura del panel muestra el despliegue manual exitoso en estado `Live` el 2 de diciembre a las 13:59:18 COL. |
+| Supabase | `SELECT version_num FROM public.alembic_version;` devolvió `20261115_01`. | Resultado informado por el operador. La [guía de Alembic](DESPLIEGUE_ALEMBIC.md#estado-informado-de-supabase) registra el alcance de la consulta. |
+| R2 · Retención | Regla `eliminar-respaldos-antiguos` habilitada para `backups/`, con eliminación a los 30 días. | La captura conserva el formulario de la regla. El estado guardado quedó confirmado por el operador. |
+| R2 · Paquete | Copia del 1 de diciembre de 2026 a las 23:37 COL con `_SUCCESS`, `acadex.dump`, `acadex-adjuntos/` y `sha256.txt`. | La captura lista los cuatro componentes. La [ejecución de GitHub Actions](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827/job/143221321503) registra la copia y la carga. |
+
 ### Evidencias transferidas
 
-Las rutas corresponden a la carpeta externa `Acadex-Continuidad-2026-12-02/`, custodiada fuera de Git. `SHA256SUMS.txt` verifica las 12 entradas inventariadas. Las capturas adicionales se conservan como evidencia visual.
+La carpeta `Acadex-Continuidad-2026-12-02/` se custodia fuera de Git. Su `INDICE-EVIDENCIAS.md` identifica las capturas y su procedencia. El manifiesto original se verifica desde `Originales/Transferencia-inicial/`. `SHA256SUMS-AUDITORIA.txt` cubre el expediente actualizado.
 
 | Evidencia | Resultado |
 | --- | --- |
 | `Smoke/evidencias-smoke-acadex.zip` | **30/30** comprobaciones locales con datos sintéticos. El ZIP incluye también la primera prueba pública, con 9 aprobadas y 2 omitidas. |
-| `Smoke/Produccion-aceptada-102001-CO/resumen.md` y `reporte.json` | **11/11** comprobaciones de producción el 2 de diciembre a las 10:20:01, hora de Colombia, incluidas las dos consultas autorizadas de solo lectura. `18572f3` corresponde a la suite. El SHA desplegado quedó sin confirmar. [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). |
+| `Smoke/Produccion-aceptada-102001-CO/resumen.md` y `reporte.json` | **11/11** comprobaciones de producción el 2 de diciembre a las 10:20:01, hora de Colombia, incluidas las dos consultas autorizadas de solo lectura. `18572f3` corresponde a la suite. El informe deja `target_commit` vacío y precede al despliegue de Render capturado a las 13:59:18 COL. El SHA servido durante el Smoke queda sin atribuir hasta cotejar los historiales de Pages y Render a esa hora. [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). |
 | Capturas del 1 y 2 de diciembre | Render con mantenimiento activo, aviso en Pages, retorno al panel y recuperación de los monitores después de los HTTP 405. Sirven para acreditar esas observaciones. |
 | Informes de carga y landing | El ZIP de Locust está referenciado en [Calidad y pruebas](calidad-y-pruebas.md#rendimiento-en-laboratorio). `Landing/diagnostico-landing.json.zip` conserva los informes de la interfaz. |
 
@@ -113,5 +125,5 @@ La aceptación local comprobó la asignación grupal por HTTP y el recorrido de 
 
 ### Comprobaciones imprescindibles pendientes
 
-1. Correlacionar los SHA e identificadores de Pages y Render y la revisión de Supabase con el registro de entrega. Para evaluar RNF-009, usar el historial de UptimeRobot del periodo acordado.
-2. Confirmar en R2 la regla de retención de 30 días y una copia reciente completa. Restaurar base y adjuntos en aislamiento, comprobar huellas, referencias y humo, y registrar la antigüedad de la copia y la duración de la recuperación.
+1. Completar los identificadores de despliegue en el registro de entrega. Si se requiere atribuir el SHA al Smoke de las 10:20:01 COL, cotejar los historiales de Pages y Render a esa hora. Para evaluar RNF-009, usar el historial de UptimeRobot del periodo acordado.
+2. Restaurar un paquete real de R2 en aislamiento, comprobar huellas, referencias y humo, y registrar la antigüedad de la copia y la duración de la recuperación.
