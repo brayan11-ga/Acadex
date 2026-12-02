@@ -18,6 +18,7 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Migraciones SQL históricas](../database/historico/README.md) | Archivo de los SQL manuales y notas de la transición a Alembic |
 | [Migraciones y adopción de Alembic](DESPLIEGUE_ALEMBIC.md) | Estado informado de Supabase, migraciones nuevas en producción y adopción excepcional de bases sin historial |
 | [Arquitectura](arquitectura.md) | Componentes, comunicación y organización del código |
+| [Modo de mantenimiento](modo-mantenimiento.md) | Activación en Render, aviso de Pages, comprobación y recuperación |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Comandos de validación, entorno de pruebas PostgreSQL y alcance de CI |
 | [Diseño frontend](diseno-frontend.md) | Tokens, estilos y convenciones de interfaz existentes |
 | [RF](RF/README.md) y sus 58 fichas | Requisitos funcionales, historias y escenarios |
