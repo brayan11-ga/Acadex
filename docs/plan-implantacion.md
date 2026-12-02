@@ -57,13 +57,28 @@ Registra quién asume cada rol para la intervención. Gestiona accesos y secreto
 
 Detén el cambio ante un fallo crítico de salud, una revisión inesperada o una copia incompleta. Conserva la evidencia, suspende las escrituras si hay riesgo para los datos y registra quién autoriza el retorno.
 
+El rollback de software vuelve a servir una versión anterior de la aplicación sobre el esquema y los datos vigentes. La restauración de datos recupera PostgreSQL y adjuntos desde una copia en un destino alterno. Cada procedimiento requiere su propia verificación y decisión de reapertura.
+
+Antes de elegir un despliegue anterior, cruza sus SHA e identificadores con la revisión de Alembic vigente. Comprueba que el frontend y la API sean compatibles, que el artefacto siga disponible y que las sondas admitan los métodos configurados en el monitoreo. Después de revertir, verifica las sondas GET y HEAD y el flujo de sesión y tareas antes de reabrir. Si falla una sonda requerida, conserva el bloqueo y registra el resultado.
+
 | Componente | Procedimiento y comprobación |
 | --- | --- |
 | Cloudflare Pages | En **Deployments**, selecciona un despliegue anterior de producción exitoso y disponible. Ejecuta **Rollback to this deployment**. Verifica una ruta interna, el origen de la API y una petición desde el navegador. [Rollback de Pages](https://developers.cloudflare.com/pages/configuration/rollbacks/). |
-| Render | En **Deploys**, selecciona un despliegue exitoso con artefacto disponible y compatible con la configuración y el esquema vigentes. Ejecuta **Rollback** y registra el despliegue resultante. Verifica ambas sondas y el flujo básico. El rollback desde el panel desactiva el despliegue automático. El DDL aplicado permanece en PostgreSQL. [Rollback de Render](https://render.com/docs/rollbacks). |
+| Render | En **Deploys**, selecciona un despliegue exitoso con artefacto disponible. Comprueba los valores y grupos de entorno y la ruta de salud que usará ese despliegue. Ejecuta **Rollback**, registra el despliegue resultante y comprueba la salud y el flujo básico. El rollback desde el panel desactiva el despliegue automático. El DDL aplicado permanece en PostgreSQL. [Rollback de Render](https://render.com/docs/rollbacks). |
 | PostgreSQL y adjuntos | Si el esquema impide servir la aplicación, inmoviliza escrituras. El responsable de datos evalúa una corrección compatible o restaura el volcado y los objetos en una base y un bucket privados alternos. Verifica revisión, conteos, permisos, huellas y referencias. Concilia las escrituras posteriores a la copia antes de redirigir la API. Repite el humo antes de reabrir. [Recuperación de Alembic](DESPLIEGUE_ALEMBIC.md#recuperación) · [Restauración](respaldo-y-restauracion.md#restaurar-y-verificar). |
 
 **Objetivos propuestos.** RPO de **24 horas** para la pérdida máxima admisible, medible entre el último punto recuperable y el incidente. RTO de **4 horas** para recuperar el servicio desde la interrupción y superar las comprobaciones de salida. La restauración integral dará la evidencia para contrastar ambos objetivos.
+
+### Ensayo de rollback en Docker
+
+El 2 de diciembre de 2026 se ensayaron tres liberaciones consecutivas de `main`, en una red Docker interna sin puertos publicados y con datos sintéticos. Las tres declararon la revisión `20261115_01`. PostgreSQL 17.11 conservó el mismo contenedor y volumen durante ambos cambios. Coincidieron las huellas SHA-256 del esquema `public` y de la muestra de usuarios, consentimientos y tareas antes y después de cada cambio, antes de escribir datos de prueba adicionales.
+
+| Reversión | Resultado local | Tiempo hasta `healthy` / fin de las comprobaciones HTTP |
+| --- | --- | --- |
+| `b79c2e5` a `1b452b9` · API y frontend | **Compatible en el laboratorio.** Pasaron GET en ambas sondas, la entrega del HTML, el inicio de sesión, la lectura de las tareas previas y la escritura de una edición. HEAD devolvió 405 en ambas versiones, acorde con su contrato histórico. | 3,039 s / 3,482 s |
+| `843925c` a `b79c2e5` · API, con frontend idéntico | **Incompatible con el monitoreo por HEAD.** La aplicación siguió respondiendo a GET y permitió iniciar sesión y leer la tarea existente. HEAD pasó de 200 a 405 con `Allow: GET` en `/health/live` y `/health/ready`. Excluye `b79c2e5` como destino mientras el monitoreo requiera HEAD. | 2,130 s / 2,581 s |
+
+Los tiempos se midieron desde la orden de detener los contenedores hasta que Docker marcó los servicios `healthy` y hasta terminar las comprobaciones HTTP. Las imágenes estaban construidas. Los tiempos corresponden a la muestra local. El expediente `Acadex-Continuidad-2026-12-02/Implantacion/Rollback-Docker/` conserva comandos, horarios y resultados. Quedan pendientes la verificación en navegador durante una reversión, los adjuntos y el ensayo autorizado de rollback en Render y Pages.
 
 ## 6. Criterios de aceptación
 
@@ -81,6 +96,7 @@ La persona responsable registra el ambiente, la versión evaluada, la evidencia 
 | A05 · Adjuntos ([RF-002](RF/RF-002.md)) | Subir, descargar y eliminar un adjunto sin borrar la tarea. Verificar sus bytes y el acceso con otra cuenta. | **Validado** el alcance HTTP en laboratorio. El resultado de producción del 22 de noviembre incluye además la vista previa. |
 | A06 · Disponibilidad | Registrar el periodo evaluado de UptimeRobot y compararlo con [RNF-009](RNF/RNF-009.md) cuando se evalúe disponibilidad. | Las sondas GET/HEAD pasaron en el Smoke anterior. Las capturas del [registro de UptimeRobot](#monitoreo-de-uptimerobot) muestran los incidentes HTTP 405 resueltos. La evaluación de disponibilidad requiere el historial del periodo acordado. |
 | A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, conservar la integridad y comprobar el servicio. Contrastar la antigüedad de la copia y el tiempo de recuperación con los objetivos. [RNF-010](RNF/RNF-010.md). | **Confirmados por el operador** la retención y el paquete de R2. **Validadas** la restauración histórica de `public` y la [recuperación local sintética de PostgreSQL y adjuntos](#ensayo-local-del-2-de-diciembre-de-2026). **Pendiente** la recuperación integral a partir de un paquete real de R2. |
+| A08 · Rollback de software | Confirmar la versión anterior, la compatibilidad con el esquema vigente, la persistencia de datos y la respuesta a los métodos requeridos por el monitoreo. | **Validado en Docker** para el flujo básico y el contrato histórico del par `b79c2e5` a `1b452b9`. **Bloqueado por HEAD** para `843925c` a `b79c2e5` con el contrato del corte. **Pendiente** en Render y Pages. [Resultados del ensayo](#ensayo-de-rollback-en-docker). |
 
 ### Evidencia del 22 de noviembre de 2026
 
@@ -113,6 +129,7 @@ La carpeta `Acadex-Continuidad-2026-12-02/` se custodia fuera de Git. Su `INDICE
 | `Smoke/evidencias-smoke-acadex.zip` | **30/30** comprobaciones locales con datos sintéticos. El ZIP incluye también la primera prueba pública, con 9 aprobadas y 2 omitidas. |
 | `Smoke/Produccion-aceptada-102001-CO/resumen.md` y `reporte.json` | **11/11** comprobaciones de producción el 2 de diciembre a las 10:20:01, hora de Colombia, incluidas las dos consultas autorizadas de solo lectura. `18572f3` corresponde a la suite. El informe deja `target_commit` vacío y precede al despliegue de Render capturado a las 13:59:18 COL. El SHA servido durante el Smoke queda sin atribuir hasta cotejar los historiales de Pages y Render a esa hora. [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). |
 | Capturas del 1 y 2 de diciembre | Render con mantenimiento activo, aviso en Pages y retorno al panel. Las capturas de salud están en el [registro de UptimeRobot](#monitoreo-de-uptimerobot). |
+| `Implantacion/Rollback-Docker/ensayo.md` | Dos cambios de versión en Docker con la misma base sintética y el resultado separado para GET y HEAD. [Resumen en el plan](#ensayo-de-rollback-en-docker). |
 | Informes de carga y landing | El ZIP de Locust está referenciado en [Calidad y pruebas](calidad-y-pruebas.md#rendimiento-en-laboratorio). `Landing/diagnostico-landing.json.zip` conserva los informes de la interfaz. |
 
 ### Monitoreo de UptimeRobot
@@ -143,3 +160,4 @@ La aceptación local comprobó la asignación grupal por HTTP y el recorrido de 
 
 1. Completar los identificadores de despliegue en el registro de entrega. Si se requiere atribuir el SHA al Smoke de las 10:20:01 COL, cotejar los historiales de Pages y Render a esa hora. Para evaluar RNF-009, usar el historial de UptimeRobot del periodo acordado.
 2. Restaurar un paquete real de R2 en aislamiento, comprobar huellas, referencias y humo, y registrar la antigüedad de la copia y la duración de la recuperación.
+3. Confirmar en un entorno autorizado la disponibilidad de los artefactos de rollback, su configuración y la compatibilidad con los métodos del monitoreo. Ejecutar allí las verificaciones de salida de Pages y Render.
