@@ -24,12 +24,12 @@ def root():
     return {"mensaje": "Acadex funcionando"}
 
 
-@api.get("/health/live", include_in_schema=False)
+@api.api_route("/health/live", methods=["GET", "HEAD"], include_in_schema=False)
 def health_live():
     return {"status": "ok"}
 
 
-@api.get("/health/ready", include_in_schema=False)
+@api.api_route("/health/ready", methods=["GET", "HEAD"], include_in_schema=False)
 def health_ready():
     try:
         with engine.connect() as connection:
