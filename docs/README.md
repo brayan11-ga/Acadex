@@ -21,6 +21,7 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Modo de mantenimiento](modo-mantenimiento.md) | Activación en Render, aviso de Pages, comprobación y recuperación |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Comandos de validación, entorno de pruebas PostgreSQL y alcance de CI |
 | [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
+| [Smoke de aceptación](smoke-aceptacion.md) | Verificación posterior al despliegue, evidencias y revisión visual |
 | [Diseño frontend](diseno-frontend.md) | Tokens, estilos y convenciones de interfaz existentes |
 | [RF](RF/README.md) y sus 58 fichas | Requisitos funcionales, historias y escenarios |
 | [RNF](RNF/README.md) y sus 32 fichas | Requisitos no funcionales y restricciones |
