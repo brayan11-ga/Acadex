@@ -12,13 +12,16 @@ bases con tablas y sin historial de Alembic. `stamp` solo escribe el registro
 en `alembic_version`, por lo que la adopción exige comparar antes el esquema
 completo.
 
+Alembic es el único sistema activo. La entrega `345ee08` tiene siete revisiones
+hasta `20261018_01`. Los SQL anteriores se conservan para consulta. [Revisiones](../backend/alembic/versions) · [Historial SQL](../database/historico/README.md).
+
 No guardes respaldos, archivos `.env`, credenciales ni datos personales dentro
 del repositorio. Usa una copia aislada para ensayar el procedimiento.
 
 ## Estado informado de Supabase
 
-El estado confirmado de Supabase es PostgreSQL 17.11 con la revisión
-Alembic `20261018_01` registrada.
+El 22 de noviembre de 2026 se confirmó PostgreSQL 17.11 en Supabase con la
+revisión Alembic `20261018_01` registrada.
 Antes de una nueva operación en producción, confirma el destino y la revisión
 vigente, compara el esquema y revisa los permisos y las políticas RLS aplicables.
 
@@ -31,9 +34,9 @@ ni las políticas RLS de Supabase.
 El `head` de Alembic debe verificarse antes de cada despliegue. La prueba
 de recuperación realizada el 22/11/2026 confirmó 19 tablas y la revisión
 `20261018_01` en un respaldo de producción, pero no validó los permisos
-del rol de migración en Supabase.
+del rol de migración en Supabase. [Ficha E03](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026).
 
-
+- La base persistente Docker se respaldó y comparó antes de registrar `20261016_03` y se actualizó a `20261016_06`. Se comprobaron 18 tablas funcionales, nueve categorías y `alembic check` sin operaciones pendientes. [Historial SQL](../database/historico/README.md#secuencia-sql-histórica-convertida-a-revisiones-alembic)
 - La copia restaurada tenía las mismas 18 tablas, 110 columnas, 72
   restricciones y 43 índices que una base nueva creada con las migraciones.
 - La única diferencia textual en una restricción `CHECK` era el formato de un
@@ -60,40 +63,57 @@ que la migración y sus verificaciones hayan terminado.
 
 ### 1. Crear y comprobar un respaldo
 
-Guarda un respaldo recuperable fuera del repositorio y con acceso restringido.
-Comprueba que el archivo exista y ensaya su restauración en una base aislada.
-No guardes el respaldo ni datos personales en Git.
+Guarda un respaldo recuperable fuera del repositorio y con acceso restringido. Monta el respaldo en solo lectura y ensaya su restauración en una base aislada. [Respaldo y restauración](respaldo-y-restauracion.md).
 
 ### 2. Ensayar en una copia
 
-Usa una copia restaurada con la misma versión principal de PostgreSQL que
-producción. Monta el respaldo en solo lectura, restaura con
-`pg_restore --no-owner --no-privileges` y confirma primero la revisión actual.
-Ejecuta `alembic upgrade head`, revisa esquema y conteos permitidos, y repite
-`upgrade head` para confirmar que no quedan cambios pendientes. Compara tablas,
-columnas, restricciones e índices contra una base vacía migrada a `head`.
-No consultes filas personales.
+Usa la misma versión principal de PostgreSQL que producción. Compara tablas, columnas, restricciones e índices contra una base vacía migrada a la revisión objetivo. Evita consultar filas personales.
+
+Desde la raíz del checkout aprobado, instala el entorno de migración. En una sesión limpia, configura `PG*` para el destino aislado conforme a [Conexión y huella](respaldo-y-restauracion.md#conexión-y-huella-reproducible). Indica a Alembic el mismo host, puerto, base y usuario mediante `DB_HOST`, `DB_PORT`, `DB_NAME` y `DB_USER`. Alinea `DB_SSLMODE` y `DB_SSLROOTCERT` con la configuración `PG*`. Carga `DB_PASSWORD` y los campos obligatorios de [Variables por ambiente](despliegue-nube.md#variables-por-ambiente) por el canal protegido del ensayo.
+
+~~~bash
+set -euo pipefail
+cd backend
+python3.14 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m alembic heads
+python -m alembic current
+~~~
+
+**Verificación:** salida de `heads`, revisión inicial e identidad registradas. Si la base ya tiene tablas pero carece de historial, detén `upgrade` y aplica [Adopción de una base](#adopción-de-una-base-sin-historial).
+
+Restaura un respaldo según [Restaurar y verificar](respaldo-y-restauracion.md#restaurar-y-verificar). Con el checkout candidato y la sesión conectada exclusivamente a la copia, ejecuta:
+
+~~~bash
+python -m scripts.migrar_bd
+python -m scripts.migrar_bd
+python -m alembic current
+psql -X -W -v ON_ERROR_STOP=1 -f ../database/verify_schema.sql
+~~~
+
+**Verificación:** ambos comandos terminan con código `0`, el segundo mantiene la revisión y todas las columnas del SQL devuelven `t`. Contrasta catálogo y conteos con lo esperado. Para una base vacía de ensayo, `python -m scripts.migrar_bd --allow-empty` inicializa el esquema de referencia. Esa opción se rechaza con `APP_ENV=production`.
 
 ### 3. Aplicar la migración
 
 Verifica por un canal seguro que la conexión apunta a la base de producción
-aprobada y que el respaldo está disponible. Ejecuta `alembic upgrade head` una
-sola vez desde un proceso de migración controlado. No inicies esa migración en
-cada worker de la API.
+aprobada y que el respaldo está disponible. El Pre-Deploy de Render ejecuta el
+migrador una vez por despliegue aprobado. Evita ejecutar Alembic manualmente en
+paralelo o al iniciar cada worker de la API.
 
 ### 4. Verificar el resultado
 
-Confirma que `alembic current` muestra `head`. Comprueba las columnas,
-restricciones y conteos definidos para la migración; detente si algo difiere
-del ensayo. Revisa también la disponibilidad de la API y una operación
-sintética segura antes de desplegar el código nuevo.
+Confirma en los logs de Pre-Deploy que la revisión final coincide con el `head`
+del código. Comprueba las columnas, restricciones y conteos definidos para la
+migración. Si algo difiere del ensayo, suspende el cierre de la ventana y revisa
+la revisión aplicada antes de reintentar.
 
 ### 5. Desplegar el backend
 
-Despliega el backend que requiere el esquema nuevo solo después de completar
-la migración y las verificaciones. Observa el estado de salud y los errores de
-la aplicación tras el despliegue. Conserva el respaldo hasta confirmar la
-estabilidad.
+Render inicia el backend después de que termine el Pre-Deploy. Comprueba que
+el servicio quede `Live`, que `/health/live` y `/health/ready` respondan y que
+funcione una operación sintética autorizada. Conserva el respaldo hasta
+confirmar la estabilidad.
 
 En `20261018_01`, PostgreSQL 17 puede añadir la columna `max_archivos` con un
 valor constante por metadatos, sin reescribir toda la tabla. Validar la nueva
@@ -106,9 +126,9 @@ el ensayo, no lo supongas. Consulta la documentación de PostgreSQL 17 sobre
 
 ## Pre-Deploy de Render
 
-Cuando se apruebe la activación, configura este comando en **Pre-Deploy Command**.
-El directorio de trabajo de la imagen es `/app`. Uvicorn sigue siendo el
-comando de arranque.
+Render tiene activo este comando en **Pre-Deploy Command** para la entrega
+`345ee08`. El directorio de trabajo de la imagen es `/app`. Uvicorn sigue
+siendo el comando de arranque.
 
 ```sh
 python -m scripts.migrar_bd
@@ -123,12 +143,12 @@ inicialización de una base nueva aislada, usa
 `python -m scripts.migrar_bd --allow-empty`. El comando rechaza esa opción con
 `APP_ENV=production`.
 
-Antes de activar el Pre-Deploy:
+Antes de publicar una entrega con Pre-Deploy:
 
 1. Completa el PR a `develop` y el PR de liberación a `main`. Exige los checks de
    CI en GitHub, incluido **Backend con PostgreSQL aislado**. El workflow corre
-   en los PR y en cada push a `main`. En Render, configura **After CI Checks
-   Pass** y confirma que los checks ejecutados corresponden al SHA que se
+   en los PR y en cada push a `main`. Render usa **After CI Checks Pass**.
+   Confirma que los checks ejecutados corresponden al SHA que se
    desplegará. Para un despliegue manual, comprueba ese SHA antes de iniciarlo.
    [Flujo de PR](../CONTRIBUTING.md) · [CI en Render](https://render.com/docs/deploys#integrating-with-ci)
 2. Comprueba que los `DB_*` del servicio identifican el destino aprobado, que TLS
@@ -147,6 +167,9 @@ revisión aplicada y el esquema antes de reintentar. Un rollback de Render
 vuelve al código anterior y deja aplicado el DDL.
 [Pasos de despliegue](https://render.com/docs/deploys#deploy-steps) ·
 [Rollbacks de Render](https://render.com/docs/rollbacks)
+
+La ejecución del 22 de noviembre partió y terminó en `20261018_01`. Falta un
+ensayo con una revisión nueva pendiente de aplicar. [Ficha E02](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026).
 
 ## Adopción de una base sin historial
 
@@ -190,19 +213,27 @@ no permite `upgrade`, `downgrade` ni otros comandos sobre una base sin historial
 
 ### 5. Registrar y verificar la revisión
 
-Después de aprobar el esquema y habilitar el paso anterior, ejecuta los
-comandos desde `backend/` y con la conexión dirigida únicamente a la base
-aislada:
+Después de aprobar el esquema y habilitar el paso anterior, sustituye
+`<REVISION_COMPATIBLE>` por la revisión exacta que coincide con el catálogo.
+Ejecuta los comandos desde `backend/` con la conexión dirigida a la base aislada.
+
+En Bash, limita la autorización al comando que registra la revisión.
+
+~~~bash
+ALEMBIC_ALLOW_ADOPT_EXISTING=1 python -m alembic stamp '<REVISIÓN_COMPATIBLE>'
+python -m alembic current
+~~~
+
+Para PowerShell, sigue la [secuencia con comprobación de salida](#c-comparar-adoptar-y-verificar). Si ya preparaste el entorno y configuraste la variable de adopción, el registro y su comprobación son los siguientes.
 
 ```powershell
-alembic stamp head
+alembic stamp '<REVISION_COMPATIBLE>'
 alembic current
-alembic upgrade head
 ```
 
-`current` debe mostrar la revisión `head` aprobada para la rama y el entorno.
-Si `upgrade head` encuentra una revisión posterior, revisa primero su SQL y el
-plan de datos; no supongas que `stamp` aplicó esas operaciones. Luego valida
+`current` debe mostrar la revisión compatible aprobada. Si `heads` indica una
+revisión posterior, revisa su SQL y aplica el procedimiento de actualización
+por separado. Después de completar la actualización prevista, valida
 `/health/ready` y ejecuta registro, inicio de sesión y creación de tarea con
 datos de prueba sintéticos.
 
@@ -292,28 +323,26 @@ if (-not (Test-Path .venv\Scripts\python.exe)) { py -m venv .venv }
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Compara primero la estructura completa de la base objetivo con `alembic upgrade
-head` aplicado a una base vacía. No leas filas personales. Si falta o difiere
-un objeto, detente y resuelve la diferencia antes de adoptar.
+Compara primero la estructura completa de la base objetivo con una referencia
+vacía migrada a la revisión compatible. No leas filas personales. Si falta o
+difiere un objeto, resuelve la diferencia antes de adoptar.
 
-En la misma sesión de PowerShell, permite solo el comando `stamp`:
+En la misma sesión de PowerShell, sustituye `<REVISION_COMPATIBLE>` por la
+revisión exacta comprobada:
 
 ```powershell
 $env:ALEMBIC_ALLOW_ADOPT_EXISTING = '1'
-.\.venv\Scripts\python.exe -m alembic stamp head
-if ($LASTEXITCODE -ne 0) { throw 'stamp falló; detén el procedimiento.' }
+.\.venv\Scripts\python.exe -m alembic stamp '<REVISION_COMPATIBLE>'
+$resultadoStamp = $LASTEXITCODE
 $env:ALEMBIC_ALLOW_ADOPT_EXISTING = $null
+if ($resultadoStamp -ne 0) { throw 'stamp falló; detén el procedimiento.' }
 .\.venv\Scripts\python.exe -m alembic current
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar alembic current.' }
-.\.venv\Scripts\python.exe -m alembic upgrade head
-if ($LASTEXITCODE -ne 0) { throw 'upgrade head falló; no despliegues el backend.' }
-.\.venv\Scripts\python.exe -m alembic upgrade head
-if ($LASTEXITCODE -ne 0) { throw 'La segunda verificación de upgrade falló.' }
 ```
 
-`current` debe mostrar la revisión `head` aprobada. Ambas ejecuciones de
-`upgrade head` deben terminar sin aplicar revisiones nuevas. La variable de
-adopción no habilita `upgrade`; quítala al terminar `stamp`.
+`current` debe mostrar la revisión compatible aprobada. Si hay revisiones
+posteriores, prepara su actualización por separado. La variable de adopción
+se retira al terminar `stamp`.
 
 Si el destino exige RLS en la tabla de historial recién registrada, aplícalo
 con el rol propietario. Introduce la contraseña cuando `psql` la solicite.

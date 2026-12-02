@@ -2,6 +2,42 @@
 
 Esta guía reúne los comandos de [package.json](../frontend/package.json), [CI](../.github/workflows/ci.yml) y los archivos Compose. Indica qué se ejecuta, no certifica resultados de una máquina concreta.
 
+## Requisitos y capacidad del ensayo
+
+| Recurso | Mínimo comprobable antes de instalar | Recomendado para el simulacro |
+| --- | --- | --- |
+| Sistema y herramientas | Git, Docker con contenedores Linux y Compose ≥ 2.24.0 para `env_file.required` | Host limpio e independiente. Registra SO, arquitectura y versiones. |
+| CPU y RAM | Dimensionamiento sin umbral validado | Mide reposo y pico por servicio durante build, uso concurrente y restauración. Añade margen según el pico observado. |
+| Disco e I/O | Espacio para imágenes, volumen `pgdata`, volcado y restauración de prueba | Medio separado para copias. Mide espacio máximo y tiempo de restauración antes de fijar el mínimo. |
+| Red | Acceso saliente al repositorio, registros e índices de dependencias. Puertos locales libres según [Servicios y dependencias](#servicios-y-dependencias). | HTTPS para los orígenes públicos y TLS para PostgreSQL remoto. Valida DNS, conectividad y capacidad de transferencia en la ventana. |
+| Herramientas de copia | Cliente PostgreSQL compatible con el origen y destino. AWS CLI si se descarga de R2 por S3. | Usa PostgreSQL 17.11 para comparar el esquema con producción. Verifica el acceso de lectura y el espacio antes del ensayo. |
+
+En el host Linux, reúne evidencia previa sin arrancar servicios.
+
+~~~bash
+uname -srm
+git --version
+docker version
+docker compose version
+nproc
+free -h
+df -h .
+~~~
+
+**Verificación:** registra fecha, host por función, CPU, RAM, disco y salida de cada comando. Tras el arranque, toma muestras con `docker compose stats --no-stream` y registra picos durante el ensayo. **Limitación conocida:** el repositorio carece de un verificador de requisitos. Los mínimos numéricos y la medición de capacidad quedan pendientes para el simulacro. [Inicio con Docker](inicio-docker.md) · [Inicio manual](inicio-manual.md).
+
+### Inventario técnico
+
+| Componente | Función | Versión o referencia | Costo de operación |
+| --- | --- | --- | --- |
+| Linux en contenedores | Entorno de ejecución local y de la imagen de la API | Python `3.14.8-slim` para backend. Node.js `24-alpine` para el servidor Vite de desarrollo. | Recursos de la máquina local o plan del proveedor |
+| React, TypeScript, Vite y pnpm | Interfaz y compilación | React `^19.2.8`, TypeScript `~6.0.2`, Vite `^8.2.0` y pnpm `12.11.2`. CI usa Node.js 22. | Hosting de la interfaz y consumo de CI |
+| FastAPI, Uvicorn, SQLAlchemy y Alembic | API, acceso a datos y esquema | `0.136.3`, `0.48.0`, `2.0.52` y `1.16.5`, respectivamente | Cómputo de la API |
+| PostgreSQL | Persistencia | `17.11` en Compose y en Supabase al 22 de noviembre de 2026. | Almacenamiento, cómputo y copias |
+| Mailpit | Correo local | `v1.31.4` en Compose | Recursos locales |
+
+Usa un host Linux o una máquina con Docker compatible con contenedores Linux. En la nube se contratan servicios gestionados. La distribución del host, su ciclo de soporte y la topología física quedan a cargo del proveedor. Las imágenes del repositorio fijan los runtimes. Acadex se distribuye con licencia MIT. [Dockerfile backend](../backend/Dockerfile) · [Dockerfile frontend](../frontend/Dockerfile) · [Dependencias Python](../backend/requirements.txt) · [Frontend](../frontend/package.json) · [CI](../.github/workflows/ci.yml) · [Licencia del proyecto](../LICENSE).
+
 ## 1. Pruebas con instalación manual
 
 Prepara las dependencias y variables con [Inicio manual](inicio-manual.md). Para frontend, desde `frontend/`:
@@ -71,8 +107,16 @@ docker compose exec -T backend python -m pytest tests/test_postgres_safety.py -q
 Esta comprobación crea una base de desarrollo nueva y sí aplica migraciones.
 Úsala cuando necesites verificar las instrucciones de instalación:
 
-1. Clona la rama que quieres comprobar en otra carpeta. No copies archivos de
-   entorno ni datos del directorio donde trabajas.
+1. Clona en una carpeta nueva y selecciona el commit aprobado. No copies los archivos de entorno ni los datos de otro ambiente.
+
+   ~~~bash
+   git clone https://github.com/brayan11-ga/Acadex.git acadex-ensayo
+   cd acadex-ensayo
+   git switch --detach '<COMMIT_APROBADO>'
+   git rev-parse HEAD
+   ~~~
+
+   Confirma el hash y los [requisitos del ensayo](#requisitos-y-capacidad-del-ensayo).
 2. Sigue [Inicio con Docker](inicio-docker.md) para preparar las plantillas.
    Si mantienes otro entorno activo, elige puertos libres con las variables
    `ACADEX_*_PORT` y ajusta también las URLs indicadas en esa guía.
@@ -86,25 +130,77 @@ Esta comprobación crea una base de desarrollo nueva y sí aplica migraciones.
    docker compose -p $acadexPrueba logs migrate
    ```
 
-4. Comprueba `migrate` con código de salida 0, salud de la API y acceso al
-   frontend. Registra una cuenta sintética, inicia sesión y crea una tarea.
-   Detén y reanuda el mismo proyecto con `stop` y `start`; comprueba que la
-   tarea persiste.
-5. Al terminar, ejecuta `docker compose -p $acadexPrueba down`. Conserva el
-   volumen. Si decides eliminar también los datos desechables, verifica el
-   nombre del proyecto antes de añadir `--volumes --remove-orphans`.
+   En Bash puedes usar un nombre nuevo explícito.
 
-Usa siempre el mismo `-p $acadexPrueba` en los comandos de ese ensayo, incluidos
-logs, comprobaciones y limpieza. El nombre separa contenedores y volumen del
-entorno habitual; los puertos deben separarse también.
+   ~~~bash
+   PROYECTO='<NOMBRE_NUEVO_DEL_ENSAYO>'
+   docker compose -p "$PROYECTO" up --build -d
+   docker compose -p "$PROYECTO" ps -a
+   docker compose -p "$PROYECTO" logs migrate
+   ~~~
+
+4. Espera a que `db`, `backend` y `frontend` estén saludables, `migrate` figure como `Exited (0)` y Mailpit siga en ejecución. Si un servicio falla, revisa sus logs antes de continuar. Comprueba PostgreSQL y los objetos de esquema desde la raíz del clon. En Bash:
+
+   ~~~bash
+   docker compose -p "$PROYECTO" exec -T db sh -c \
+     'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+   docker compose -p "$PROYECTO" exec -T db sh -c \
+     'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /database/verify_schema.sql'
+   ~~~
+
+   Todas las columnas del catálogo deben devolver `t`. Aplica la [prueba de humo](#prueba-de-humo-y-esquema). Desde la interfaz registra una cuenta sintética, inicia sesión y crea una tarea.
+5. Detén y reanuda el mismo proyecto. En PowerShell usa `docker compose -p $acadexPrueba stop` y `docker compose -p $acadexPrueba start`. En Bash, usa el mismo nombre que al iniciar.
+
+   ~~~bash
+   docker compose -p "$PROYECTO" stop
+   docker compose -p "$PROYECTO" start
+   ~~~
+
+   Espera a que los servicios estén sanos y comprueba que la tarea persiste.
+6. Retira los contenedores conservando el volumen. Ejecuta `docker compose -p $acadexPrueba down` en PowerShell o `docker compose -p "$PROYECTO" down` en Bash. Si decides eliminar también los datos desechables, verifica el nombre del proyecto antes de añadir `--volumes --remove-orphans`.
+
+Usa siempre el mismo nombre con `-p` en los comandos del ensayo, incluidos logs, comprobaciones y limpieza. El nombre separa contenedores y volumen del entorno habitual. Usa puertos distintos si ambos entornos quedan activos.
+
+## Servicios y dependencias
+
+| Servicio | Dependencia y verificación | Reinicio y logs |
+| --- | --- | --- |
+| Compose `db` | `pg_isready`. PostgreSQL interno `5432`, publicado en loopback `5433` por defecto. | Consulta `docker compose logs db`. |
+| Compose `migrate` | Espera a `db` saludable, aplica `python -m alembic upgrade head` y termina con código 0. | Tarea de una sola ejecución por arranque de la secuencia. Conserva sus logs del ensayo. |
+| Compose `backend` | Espera migración exitosa y Mailpit iniciado. `/health/ready` en `8000`. | Revisa logs de Uvicorn. |
+| Compose `frontend` y `mailpit` | Vite verifica respuesta en `5173`. Mailpit publica interfaz `8025` y SMTP `1025`. | Consulta logs por servicio. |
+| Cloudflare Pages | Carga HTTPS y navegación al frontend. | Consulta logs de build y el artefacto de Pages. |
+| Render | CI aprobada y Pre-Deploy verificado antes del arranque de Uvicorn. | Revisa `Pre-deploy complete!`, estado `Live` y salud de la API. La ruta configurada como check en Render sigue por confirmar. |
+
+Compose carece de política explícita de reinicio y rotación de logs por servicio. Render puede usar un check HTTP si el operador lo configura. [Compose](../docker-compose.yml) · [Chequeos de Render](https://render.com/docs/health-checks).
+
+## Prueba de humo y esquema
+
+Desde una terminal de verificación, sustituye los orígenes por los valores del ambiente de ensayo o del despliegue aprobado. Para Compose con puertos predeterminados usa `http://localhost:5173` y `http://localhost:8000`. En el laboratorio usa las direcciones de su ficha de red.
+
+~~~bash
+FRONTEND='<ORIGEN_FRONTEND>'
+API='<ORIGEN_API>'
+curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' "$FRONTEND/"
+curl -fsS -o /dev/null -w 'HTTP %{http_code}\n' "$FRONTEND/iniciarSesion"
+curl -fsS "$API/health/live"
+curl -fsS "$API/health/ready"
+curl -fsSi -X OPTIONS "$API/api/v1" \
+  -H "Origin: $FRONTEND" -H 'Access-Control-Request-Method: GET' \
+  -H 'Access-Control-Request-Headers: Authorization, Content-Type'
+~~~
+
+**Verificación esperada:** ambas páginas y ambas rutas de salud devuelven HTTP 200. Los endpoints de salud responden `{"status":"ok"}`. La consulta previa del navegador, llamada *preflight*, incluye `Access-Control-Allow-Origin` para el origen indicado. Confirma una petición real a la API desde el navegador. `/health/live` comprueba el proceso. `/health/ready` consulta PostgreSQL, objetos concretos y el bucket cuando corresponde. Devuelve `503` si alguna dependencia falla. En una sesión autorizada de datos, verifica por separado la revisión aplicada: ejecuta `python -m alembic current` desde `backend/`. Con [los parámetros `PG*`](respaldo-y-restauracion.md#conexión-y-huella-reproducible) dirigidos al mismo destino autorizado, ejecuta desde la raíz `psql -X -W -v ON_ERROR_STOP=1 -f database/verify_schema.sql`. Todas las columnas deben devolver `t`. [Salud de la API](../backend/app/main.py) · [SQL de verificación](../database/verify_schema.sql).
+
+Registra el resultado de los [casos de aceptación](plan-implantacion.md#casos-de-aceptación). Para la práctica de red y carga, usa las [fichas del laboratorio](laboratorio-implantacion.md).
 
 ## Qué ejecuta CI
 
-El workflow se activa en PR dirigidos a `develop` o `main` y define tres trabajos:
+El workflow se activa en PR dirigidos a `develop` o `main` y en pushes a `main`. Define tres trabajos:
 
 1. **frontend:** Node.js 22, pnpm 12.11.2, instalación con lockfile, lint, build y Vitest.
 2. **backend:** Python 3.14, instalación de `requirements.txt` y `python -m pytest test tests -q`, sin habilitar PostgreSQL.
-3. **backend-postgres:** Python 3.14 y PostgreSQL 17; aplica Alembic y ejecuta API e integración en procesos separados.
+3. **backend-postgres:** Python 3.14 y PostgreSQL 17. Inicializa la base aislada con `python -m scripts.migrar_bd --allow-empty`, ejecuta las pruebas de API, repite el migrador sin esa opción y ejecuta la suite de integración.
 
 Que un check exista no prueba que GitHub lo exija para fusionar. Las reglas comprobadas y pendientes están en [CONTRIBUTING](../CONTRIBUTING.md#8-integra-y-comprueba-el-cierre).
 
