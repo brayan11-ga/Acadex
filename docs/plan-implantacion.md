@@ -1,127 +1,117 @@
 # Plan de implantación de Acadex
 
-Este plan guía al equipo desde la preparación hasta la decisión de aceptar la entrega. Elige el entorno, asigna cada tarea y registra el resultado antes de pasar a la siguiente.
-
-[Información general](#1-información-general) · [Roles](#2-roles) · [Checklist previo](#3-checklist-previo) · [Fases](#4-fases-del-despliegue) · [Rollback](#5-rollback) · [Aceptación](#6-aceptación)
-
 ## 1. Información general
 
-Acadex permite organizar tareas académicas individuales y grupales. El navegador carga la interfaz web y solicita las operaciones a la API, el servicio que aplica las reglas de la aplicación. La API consulta PostgreSQL, donde se guardan los datos, y accede a los archivos adjuntos cuando corresponde. La estructura de tablas y relaciones es el **esquema**. Alembic aplica cambios versionados al esquema, llamados **migraciones**. [Arquitectura](arquitectura.md).
+Acadex permite organizar tareas académicas individuales y grupales. La interfaz React se publica en Cloudflare Pages. La API FastAPI se ejecuta en Render mediante una imagen Docker y consulta PostgreSQL en Supabase. Supabase Storage guarda los adjuntos en un bucket privado. GitHub Actions copia la base y los adjuntos a Cloudflare R2. [Arquitectura](arquitectura.md) · [Servicios y orígenes](despliegue-nube.md#servicios-y-orígenes).
 
-| Campo | Referencia |
+| Campo | Alcance |
 | --- | --- |
-| Entrega evaluada | `345ee08`, integrada en `main` mediante el [PR #82](https://github.com/brayan11-ga/Acadex/pull/82). |
-| Evidencia operativa | 22 de noviembre de 2026. Los resultados tienen el alcance y el entorno indicados en cada ficha. |
-| Aceptación académica | Pendiente de pruebas, simulacro cruzado y acta. |
+| Despliegue inicial | 12 de octubre de 2026, según la fecha aportada para este plan. [Historial de cambios de `main`](https://github.com/brayan11-ga/Acadex/commits/main/?since=2026-10-12&until=2026-10-13). |
+| Referencia técnica | Corte del 2 de diciembre de 2026. `main` en `843925c` es la referencia del repositorio. Los SHA servidos por Pages y Render y la revisión aplicada en Supabase requieren confirmación. [Liberación #114](https://github.com/brayan11-ga/Acadex/pull/114). |
+| Entornos | Producción en Pages, Render y Supabase. El desarrollo local y los ensayos usan instancias aisladas con datos sintéticos. [Inicio con Docker](inicio-docker.md) · [Inicio manual](inicio-manual.md) · [Práctica de laboratorio](laboratorio-implantacion.md). |
 
-| Entorno | Para qué se usa | Guía |
-| --- | --- | --- |
-| Desarrollo local | Iniciar interfaz, API y base en un computador. Docker Compose los inicia juntos. También existe un inicio manual por componente. | [Inicio Docker](inicio-docker.md) · [Inicio manual](inicio-manual.md) |
-| Laboratorio de tres computadores | Distribuir interfaz, API y PostgreSQL en una red privada. Comprobar la comunicación y ejecutar la práctica de estrés con datos sintéticos. | [Laboratorio](laboratorio-implantacion.md) |
-| Pruebas aisladas | Usar una base separada y desechable para pruebas automáticas, ensayo de migraciones o restauración. | [Pruebas con PostgreSQL](calidad-y-pruebas.md#3-backend-y-postgresql-en-el-entorno-aislado) · [Restauración](respaldo-y-restauracion.md#restaurar-y-verificar) |
-| Producción | Atender usuarios reales. Pages aloja la interfaz, Render ejecuta la API, Supabase aloja los datos y los adjuntos en su servicio de archivos (Storage), y R2 recibe la copia de PostgreSQL. | [Servicios, orígenes y ajustes de nube](despliegue-nube.md#servicios-y-orígenes) |
+**Estados.** Implementado indica que el mecanismo existe en el código o la configuración documentada. Validado indica un resultado con evidencia, fecha y alcance. Propuesto identifica una condición por acordar. Pendiente indica una comprobación necesaria sin evidencia suficiente.
 
-## 2. Roles
-
-Asigna personas o equipos a estos roles antes de la práctica. Registra la asignación en el acta de trabajo.
+## 2. Roles y responsabilidades
 
 | Rol | Responsabilidad |
 | --- | --- |
-| Responsable de entrega | Aprueba la versión, la ventana de trabajo y los criterios de éxito. Autoriza continuar, detener o revertir. |
-| Operador de plataforma | Prepara el entorno, publica los componentes, registra la versión activa y comprueba la salud del servicio. En laboratorio coordina el equipo que instala en cada computador. |
-| Responsable de datos y copias | Identifica la base, comprueba los permisos, prepara la copia y verifica la migración o recuperación. |
-| Equipo de pruebas | Ejecuta los casos funcionales y las pruebas de red y estrés. Registra resultados y defectos. |
-| Equipo receptor y observador | Ejecutan y registran el simulacro cruzado. El observador documenta tiempos, desviaciones y resultado. |
-| Soporte | Recibe incidencias, registra el impacto y deriva el caso a plataforma, datos o desarrollo. |
+| Responsable de implantación | Define el alcance, asigna responsables y decide si procede el cambio, la reapertura o la reversión. Autoriza la ventana y registra la decisión. |
+| Operación de plataforma | Identifica los despliegues de Pages y Render, coordina el mantenimiento, registra versiones y comprueba el servicio después del cambio. |
+| Administración de datos | Confirma el destino y la revisión de Alembic. Verifica la copia, ejecuta el procedimiento de datos autorizado y valida la recuperación. |
+| Pruebas y soporte | Ejecuta las comprobaciones aplicables, registra resultados y comunica incidencias a operación o datos. |
 
-El permiso para usar Acadex, desplegar la API o modificar la base se concede por separado. Usa credenciales propias de cada entorno. Mantén contraseñas, tokens y datos personales fuera de las fichas. [Roles y custodia de secretos](despliegue-nube.md#seguridad-usuarios-y-permisos).
+Registra quién asume cada rol para la intervención. Gestiona accesos y secretos por los canales autorizados. [Permisos y custodia](despliegue-nube.md#seguridad-usuarios-y-permisos) · [Soporte](despliegue-nube.md#soporte-y-respuesta).
 
-## 3. Checklist previo
+## 3. Prerrequisitos
 
-Completa el checklist para el entorno elegido. **Comprobado** se refiere a la evidencia indicada, **configurado** a un ajuste vigente y **pendiente** a un paso sin evidencia suficiente. Antes de una nueva ejecución, valida de nuevo sus precondiciones.
+| Control | Condición antes de intervenir |
+| --- | --- |
+| Versión y accesos | Identificar el SHA candidato, los despliegues recuperables, la revisión objetivo y los accesos por rol. Comprobar CI del SHA candidato. [Publicaciones](despliegue-nube.md#comprobar-las-publicaciones). |
+| Configuración | Confirmar origen de la API, CORS, TLS y bucket privado. Preparar un destino aislado si se van a ensayar cambios de datos. [Variables](despliegue-nube.md#variables-por-ambiente) · [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo). |
+| Esquema | En el checkout candidato, comparar `alembic heads` con la revisión del destino. En `main`, a `20261018_01` le siguen `20261110_01` (cronómetro activo por tarea y usuario) y `20261115_01` (vencimiento del código de grupo y `head` del corte). [Revisiones y ensayo](DESPLIEGUE_ALEMBIC.md#alcance). |
+| Copia recuperable | Identificar una copia de PostgreSQL y Storage en R2 que cubra el cambio. Comprobar acceso de lectura, `_SUCCESS` y SHA-256. Si se exige un mismo punto de corte, coordinar la suspensión de escrituras. [Alcance y recuperación](respaldo-y-restauracion.md). |
+| Ventana | **Propuesta:** 22:00 a 00:00, hora de Colombia. Acordar fecha y hora límite para decidir si se revierte. Avisar antes de bloquear el acceso. [Modo de mantenimiento](https://github.com/brayan11-ga/Acadex/blob/843925cc8864de0f3ada7dd4b31508aed67cdf1a/docs/modo-mantenimiento.md). |
 
-| Actividad | Responsable | Criterio para continuar | Estado | Evidencia o guía |
-| --- | --- | --- | --- | --- |
-| Fijar versión, alcance y ventana | Responsable de entrega | Identificar el cambio a instalar, la versión anterior recuperable y quién autoriza la decisión. | Versión histórica comprobada. Datos de la próxima entrega por registrar. | [PR #82](https://github.com/brayan11-ga/Acadex/pull/82) · [Preparación de nube](despliegue-nube.md#preparar-la-entrega) |
-| Preparar equipos y accesos | Operador de plataforma | Confirmar herramientas, espacio, puertos, permisos y conexión al destino correcto. | Inventario del nuevo ensayo pendiente. | [Requisitos y medición](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo) · [Preparación del laboratorio](laboratorio-implantacion.md#antes-de-iniciar) |
-| Validar el cambio | Equipo de pruebas | Los controles de la versión a publicar pasan en su entorno de prueba. | Frontend, backend y PostgreSQL aislado aprobados para `345ee08`. | [CI](calidad-y-pruebas.md#qué-ejecuta-ci) · [E01](#evidencia-del-22-de-noviembre-de-2026) |
-| Preparar respaldo y retorno | Responsable de datos y copias | Identificar una copia que se pueda restaurar y qué datos cubre. Si el cambio afecta adjuntos, acordar cómo se recuperarán sus archivos. | Restauración de `public` comprobada. Recuperación de Storage pendiente. | [Respaldo](respaldo-y-restauracion.md#antes-de-la-copia) · [Rollback](#5-rollback) |
-| Ensayar cambios de base, si aplican | Responsable de datos y copias | Probar sobre una copia aislada y comprobar que la API anterior puede operar durante el cambio. | Paso previo de Render (Pre-Deploy) comprobado sin revisiones nuevas. Ensayo con cambio pendiente. | [Ensayo de migración](DESPLIEGUE_ALEMBIC.md#2-ensayar-en-una-copia) |
-| Acordar alcance de la prueba de estrés | Equipo de pruebas | Fijar operaciones, carga, duración, criterio de éxito y de parada antes de medir. | Pendiente de registrar. | [Ficha de estrés](laboratorio-implantacion.md#ficha-de-estrés) |
+## 4. Procedimiento de implantación
 
-Para una recuperación, acuerda cuántos datos se podrían perder desde la última copia útil (**RPO**) y cuánto tiempo se admite para restablecer el servicio (**RTO**). Registra esos objetivos antes del simulacro. Siguen pendientes de acuerdo y medición.
+### Preimplantación
 
-## 4. Fases del despliegue
+1. Completa los prerrequisitos y registra los despliegues a recuperar, el punto de respaldo y la persona que decide el retorno.
+2. Si el cambio incluye migraciones, prueba el paso desde la revisión de origen en una copia aislada. Comprueba los permisos, el resultado del DDL y la compatibilidad de la API anterior con el esquema resultante. [Ensayo de Alembic](DESPLIEGUE_ALEMBIC.md#2-ensayar-en-una-copia).
+3. Comprueba el estado operativo de Pages y Render y la última copia disponible. El [workflow de respaldo](respaldo-y-restauracion.md#copia-programada-o-bajo-demanda) está implementado en `main`. Empaqueta el volcado de `public` y los objetos de Storage, verifica SHA-256 y escribe `_SUCCESS` al terminar la carga a R2. La retención documentada es de 30 días.
 
-El **despliegue** instala y publica una versión para que se pueda usar. La **prueba de humo** comprueba en pocos pasos que la interfaz abre, la API responde y una operación básica funciona. Para cada actividad registra el estado del intento actual y un enlace a su evidencia.
+### Ejecución
 
-| Momento | Actividad | Responsable | Resultado esperado | Estado o referencia |
-| --- | --- | --- | --- | --- |
-| Antes | Completar el checklist y preparar la copia según el alcance | Responsable de entrega y responsable de datos | Entorno autorizado, copia identificada y procedimiento de retorno disponible. | [Checklist](#3-checklist-previo) · [Copia y restauración](respaldo-y-restauracion.md) |
-| Durante, local | Iniciar desde un clon limpio | Operador de plataforma | Base y servicios sanos, migración con salida `0` y tarea que persiste tras reiniciar. | Procedimiento disponible. Repetir en el [simulacro](#simulacro-cruzado-y-acta). [Arranque desde un clon limpio](calidad-y-pruebas.md#4-comprobar-el-arranque-desde-un-clon-limpio) |
-| Durante, laboratorio | Iniciar PostgreSQL, API e interfaz en los computadores asignados | Equipo de laboratorio | El navegador llega a la API y la API llega a PostgreSQL en la red privada. | Resultado por incorporar. [Secuencia y ficha de red](laboratorio-implantacion.md#ficha-de-red) |
-| Durante, producción | Confirmar resultados automáticos, verificar cambios de base y comprobar la publicación de cada servicio | Operador de plataforma y responsable de datos | Pre-Deploy completo, revisión esperada y servicios accesibles con la versión aprobada. | Render comprobado para `345ee08`. El despliegue de Pages se acredita en su propio historial. [Orden de instalación y publicación](despliegue-nube.md#orden-de-instalación-y-publicación) |
-| Después | Comprobar salud, permisos y casos funcionales | Equipo de pruebas | La API responde, las operaciones aprobadas funcionan y los accesos indebidos se rechazan. | Pruebas puntuales comprobadas. Ver [casos de aceptación](#casos-de-aceptación). [Prueba de humo](calidad-y-pruebas.md#prueba-de-humo-y-esquema) |
-| Después, laboratorio | Aplicar carga y registrar respuesta y errores | Equipo de pruebas | Comparación con los criterios acordados para cada nivel de carga. | Resultado por incorporar. [Prueba y ficha de estrés](laboratorio-implantacion.md#ficha-de-estrés) |
-| Después | Revisar salud y copias. Transferir a soporte y capacitar al equipo receptor | Operador, soporte y equipo receptor | Incidencias y accesos entregados por un canal seguro, con responsables y prácticas registradas. | Registrar en el [acta](#simulacro-cruzado-y-acta). [Soporte y capacitación](despliegue-nube.md#operación-soporte-y-capacitación) |
+1. Si el cambio requiere una ventana, activa el mantenimiento en Render según la autorización. Coordina las escrituras en curso y las de procesos privados. Verifica el aviso en una ruta interna de Pages y el estado de `/_service/status`. Las capturas transferidas validan el aviso en `/panel` con mantenimiento activo y el retorno al panel en Brave. [Operación de mantenimiento](https://github.com/brayan11-ga/Acadex/blob/843925cc8864de0f3ada7dd4b31508aed67cdf1a/docs/modo-mantenimiento.md).
+2. Si aplica, Render ejecuta `python -m scripts.migrar_bd` en **Pre-Deploy**, antes de iniciar la API. Verifica en los registros la salida y la revisión final. Si difieren de lo previsto, detén el corte y conserva el bloqueo. [Pre-Deploy de Render](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render).
+3. Comprueba que Render sirva la API aprobada y que la publicación de Pages corresponda a la versión compatible. Registra los identificadores de ambos despliegues y sus SHA. [Orden de publicación](despliegue-nube.md#orden-de-instalación-y-publicación).
 
-**Continuar o detener.** Si falla la conexión, la revisión de base difiere de la esperada, falta una copia recuperable o falla un caso crítico, detén la publicación o el cierre. Registra la causa y sigue [Rollback](#5-rollback).
+### Postimplantación
 
-### Pruebas automáticas y publicación (CI/CD)
+1. Si hubo bloqueo, confirma primero la salud interna de la API. Levanta el mantenimiento cuando corresponda y comprueba que Pages vuelve a estado operativo. Si falla la verificación externa, detén el cierre y aplica [contingencia y rollback](#5-contingencia-y-rollback).
+2. Ejecuta Smoke y la revisión visual sobre el entorno autorizado. Comprueba portada, ruta interna, CORS y los métodos GET y HEAD de `/health/live` y `/health/ready`. UptimeRobot monitoriza Pages y ambas sondas. El [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) incorporó HEAD a `main` tras los HTTP 405 del monitor. Las capturas muestran los tres monitores en estado operativo tras el incidente. [Monitoreo](despliegue-nube.md#monitoreo).
+3. Guarda los resultados con fecha, ambiente y versión, registra las incidencias y comunica la decisión de cierre a soporte. El rendimiento se documenta en [Calidad y pruebas](calidad-y-pruebas.md#rendimiento-en-laboratorio).
 
-La integración continua (**CI**) prueba los cambios en los PR a `develop` o `main` y cuando se suben cambios a `main` (`push`). La entrega continua (**CD**) organiza la publicación de las versiones que superan esos controles. GitHub Actions tiene trabajos de frontend, backend y PostgreSQL aislado. También ejecuta el respaldo en un flujo automatizado aparte. [CI](calidad-y-pruebas.md#qué-ejecuta-ci) · [Workflow de respaldo](../.github/workflows/backup.yml).
+## 5. Contingencia y rollback
 
-Render publica la API con **After CI Checks Pass**. Antes de iniciar la API ejecuta el migrador en su paso previo, **Pre-Deploy**. Cloudflare Pages aloja la interfaz. El operador registra el despliegue y el commit activo en Pages. El modo exacto de publicación de Pages queda por confirmar. [Pre-Deploy](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render) · [Publicación en Pages](despliegue-nube.md#orden-de-instalación-y-publicación).
+Detén el cambio ante un fallo crítico de salud, una revisión inesperada o una copia incompleta. Conserva la evidencia, suspende las escrituras si hay riesgo para los datos y registra quién autoriza el retorno.
 
-## 5. Rollback
+| Componente | Procedimiento y comprobación |
+| --- | --- |
+| Cloudflare Pages | En **Deployments**, selecciona un despliegue anterior de producción exitoso y disponible. Ejecuta **Rollback to this deployment**. Verifica una ruta interna, el origen de la API y una petición desde el navegador. [Rollback de Pages](https://developers.cloudflare.com/pages/configuration/rollbacks/). |
+| Render | En **Deploys**, selecciona un despliegue exitoso con artefacto disponible y compatible con la configuración y el esquema vigentes. Ejecuta **Rollback** y registra el despliegue resultante. Verifica ambas sondas y el flujo básico. El rollback desde el panel desactiva el despliegue automático. El DDL aplicado permanece en PostgreSQL. [Rollback de Render](https://render.com/docs/rollbacks). |
+| PostgreSQL y adjuntos | Si el esquema impide servir la aplicación, inmoviliza escrituras. El responsable de datos evalúa una corrección compatible o restaura el volcado y los objetos en una base y un bucket privados alternos. Verifica revisión, conteos, permisos, huellas y referencias. Concilia las escrituras posteriores a la copia antes de redirigir la API. Repite el humo antes de reabrir. [Recuperación de Alembic](DESPLIEGUE_ALEMBIC.md#recuperación) · [Restauración](respaldo-y-restauracion.md#restaurar-y-verificar). |
 
-Volver a una versión operativa tras un fallo se llama **rollback**. El responsable de entrega autoriza la decisión. Plataforma y datos confirman la compatibilidad antes de actuar y verifican el servicio antes de reabrir el acceso. Estas acciones son procedimientos previstos.
+**Objetivos propuestos.** RPO de **24 horas** para la pérdida máxima admisible, medible entre el último punto recuperable y el incidente. RTO de **4 horas** para recuperar el servicio desde la interrupción y superar las comprobaciones de salida. La restauración integral dará la evidencia para contrastar ambos objetivos.
 
-| Componente | Qué hacer | Cómo comprobar el retorno |
-| --- | --- | --- |
-| Interfaz en Pages | Selecciona el despliegue anterior aprobado. Comprueba que su configuración apunta a la API correcta. | Abre la interfaz y una ruta interna. Repite una petición del navegador a la API. [Rollback de Pages](https://developers.cloudflare.com/pages/configuration/rollbacks/) |
-| API en Render | Selecciona el artefacto anterior solo si es compatible con las variables y el esquema vigentes. | Registra el ID del despliegue, la salud y una operación sintética. **El rollback del backend no revierte el esquema ni las revisiones ya confirmadas.** [Rollback de Render](https://render.com/docs/rollbacks) |
-| PostgreSQL y adjuntos | Si hay incompatibilidad, suspende escrituras y evalúa una corrección aprobada o la restauración en una base y bucket alternos. Si el destino ya recibió escrituras, inventaría y concilia esos cambios antes de redirigir la API. | Compara revisión, permisos y datos. Para adjuntos, concilia referencias y archivos. Repite el humo antes de reabrir. [Recuperación de Alembic](DESPLIEGUE_ALEMBIC.md#recuperación) · [Restauración](respaldo-y-restauracion.md#restaurar-y-verificar) |
-| Desarrollo con Compose | Detén el proyecto y usa la revisión aprobada en un clon separado. Verifica compatibilidad con el volumen. Si se requiere restaurar, ensaya en un volumen distinto. | Revisa proyecto, revisión y persistencia. [Persistencia local](inicio-docker.md#4-trabaja-detén-y-vuelve-a-iniciar) |
+## 6. Criterios de aceptación
 
-## 6. Aceptación
-
-El equipo de pruebas presenta evidencias por ambiente. El receptor acepta cuando pasan los casos críticos y el simulacro, no quedan defectos bloqueantes o mayores, y se asigna tratamiento a las observaciones restantes. Clasifica cada defecto por impacto como bloqueante, mayor, menor o cosmético.
-
-### Evidencia del 22 de noviembre de 2026
-
-| Ficha | Entorno y resultado comprobado | Límite o pendiente | Referencia |
-| --- | --- | --- | --- |
-| E01 · Publicación | `345ee08` se liberó mediante el PR #82. Aprobaron los trabajos de frontend, backend y PostgreSQL aislado. Render completó el despliegue y quedó `Live`. | Registrar IDs de despliegue y confirmar el SHA del artefacto de Pages en su historial. | [PR #82](https://github.com/brayan11-ga/Acadex/pull/82) · [Plataformas](despliegue-nube.md#servicios-y-orígenes) |
-| E02 · Cambios de base | `python -m scripts.migrar_bd` terminó dos veces con código `0` en PostgreSQL 17.11 aislado, conservando datos y `20261018_01`. En Render, la revisión inicial y final coincidieron y apareció `Pre-deploy complete!`. | El ensayo y el Pre-Deploy partieron de la revisión objetivo. Falta ensayar una revisión nueva pendiente. | [Guía de Alembic](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render) |
-| E03 · Copia y recuperación | La ejecución manual del workflow produjo `acadex_2026-11-22_1807.dump`, de 65.854 bytes. Se restauró en PostgreSQL 18.4 local y 17.11 aislado. Se verificaron 19 tablas, 23 usuarios, 26 tareas, 9 categorías y `20261018_01`. Se eliminaron los entornos temporales. | El volcado cubre `public`. Excluye los binarios de Supabase Storage y no contiene todos los roles ni la configuración global de PostgreSQL. La ejecución programada, las huellas y el tiempo del simulacro siguen pendientes. | [Política de respaldo](respaldo-y-restauracion.md#alcance-y-configuración-vigente) · [Issue #34](https://github.com/brayan11-ga/Acadex/issues/34) |
-| E04 · Permisos | El rol de Render era propietario de las 19 tablas verificadas. Estaba habilitado el control de acceso por fila (**RLS**), sin políticas registradas ni aplicación forzada al propietario. `anon` y `authenticated` carecían de superusuario y de permiso para omitir RLS. | Estas consultas describen el catálogo. La comprobación de permisos efectivos queda pendiente. | [Seguridad](despliegue-nube.md#seguridad-usuarios-y-permisos) |
-| E05 · Pruebas de producción | Inicio de sesión, creación y consulta de tarea, subida, vista previa, descarga y eliminación del adjunto sin borrar la tarea. Después se eliminó la tarea de prueba. `/health/live` y `/health/ready` respondieron tras el Pre-Deploy. | La salud puntual no mide disponibilidad durante un periodo. | [Casos de aceptación](#casos-de-aceptación) |
+La persona responsable registra el ambiente, la versión evaluada, la evidencia y la decisión. Para aceptar una intervención, las comprobaciones aplicables deben pasar y los fallos críticos o que comprometan datos deben quedar resueltos.
 
 ### Casos de aceptación
 
-| ID y requisitos | Dado | Cuando | Entonces | Resultado |
-| --- | --- | --- | --- | --- |
-| A01 · [RF-001](RF/RF-001.md), [RF-023](RF/RF-023.md) | Cuenta sintética sin registrar | Completa el registro e inicia sesión | Se crea la cuenta y la sesión da acceso al panel | Parcial. Inicio de sesión comprobado en producción el 22 de noviembre. Falta comprobar el registro. |
-| A02 · [RF-003](RF/RF-003.md), [RNF-017](RNF/RNF-017.md) | Sesión válida y datos de prueba | Crea, consulta y elimina una tarea. Antes de eliminar, recarga la vista en Chrome y Edge. | La tarea persiste con los campos guardados y desaparece al eliminarla. | Parcial. Creación, consulta y eliminación comprobadas en producción el 22 de noviembre. Falta la comprobación documentada en ambos navegadores. |
-| A03 · [RF-036](RF/RF-036.md), [RF-038](RF/RF-038.md) | Grupo con líder e integrante | El líder asigna una tarea y el integrante lista sus asignaciones | Se guarda la asignación y aparece para el integrante seleccionado | Pendiente |
-| A04 · [RF-053](RF/RF-053.md), [RF-058](RF/RF-058.md), [RNF-023](RNF/RNF-023.md) | Integrante sin liderazgo y usuario común sin rol administrador | Intenta abrir el panel de líder, crear o asignar una tarea grupal, expulsar un integrante, eliminar el grupo y ejecutar una operación administrativa | La interfaz restringe el acceso y la API rechaza las acciones sin modificar el grupo ni los datos | Pendiente |
-| A05 · [RF-002](RF/RF-002.md) | Entorno con adjuntos y archivo de prueba | Sube, previsualiza, descarga y elimina el adjunto. Comprueba que la tarea permanece. Prueba acceso con otra cuenta. | El archivo descargado conserva su huella, el acceso no autorizado se rechaza y la tarea permanece. | Parcial. Subida, vista previa, descarga y eliminación del adjunto comprobadas en producción el 22 de noviembre. La tarea se conservó y después se eliminó. Falta la comprobación de huella y acceso con otra cuenta. |
-| A06 · [RNF-009](RNF/RNF-009.md) | Observación externa y periodo previamente acordados | Registra disponibilidad durante ese periodo | Se calcula el porcentaje y se compara con el 99 % indicado por el requisito | Salud posterior al Pre-Deploy comprobada. Falta la medición del periodo. |
-| A07 · [RNF-010](RNF/RNF-010.md) | Volcado y destino PostgreSQL aislado | Restaura y compara alcance, conteos, revisión y huellas del simulacro | El entorno recuperado cumple los controles y tiempos de aceptación | Restauración lógica comprobada en dos entornos el 22 de noviembre. Faltan huellas, tiempos y recuperación de Storage para el alcance completo. |
-| A08 · Red | Tres computadores en la red privada del laboratorio | Prueba navegador a interfaz, navegador a API y API a PostgreSQL | Cada tramo funciona desde el equipo autorizado | Resultados por incorporar. [Ficha de red](laboratorio-implantacion.md#ficha-de-red) |
-| A09 · [RNF-001](RNF/RNF-001.md), [RNF-008](RNF/RNF-008.md) | Laboratorio o entorno aislado con datos de ensayo | Ejecuta cargas crecientes sobre los flujos acordados | Latencia y errores medidos y comparados con el criterio de cada escenario | Resultados por incorporar. [Ficha de estrés](laboratorio-implantacion.md#ficha-de-estrés) |
-
-### Simulacro cruzado y acta
-
-1. Entrega a otro equipo este plan, el commit y una copia cifrada de datos sintéticos con su huella de origen. Una **huella** es un resumen calculado de los datos que permite comparar dos copias. Da acceso de lectura por un canal protegido.
-2. El receptor instala desde cero y restaura en un entorno vacío sin ayuda del equipo autor. El observador registra arranque, revisión, permisos, conteos, huellas, humo y tiempos. [Clon limpio](calidad-y-pruebas.md#4-comprobar-el-arranque-desde-un-clon-limpio) · [Restauración](respaldo-y-restauracion.md#restaurar-y-verificar).
-3. Compara la duración con el límite acordado y el RTO. Si falta una instrucción o falla una condición de salida, registra la desviación, corrige y repite antes de aceptar.
-
-| Registro | Campos a incorporar | Estado |
+| Comprobación | Criterio | Evidencia disponible |
 | --- | --- | --- |
-| Simulacro | Fecha y roles, versión, sistema y herramientas, inicio y fin, revisión, tiempos, huellas, pruebas, desviaciones, correcciones y firmas. | Pendiente. [Instalación desde cero](https://github.com/brayan11-ga/Acadex/issues/33) · [Respaldo y restauración](https://github.com/brayan11-ga/Acadex/issues/34) |
-| Acta | Alcance y ambientes, resultado por caso, defectos y responsable, decisión, RPO y RTO acordados, soporte, mantenimiento, garantía si aplica y firmas. | Pendiente. |
-| Entrega a soporte | Guías, capacitación, contactos, niveles de atención y recepción de accesos por canal seguro. | Por registrar. [Soporte y capacitación](despliegue-nube.md#operación-soporte-y-capacitación) |
+| Publicación y salud | Pages y Render sirven las versiones previstas, Supabase tiene la revisión objetivo y responden sus comprobaciones de salud. | **Validado** el Smoke del 2 de diciembre. **Pendiente** correlacionar los SHA desplegados y la revisión efectiva. |
+| A01 · Cuenta ([RF-001](RF/RF-001.md), [RF-023](RF/RF-023.md)) | Registrar una cuenta sintética e iniciar sesión. | **Validado** por HTTP en el Smoke local. |
+| A02 · Tarea ([RF-003](RF/RF-003.md), [RNF-017](RNF/RNF-017.md)) | Crear, consultar y modificar una tarea. Verificar al recargar que conserva los cambios y comprobar su eliminación. | **Validado** el flujo HTTP y la persistencia tras reiniciar la API en el Smoke local. El [ensayo del 2 de diciembre](#ensayo-local-del-2-de-diciembre-de-2026) comprobó también la persistencia tras recargar en Chrome y Edge y la eliminación. |
+| A03 · Asignación ([RF-036](RF/RF-036.md), [RF-038](RF/RF-038.md)) | Como líder, asignar una tarea. Como integrante, verificar que aparece en sus asignaciones. | **Validado** en la API del [ensayo local](#ensayo-local-del-2-de-diciembre-de-2026). El líder asignó la tarea y el integrante la vio en su listado. |
+| A04 · Permisos ([RF-053](RF/RF-053.md), [RF-058](RF/RF-058.md), [RNF-023](RNF/RNF-023.md)) | Verificar el acceso del líder y el rechazo de las operaciones reservadas al usar una cuenta sin privilegios. | **Validado** el rechazo HTTP de operaciones de líder y administración en el Smoke local, dentro de su alcance. |
+| A05 · Adjuntos ([RF-002](RF/RF-002.md)) | Subir, descargar y eliminar un adjunto sin borrar la tarea. Verificar sus bytes y el acceso con otra cuenta. | **Validado** el alcance HTTP en laboratorio. El resultado de producción del 22 de noviembre incluye además la vista previa. |
+| A06 · Disponibilidad | Registrar el periodo evaluado de UptimeRobot y compararlo con [RNF-009](RNF/RNF-009.md) cuando se evalúe disponibilidad. | **Validado** el funcionamiento de las sondas GET/HEAD. Las capturas acreditan el incidente y la recuperación del monitor. El porcentaje requiere el historial del periodo. |
+| A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, conservar la integridad y comprobar el servicio. Contrastar la antigüedad de la copia y el tiempo de recuperación con los objetivos. [RNF-010](RNF/RNF-010.md). | **Validada** la restauración histórica de `public`, la ejecución del respaldo combinado y la [recuperación local sintética de PostgreSQL y adjuntos](#ensayo-local-del-2-de-diciembre-de-2026). **Pendiente** la recuperación integral a partir de un paquete completo de R2. |
 
-Socializa los resultados, las incidencias y las correcciones con el equipo receptor. Excluye credenciales, cuentas reales y datos personales de las evidencias compartidas.
+### Evidencia del 22 de noviembre de 2026
+
+| Ficha | Resultado y alcance |
+| --- | --- |
+| E01 · Publicación | `345ee08` llegó a `main` mediante el [PR #82](https://github.com/brayan11-ga/Acadex/pull/82). Pasaron los trabajos de frontend, backend y PostgreSQL aislado. Render quedó `Live`. |
+| E02 · Alembic | El migrador terminó dos veces con salida `0` en PostgreSQL 17.11 aislado. La revisión se mantuvo en `20261018_01`. Render registró `Pre-deploy complete!` con esa misma revisión de entrada y salida. |
+| E03 · Restauración | `acadex_2026-11-22_1807.dump` (65.854 bytes) se restauró en PostgreSQL 18.4 local y 17.11 aislado. Se comprobaron 19 tablas, 23 usuarios, 26 tareas, nueve categorías y `20261018_01`. El ejercicio cubrió `public`. |
+| E04 · Permisos | La consulta de catálogo encontró RLS activo en las 19 tablas, sin políticas registradas ni aplicación forzada al propietario. Los roles `anon` y `authenticated` carecían de superusuario y de `BYPASSRLS`. |
+| E05 · Operación | En producción se comprobó inicio de sesión, alta y consulta de tarea, y subida, vista previa, descarga y eliminación de su adjunto. La tarea permaneció tras eliminar el archivo. Después se eliminó la tarea de prueba. Ambas sondas respondieron después del Pre-Deploy. |
+
+### Evidencias transferidas
+
+Las rutas corresponden a la carpeta externa `Acadex-Continuidad-2026-12-02/`, custodiada fuera de Git. `SHA256SUMS.txt` verifica las 12 entradas inventariadas. Las capturas adicionales se conservan como evidencia visual.
+
+| Evidencia | Resultado |
+| --- | --- |
+| `Smoke/evidencias-smoke-acadex.zip` | **30/30** comprobaciones locales con datos sintéticos. El ZIP incluye también la primera prueba pública, con 9 aprobadas y 2 omitidas. |
+| `Smoke/Produccion-aceptada-102001-CO/resumen.md` y `reporte.json` | **11/11** comprobaciones de producción el 2 de diciembre a las 10:20:01, hora de Colombia, incluidas las dos consultas autorizadas de solo lectura. `18572f3` corresponde a la suite. El SHA desplegado quedó sin confirmar. [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). |
+| Capturas del 1 y 2 de diciembre | Render con mantenimiento activo, aviso en Pages, retorno al panel y recuperación de los monitores después de los HTTP 405. Sirven para acreditar esas observaciones. |
+| Informes de carga y landing | El ZIP de Locust está referenciado en [Calidad y pruebas](calidad-y-pruebas.md#rendimiento-en-laboratorio). `Landing/diagnostico-landing.json.zip` conserva los informes de la interfaz. |
+
+### Ensayo local del 2 de diciembre de 2026
+
+En Docker Desktop, sobre `main` (`843925c`), se recuperaron 19 tablas de PostgreSQL 17.11 y un adjunto sintético desde un servidor S3 local. Se comprobó `_SUCCESS`, coincidieron las 18 huellas por tabla y el SHA-256 del adjunto, y se conservó `20261018_01`. La restauración verificada del conjunto sintético tomó aproximadamente 1,56 s. La ficha `Restauracion-T4/ensayo.md` del expediente de continuidad delimita ese tiempo y conserva los resultados.
+
+En la copia restaurada, las migraciones `20261110_01` y `20261115_01` conservaron los datos y el migrador terminó con salida `0` en una segunda ejecución sin cambios. Se comprobó la unicidad del cronómetro activo por tarea y usuario, el vencimiento `NULL` de un grupo existente y las cuatro respuestas HTTP 200 de GET y HEAD en las dos sondas de la API local.
+
+La aceptación local comprobó la asignación grupal por HTTP y el recorrido de acceso a 390 × 844 en Chrome y Edge. En ambos navegadores se verificaron la portada, el inicio de sesión, el perfil del panel, la persistencia de la tarea al recargar y la redirección tras cerrar sesión. El expediente de continuidad conserva el detalle y las capturas en `Smoke/Local-T4-843925c/`.
+
+### Comprobaciones imprescindibles pendientes
+
+1. Correlacionar los SHA e identificadores de Pages y Render y la revisión de Supabase con el registro de entrega. Para evaluar RNF-009, usar el historial de UptimeRobot del periodo acordado.
+2. Confirmar en R2 la regla de retención de 30 días y una copia reciente completa. Restaurar base y adjuntos en aislamiento, comprobar huellas, referencias y humo, y registrar la antigüedad de la copia y la duración de la recuperación.

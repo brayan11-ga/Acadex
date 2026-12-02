@@ -1,15 +1,15 @@
 # Despliegue y operación en la nube
 
-Usa esta guía con la versión, la ventana y el responsable aprobados en el [Plan de implantación](plan-implantacion.md#3-checklist-previo). Mantén el laboratorio y las pruebas aisladas separados de estos servicios.
+Usa esta guía con la versión, la ventana y el responsable aprobados en el [Plan de implantación](plan-implantacion.md#3-prerrequisitos). Mantén el laboratorio y las pruebas aisladas separados de estos servicios.
 
 ## Servicios y orígenes
 
 | Ambiente o servicio | Tipo de hosting | Dirección del ambiente | Artefacto y transferencia |
 | --- | --- | --- | --- |
-| Frontend de producción | Cloudflare Pages, hosting estático | [Interfaz pública](https://acadex-2r2.pages.dev) | El build Vite genera `dist/`. |
+| Frontend de producción | Cloudflare Pages con Functions | [Interfaz pública](https://acadex-2r2.pages.dev) | El build Vite genera `dist/`. Pages Functions comprueba el estado de la API. |
 | API de producción | Render, servicio gestionado con Docker | [Origen de la API](https://acadex-b3ff.onrender.com) | Imagen Docker. [Flujo de entrega](#orden-de-instalación-y-publicación). |
-| Datos y adjuntos de producción | Supabase PostgreSQL `17.11` y Storage | Bucket privado `acadex-adjuntos` | PostgreSQL conserva los datos y las referencias. Storage conserva los objetos. |
-| Respaldo lógico | Cloudflare R2 | Bucket privado `acadex-respaldos`, prefijo `backups/` | GitHub Actions publica el volcado de `public`. |
+| Datos y adjuntos de producción | Supabase PostgreSQL y Storage | Bucket privado `acadex-adjuntos` | PostgreSQL conserva los datos y las referencias. Storage conserva los objetos. |
+| Respaldo | Cloudflare R2 | Bucket privado `acadex-respaldos`, prefijo `backups/` | GitHub Actions publica el volcado de `public`, los adjuntos y su manifiesto. [Alcance de la copia](respaldo-y-restauracion.md#alcance-y-configuración-vigente). |
 
 ### DNS, HTTPS y acceso de red
 
@@ -19,7 +19,7 @@ Pages sirve la interfaz por HTTPS. Render publica el origen HTTPS y enruta al pu
 
 ## Preparar la entrega
 
-El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable, la revisión Alembic objetivo y la ventana de cambio. Usa las herramientas de [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo), espacio para respaldos y accesos por rol a Git y al entorno de destino. Para una entrega nueva, sustituye los marcadores. Para un simulacro, usa una máquina y datos sintéticos independientes.
+El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable, la revisión Alembic objetivo y la [ventana propuesta en el plan](plan-implantacion.md#3-prerrequisitos). Usa las herramientas de [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo), espacio para respaldos y accesos por rol a Git y al entorno de destino. Para un ensayo, usa una máquina y datos sintéticos independientes.
 
 Antes de una nueva publicación, registra el SHA (identificador del commit) y el ID de despliegue por proveedor. Confirma el artefacto anterior recuperable.
 
@@ -44,7 +44,7 @@ Esta secuencia sirve para un alta o una actualización autorizada. Los orígenes
 
    Para esa configuración, `dist` es la salida relativa a `frontend/`. **Verificación:** el build y la publicación corresponden al commit aprobado. Desde el navegador, recarga `/iniciarSesion` y verifica que el cliente llama al origen de API esperado. [Monorepos en Pages](https://developers.cloudflare.com/pages/configuration/monorepos/) · [Configuración de build](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 
-5. **Validar y cerrar la ventana.** Desde un cliente de verificación, ejecuta la [prueba de humo](calidad-y-pruebas.md#prueba-de-humo-y-esquema). Registra versión, orígenes y resultado. Ejecuta los [casos funcionales](plan-implantacion.md#casos-de-aceptación) en el entorno de ensayo. Si falla una dependencia, suspende el corte y sigue el [procedimiento de rollback](plan-implantacion.md#5-rollback).
+5. **Validar y cerrar la ventana.** Desde un cliente de verificación, ejecuta la [prueba de humo](calidad-y-pruebas.md#prueba-de-humo-y-esquema). Registra versión, orígenes y resultado. Ejecuta los [casos funcionales](plan-implantacion.md#casos-de-aceptación) en el entorno de ensayo. Si falla una dependencia, suspende el corte y sigue el [procedimiento de rollback](plan-implantacion.md#5-contingencia-y-rollback).
 
 ### Comprobar las publicaciones
 
@@ -64,7 +64,7 @@ Compose toma la interpolación de `.env` y configura los servicios. La API y Ale
 | `SECRET_KEY` | Sí | Genera un valor exclusivo de desarrollo. Compose ofrece un valor de ejemplo. | Secreto de Render, al menos 32 caracteres | La configuración de la API exige este campo. Un valor inválido en producción impide el arranque. |
 | `ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES` | No | Plantillas: `HS256` y 30 minutos | Configuración de Render y perfil autorizado de migración | Campos obligatorios del backend. Cambios de firma o clave pueden invalidar sesiones. |
 | `CORS_ORIGINS`, `FRONTEND_URL` | No | Origen local de la interfaz, por defecto `http://localhost:5173` | Orígenes HTTPS explícitos en Render. Usa el frontend aprobado para enlaces de recuperación. | Sin ajuste se conservan los defaults locales. Origen incorrecto bloquea el navegador. Con recuperación activa, producción exige `FRONTEND_URL` HTTPS. |
-| `VITE_API_URL` | No | `.env` para Compose o `frontend/.env.local` en manual | Origen público de la API para el build de Pages | El cliente falla al inicializar si falta. Una ruta añadida puede duplicar `/api/v1`. |
+| `VITE_API_URL` | No | `.env` para Compose o `frontend/.env.local` en manual | Origen público de la API para el build de Pages y para Pages Functions | El cliente falla al inicializar si falta en el build. Pages Functions muestra indisponibilidad si no puede consultar el origen configurado. Una ruta añadida puede duplicar `/api/v1`. |
 | `VITE_ATTACHMENTS_ENABLED` | No | `frontend/.env.local` para Vite manual. El Compose versionado pasa `VITE_API_URL` al frontend. | `true` en el build cuando la API ofrece adjuntos | La interfaz de adjuntos se oculta salvo que el valor sea `true`. |
 | `ATTACHMENTS_ENABLED`, `ATTACHMENTS_STORAGE_BACKEND` | No | `false` y `local` para el arranque básico | `true` y `supabase` con `APP_ENV=production` | Producción rechaza el arranque si la combinación es incorrecta. |
 | `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET` | No | Solo al probar Storage en un ambiente autorizado | Origen HTTPS del proyecto y bucket privado `acadex-adjuntos` en Render | Producción valida la forma del origen. Un bucket erróneo o público falla en readiness. |
@@ -129,9 +129,9 @@ Para estimar el costo de la entrega, el administrador registra los planes activo
 
 ### Monitoreo
 
-En Render, el operador confirma la ruta efectiva del chequeo HTTP. Soporte registra el sistema de alertas, su destinatario y el periodo de observación de RNF-009. La respuesta de salud en un momento concreto queda en la [ficha E05](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026).
+UptimeRobot monitoriza Pages, `/health/live` y `/health/ready`. El [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) añadió HEAD a ambas sondas para resolver el HTTP 405 observado en el monitor. GET devuelve el cuerpo de estado y HEAD responde sin cuerpo. En Render, el operador confirma la ruta efectiva de su propia sonda. Soporte registra el destinatario de alertas y el periodo de observación de [RNF-009](RNF/RNF-009.md). [Evidencias de salud](plan-implantacion.md#evidencias-transferidas).
 
-| Propuesta | Señal | Acción |
+| Control | Señal | Acción |
 | --- | --- | --- |
 | Salud externa | HTTPS de Pages, `/health/live` y `/health/ready` de API | Registra línea base, umbral, canal y evidencia de una alerta de prueba. |
 | Operación | Errores de aplicación, latencia y fallo de build | Correlaciona versión y hora con logs de proveedor sin volcar secretos. |
@@ -141,7 +141,7 @@ En Render, el operador confirma la ruta efectiva del chequeo HTTP. Soporte regis
 
 | Cuándo | Tarea | Responsable y evidencia |
 | --- | --- | --- |
-| Diario y antes de migrar | Revisar ejecución de `backup.yml`, último objeto en `backups/` y salud. | Operador de respaldo y soporte. Enlace de ejecución, clave de objeto y resultado de salud. |
+| Diario y antes de migrar | Revisar la ejecución de respaldo, el último paquete completo en `backups/` y la salud. | Operador de respaldo y soporte. Enlace de ejecución, prefijo con `_SUCCESS` y resultado de salud. |
 | Tras cada entrega | Revisar logs, esquema y tasa de errores | Operador de plataforma. Commit, enlaces, humo y decisión de cierre. |
 | Mensual | Ensayar recuperación aislada y revisar dependencias | Administrador de datos y desarrollo. Huellas, tiempo vs RTO e inventario de cambios. |
 | Trimestral y al cambiar responsables | Revisar accesos, secretos y contactos | Operador y responsable de seguridad. Accesos revisados, revocaciones y prueba de continuidad. |
@@ -157,7 +157,7 @@ En Render, el operador confirma la ruta efectiva del chequeo HTTP. Soporte regis
 
 | Incidente | Guía operativa |
 | --- | --- |
-| `/health/live` falla | Identifica la entrega del backend, revisa estado, puerto y arranque. Si el artefacto falla, aplica [Rollback](plan-implantacion.md#5-rollback). |
+| `/health/live` falla | Identifica la entrega del backend, revisa estado, puerto y arranque. Si el artefacto falla, aplica [Rollback](plan-implantacion.md#5-contingencia-y-rollback). |
 | `/health/ready` devuelve 503 | Distingue conexión, objetos faltantes y Storage en respuesta y logs. Comprueba identidad, revisión y permisos. Detén el corte si el esquema no coincide. |
 | El navegador no llega a la API | Comprueba origen del bundle, permisos CORS y ruta interna. Corrige el origen autorizado y recompila la interfaz si cambió su variable de build. |
 | Copia ausente o huellas distintas | Conserva origen y evidencia. Suspende corte, verifica el ID y repite [la restauración](respaldo-y-restauracion.md#restaurar-y-verificar) en una base vacía. |

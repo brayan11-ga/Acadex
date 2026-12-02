@@ -4,7 +4,7 @@ Esta guía reúne los comandos de [package.json](../frontend/package.json), [CI]
 
 ## Requisitos y capacidad del ensayo
 
-| Recurso | Mínimo comprobable antes de instalar | Recomendado para el simulacro |
+| Recurso | Mínimo comprobable antes de instalar | Recomendado para el ensayo |
 | --- | --- | --- |
 | Sistema y herramientas | Git, Docker con contenedores Linux y Compose ≥ 2.24.0 para `env_file.required` | Host limpio e independiente. Registra SO, arquitectura y versiones. |
 | CPU y RAM | Dimensionamiento sin umbral validado | Mide reposo y pico por servicio durante build, uso concurrente y restauración. Añade margen según el pico observado. |
@@ -24,7 +24,7 @@ free -h
 df -h .
 ~~~
 
-**Verificación:** registra fecha, host por función, CPU, RAM, disco y salida de cada comando. Tras el arranque, toma muestras con `docker compose stats --no-stream` y registra picos durante el ensayo. **Limitación conocida:** el repositorio carece de un verificador de requisitos. Los mínimos numéricos y la medición de capacidad quedan pendientes para el simulacro. [Inicio con Docker](inicio-docker.md) · [Inicio manual](inicio-manual.md).
+Registra fecha, host por función, CPU, RAM, disco y salida de cada comando. Tras el arranque, usa `docker compose stats --no-stream` para registrar el consumo y los picos del ensayo. [Inicio con Docker](inicio-docker.md) · [Inicio manual](inicio-manual.md).
 
 ### Inventario técnico
 
@@ -193,6 +193,14 @@ curl -fsSi -X OPTIONS "$API/api/v1" \
 **Verificación esperada:** ambas páginas y ambas rutas de salud devuelven HTTP 200. Los endpoints de salud responden `{"status":"ok"}`. La consulta previa del navegador, llamada *preflight*, incluye `Access-Control-Allow-Origin` para el origen indicado. Confirma una petición real a la API desde el navegador. `/health/live` comprueba el proceso. `/health/ready` consulta PostgreSQL, objetos concretos y el bucket cuando corresponde. Devuelve `503` si alguna dependencia falla. En una sesión autorizada de datos, verifica por separado la revisión aplicada: ejecuta `python -m alembic current` desde `backend/`. Con [los parámetros `PG*`](respaldo-y-restauracion.md#conexión-y-huella-reproducible) dirigidos al mismo destino autorizado, ejecuta desde la raíz `psql -X -W -v ON_ERROR_STOP=1 -f database/verify_schema.sql`. Todas las columnas deben devolver `t`. [Salud de la API](../backend/app/main.py) · [SQL de verificación](../database/verify_schema.sql).
 
 Registra el resultado de los [casos de aceptación](plan-implantacion.md#casos-de-aceptación). Para la práctica de red y carga, usa las [fichas del laboratorio](laboratorio-implantacion.md).
+
+La suite HTTP está publicada en la rama del [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). Usa su [guía de Smoke Testing](https://github.com/brayan11-ga/Acadex/blob/18572f3f5b8d05c5fc95ca9d33cf46390ae77705/docs/smoke-aceptacion.md) para reproducir las comprobaciones en el entorno autorizado. Los resultados ya disponibles figuran en [Evidencias transferidas](plan-implantacion.md#evidencias-transferidas).
+
+## Rendimiento en laboratorio
+
+La suite del [PR #116](https://github.com/brayan11-ga/Acadex/pull/116) usa Locust con PostgreSQL aislado y datos sintéticos. `Locust/acadex-rendimiento-7-perfiles.zip`, en el paquete de continuidad, conserva los resultados de siete perfiles en `f9c8c75` y una recuperación adicional en `c8e84c0`. La guarda de readiness detuvo el estrés al llegar a 100 usuarios. En el ensayo adicional, la carga bajó de 60 a 10 usuarios y los objetivos se recuperaron en 13,53 s. La prueba sostenida duró 120 s.
+
+Estas cifras corresponden al laboratorio y a su configuración. Úsalas para comparar ensayos con los requisitos [RNF-001](RNF/RNF-001.md) y [RNF-008](RNF/RNF-008.md). Si se amplía el ensayo, registra recursos, duración y presión del generador junto con latencias y errores. [Guía de Locust](https://github.com/brayan11-ga/Acadex/blob/c8e84c04e741990df5bb4f171536359b0945ccc4/docs/rendimiento.md).
 
 ## Qué ejecuta CI
 

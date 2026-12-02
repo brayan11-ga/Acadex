@@ -15,13 +15,15 @@ completo.
 Alembic es el único sistema activo. La entrega `345ee08` tiene siete revisiones
 hasta `20261018_01`. Los SQL anteriores se conservan para consulta. [Revisiones](../backend/alembic/versions) · [Historial SQL](../database/historico/README.md).
 
+En el corte de `main` (`843925c`), la cadena continúa con [cronómetro por tarea y usuario, `20261110_01`](https://github.com/brayan11-ga/Acadex/blob/843925cc8864de0f3ada7dd4b31508aed67cdf1a/backend/alembic/versions/20261110_01_sesion_cronometro_por_usuario.py) y [vencimiento del código de grupo, `20261115_01`](https://github.com/brayan11-ga/Acadex/blob/843925cc8864de0f3ada7dd4b31508aed67cdf1a/backend/alembic/versions/20261115_01_grupo_codigo_expiracion.py). La segunda es el `head` del corte. Usa `alembic heads` en el checkout candidato y contrástalo con `alembic current` en el destino autorizado.
+
 No guardes respaldos, archivos `.env`, credenciales ni datos personales dentro
 del repositorio. Usa una copia aislada para ensayar el procedimiento.
 
 ## Estado informado de Supabase
 
 El 22 de noviembre de 2026 se confirmó PostgreSQL 17.11 en Supabase con la
-revisión Alembic `20261018_01` registrada.
+revisión Alembic `20261018_01` registrada. La revisión aplicada al corte del 2 de diciembre queda por confirmar.
 Antes de una nueva operación en producción, confirma el destino y la revisión
 vigente, compara el esquema y revisa los permisos y las políticas RLS aplicables.
 
@@ -168,8 +170,10 @@ vuelve al código anterior y deja aplicado el DDL.
 [Pasos de despliegue](https://render.com/docs/deploys#deploy-steps) ·
 [Rollbacks de Render](https://render.com/docs/rollbacks)
 
-La ejecución del 22 de noviembre partió y terminó en `20261018_01`. Falta un
-ensayo con una revisión nueva pendiente de aplicar. [Ficha E02](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026).
+La ejecución del 22 de noviembre partió y terminó en `20261018_01`. El 2 de
+diciembre, el migrador aplicó `20261110_01` y `20261115_01` sobre una copia
+sintética restaurada y volvió a terminar con salida `0` en una segunda ejecución.
+[Ficha E02](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026) · [Ensayo local](plan-implantacion.md#ensayo-local-del-2-de-diciembre-de-2026).
 
 ## Adopción de una base sin historial
 
