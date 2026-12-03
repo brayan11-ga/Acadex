@@ -30,6 +30,17 @@ aplicada en ese corte. [Registro del operador](despliegue-nube.md#registro-de-de
 Antes de una nueva operación en producción, confirma el destino y la revisión
 vigente, compara el esquema y revisa los permisos y las políticas RLS aplicables.
 
+### TLS de Supabase durante el corte
+
+El operador confirmó Alembic `20261115_01`, el bucket `acadex-adjuntos` con `public=false` y Render con `APP_ENV=production` y `DB_SSLMODE=require`. La conexión usa Supavisor en modo sesión por el puerto `5432`. El cliente negoció `TLSv1.3` con `TLS_AES_256_GCM_SHA384`. En esa sesión, PostgreSQL devolvió `pg_stat_ssl.ssl=false`. El panel de Supabase mostraba SSL Enforcement desactivado.
+
+Supavisor termina el TLS del cliente y abre una conexión independiente a PostgreSQL. Con SSL Enforcement desactivado, el pooler usa una conexión sin cifrar hacia PostgreSQL. `DB_SSLMODE=require` exige cifrado hasta Supavisor y `pg_stat_ssl` muestra el tramo que llega a PostgreSQL. Supabase documenta que SSL Enforcement cubre ambos tramos del pooler compartido. Su guía de diagnóstico indica que aplicar el ajuste puede reiniciar la base y desconectar a los clientes. [Diagnóstico del pooler](https://supabase.com/kb/troubleshooting/pg_stat_ssl-shows-ssl-false-when-connecting-via-the-connection-pooler-59edc3) · [SSL Enforcement](https://supabase.com/docs/guides/platform/ssl-enforcement)
+
+1. Antes del cambio, comprueba TLS y reconexión para los clientes de PostgreSQL que participan en el corte. Incluye Render, Alembic, `pg_dump` del workflow de respaldo e integraciones habilitadas. Suspende las escrituras según el plan y verifica un respaldo recuperable con `_SUCCESS` y su manifiesto SHA-256.
+2. Solo durante la ventana autorizada, el DBA activa **Enforce SSL on incoming connections** en **Database → Settings → SSL Configuration**. Mantén el aviso y las escrituras suspendidas mientras se restablecen las conexiones.
+3. Abre una sesión nueva por la misma ruta de Render. Registra versión y cifrado del tramo cliente–Supavisor (por ejemplo, con `\conninfo` en `psql`). En esa sesión, comprueba el tramo Supavisor–PostgreSQL con `SELECT ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid();`. Exige `ssl=true` y conserva los resultados sin credenciales.
+4. Comprueba que `/health/ready` devuelva HTTP 200 y `status=ok` desde el acceso interno autorizado durante el mantenimiento. Ejecuta y verifica un respaldo manual posterior al cambio. Confirma volcado, copia de adjuntos, SHA-256, `_SUCCESS` en R2 e ID de ejecución. Si cumple las condiciones del CD, usa ese ID como respaldo de corte. Si falla algún control, conserva el mantenimiento y detén el avance. El DBA y el responsable de la ventana evalúan la recuperación.
+
 ## Evidencia histórica de la copia aislada
 
 Los resultados siguientes corresponden a pruebas históricas realizadas en una
