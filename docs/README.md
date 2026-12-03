@@ -19,7 +19,14 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Migraciones y adopción de Alembic](DESPLIEGUE_ALEMBIC.md) | Estado informado de Supabase, migraciones nuevas en producción y adopción excepcional de bases sin historial |
 | [Arquitectura](arquitectura.md) | Componentes, comunicación y organización del código |
 | [Modo de mantenimiento](modo-mantenimiento.md) | Activación en Render, aviso de Pages, comprobación y recuperación |
-| [Calidad y pruebas](calidad-y-pruebas.md) | Comandos de validación, entorno de pruebas PostgreSQL y alcance de CI |
+| [CD coordinado](cd-coordinado.md) | Criterios de publicación, configuración de GitHub y proveedores, verificación de SHA y evidencias |
+| [Plan de implantación](plan-implantacion.md) | Guía SENA ADSO para preparar, desplegar, revertir y aceptar una entrega |
+| [Despliegue y operación en la nube](despliegue-nube.md) | Alta y actualización en Pages, Render y Supabase, configuración por ambiente, seguridad y soporte |
+| [Respaldo y restauración](respaldo-y-restauracion.md) | Copia manual y programada, R2, verificación por huellas, restauración aislada y traslado de datos |
+| [Laboratorio de implantación](laboratorio-implantacion.md) | Práctica en tres computadores y fichas de red y estrés |
+| [Calidad y pruebas](calidad-y-pruebas.md) | Requisitos del ensayo, clon limpio, humo, entorno aislado de PostgreSQL y alcance de CI |
+| [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
+| [Smoke de aceptación](smoke-aceptacion.md) | Verificación posterior al despliegue, evidencias y revisión visual |
 | [Diseño frontend](diseno-frontend.md) | Tokens, estilos y convenciones de interfaz existentes |
 | [RF](RF/README.md) y sus 58 fichas | Requisitos funcionales, historias y escenarios |
 | [RNF](RNF/README.md) y sus 32 fichas | Requisitos no funcionales y restricciones |
