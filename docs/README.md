@@ -19,6 +19,7 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Migraciones y adopción de Alembic](DESPLIEGUE_ALEMBIC.md) | Estado informado de Supabase, migraciones nuevas en producción y adopción excepcional de bases sin historial |
 | [Arquitectura](arquitectura.md) | Componentes, comunicación y organización del código |
 | [Modo de mantenimiento](modo-mantenimiento.md) | Activación en Render, aviso de Pages, comprobación y recuperación |
+| [CD coordinado](cd-coordinado.md) | Criterios de publicación, configuración de GitHub y proveedores, verificación de SHA y evidencias |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Comandos de validación, entorno de pruebas PostgreSQL y alcance de CI |
 | [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
 | [Smoke de aceptación](smoke-aceptacion.md) | Verificación posterior al despliegue, evidencias y revisión visual |
