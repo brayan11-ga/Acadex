@@ -10,7 +10,7 @@ Un **respaldo** es una copia que se conserva para recuperar datos. Un **volcado 
 | Frecuencia | `main` programa la copia a las 07:00 UTC (02:00 en Colombia) y permite iniciarla desde Actions. |
 | Destino y retención | Bucket privado `acadex-respaldos` de Cloudflare R2. El operador confirmó que `eliminar-respaldos-antiguos` está habilitada para `backups/` y elimina objetos después de 30 días. El expediente conserva la captura del formulario en `Implantacion/Respaldos/`. |
 | Integridad | `sha256.txt` contiene el SHA-256 del volcado y los archivos. `_SUCCESS` se publica al terminar la carga. |
-| Evidencia | La ejecución programada del 30 de noviembre y la manual del 1 de diciembre, iniciada a las 23:36 en Colombia, completaron volcado, Storage, huellas y carga a R2. Entre ambas, otra ejecución programada falló en Storage antes de publicar el paquete. [Programada exitosa](https://github.com/brayan11-ga/Acadex/actions/runs/46498938970/job/142131299731) · [Manual exitosa](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827/job/143221321503) · [Fallo programado](https://github.com/brayan11-ga/Acadex/actions/runs/46804524207/job/143199073894) |
+| Evidencia | Una ejecución programada del 30 de noviembre y dos manuales del 1 de diciembre, hora COL, completaron el volcado, la copia de Storage, la verificación de huellas y la carga a R2. La ejecución programada del 1 de diciembre falló en Storage antes de publicar. [Registro de recuperación y tiempos](#evidencia-de-recuperación) · [Fallo programado](https://github.com/brayan11-ga/Acadex/actions/runs/46804524207/job/143199073894) |
 
 El operador confirmó el paquete del 1 de diciembre de 2026 a las 23:37 COL. La captura de R2 en `Implantacion/Respaldos/` muestra `_SUCCESS`, `acadex.dump`, `acadex-adjuntos/` y `sha256.txt`. La recuperación integral desde ese paquete sigue pendiente.
 
@@ -132,6 +132,8 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
 
    **Verificación:** base nueva y vacía, versión compatible y sin tráfico de la API. No uses la base original como destino.
 
+   En el equipo de 4 GB, inicia solo PostgreSQL 17 para la restauración. Usa un único proceso de `pg_restore`. Arranca el almacenamiento aislado y la API para el último control. La descarga mediante el endpoint de Acadex permite comprobar el adjunto sin compilar el frontend.
+
 2. **Durante la restauración.** Prepara un directorio privado en disco cifrado.
 
    ~~~bash
@@ -151,7 +153,7 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
      DUMP="$RESTAURACION/acadex.dump"
    ~~~
 
-   Continúa solo si la descarga y las comprobaciones terminan con salida `0`. Las copias históricas de un solo `.dump` se pueden usar para ensayar la restauración de `public`.
+   Continúa solo si la descarga y las comprobaciones terminan con salida `0`. Coteja el inventario descargado con el manifiesto. Debe haber una entrada SHA-256 para `acadex.dump` y para cada binario de `acadex-adjuntos/`. Las copias históricas de un solo `.dump` se pueden usar para ensayar la restauración de `public`.
 
    Para un paquete de ensayo ya entregado, asigna `DUMP` a la ruta de su volcado. Si llegó en `restic`, usa `restic ls` para localizar el archivo y `restic restore --target` con `--verify` para extraerlo al directorio privado. Después asigna `DUMP` a la ruta extraída.
 
@@ -177,6 +179,7 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
       -c 'SELECT count(*) AS usuarios FROM public.usuarios;' \
       -c 'SELECT count(*) AS tareas FROM public.tareas;' \
       -c 'SELECT count(*) AS categorias FROM public.categorias;' \
+      -c 'SELECT count(*) AS adjuntos FROM public.archivos;' \
       -c 'SELECT version_num FROM public.alembic_version;'
    ~~~
 
@@ -189,9 +192,9 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
 
 3. **Después de restaurar.** Valida la revisión original, el catálogo y los permisos. Restituye propietarios, permisos y roles aprobados porque `--no-owner` y `--no-privileges` delegan esa tarea al administrador. Si el respaldo está en la revisión objetivo, ejecuta el SQL de [Prueba de humo y esquema](calidad-y-pruebas.md#prueba-de-humo-y-esquema). Si requiere migración, verifica primero los datos y aplica [Ensayar la migración](DESPLIEGUE_ALEMBIC.md#2-ensayar-en-una-copia).
 
-   Para recuperar Storage, prepara un bucket privado en un proyecto aislado. Usa el mismo nombre de bucket que aparece en `archivos.ruta` o valida la adaptación de las referencias antes de conectar la API. Copia el contenido de `acadex-adjuntos/` conservando las claves de objeto. Comprueba la copia contra el directorio verificado con `rclone check --download` y concilia las referencias de la base con los objetos antes de habilitar el acceso.
+   Para recuperar Storage, prepara un bucket privado en un proyecto aislado. Usa el mismo nombre de bucket que aparece en `archivos.ruta` o valida la adaptación de las referencias antes de conectar la API. Copia el contenido de `acadex-adjuntos/` conservando las claves de objeto y verifica la copia contra el directorio con `rclone check --download`. Compara las claves de `archivos.ruta` con el inventario recuperado en ambos sentidos. Registra los conteos de referencias, objetos, referencias sin objeto y objetos sin referencia. Comprueba el tamaño contra `archivos.tamano` cuando esté informado y verifica el SHA-256 contra el manifiesto. Si hay rutas locales históricas, déjalas identificadas como alcance pendiente hasta recuperar sus binarios. Conserva solo los agregados y el resultado de la comparación.
 
-4. Para la prueba de aplicación, usa una copia sintética restaurada. El administrador prepara el rol de ensayo y verifica acceso a tablas y secuencias. Arranca el backend con el entorno Python de [Ensayar la migración](DESPLIEGUE_ALEMBIC.md#2-ensayar-en-una-copia). Introduce la contraseña del rol y una clave de firma nueva mediante entradas ocultas. El bloque siguiente es para una base local. Si el destino de ensayo es remoto, configura TLS según [Variables por ambiente](despliegue-nube.md#variables-por-ambiente).
+4. Para la prueba de aplicación, conecta el backend a la copia restaurada en el destino aislado. Usa datos sintéticos para ensayar el procedimiento y el paquete de R2 para validar PR-02. El administrador prepara el rol de ensayo y verifica el acceso a tablas y secuencias. Arranca el backend con el entorno Python de [Ensayar la migración](DESPLIEGUE_ALEMBIC.md#2-ensayar-en-una-copia). Introduce la contraseña del rol y una clave de firma nueva mediante entradas ocultas. El bloque siguiente es para una base local. Si el destino de ensayo es remoto, configura TLS según [Variables por ambiente](despliegue-nube.md#variables-por-ambiente).
 
    ~~~bash
    # Desde backend/, con .venv activo, en una sesión con PGHOST y PGPORT del ensayo.
@@ -206,18 +209,22 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
    python -m uvicorn app.main:app --host localhost --port 8000
    ~~~
 
-   En otra terminal, desde `frontend/` y con los puertos libres, ejecuta `corepack enable`, `pnpm install --frozen-lockfile` y `VITE_API_URL=http://localhost:8000 pnpm dev --host localhost --port 5173 --strictPort`. Si el Compose de instalación usa esos puertos en el mismo host, detenlo primero conservando su volumen. Repite el humo de [Prueba de humo y esquema](calidad-y-pruebas.md#prueba-de-humo-y-esquema) y comprueba un dato sintético restaurado desde la interfaz.
+   Si el alcance incluye una comprobación de interfaz, usa el frontend ya preparado o arráncalo desde `frontend/` con `VITE_API_URL=http://localhost:8000 pnpm dev --host localhost --port 5173 --strictPort`. Reserva puertos libres y comprueba un dato restaurado con la cuenta de ensayo. [Prueba de humo y esquema](calidad-y-pruebas.md#prueba-de-humo-y-esquema)
 
-   La configuración anterior comprueba PostgreSQL. Para verificar adjuntos restaurados, usa también la [configuración de Storage de ensayo](despliegue-nube.md#variables-por-ambiente), con credenciales y destino aislados. Abre y descarga un adjunto restaurado desde una cuenta de ensayo. Comprueba sus bytes y el rechazo del acceso desde otra cuenta.
+   La configuración anterior comprueba PostgreSQL. Para verificar adjuntos restaurados, usa también la [configuración de Storage de ensayo](despliegue-nube.md#variables-por-ambiente), con credenciales y destino aislados. Desde una cuenta de ensayo autorizada para el adjunto, descarga uno de los objetos restaurados a través de Acadex. Registra HTTP 200 y comprueba que el SHA-256 de la descarga coincide con el manifiesto. Comprueba el rechazo del acceso desde otra cuenta. Conserva el resultado sin adjuntar el archivo ni datos de la cuenta.
 
    **Verificación de la recuperación.** Conserva fecha del punto recuperable, inicio y fin, inventario, conteos, huellas y resultado del humo. Detén el corte si difieren las huellas, faltan objetos referenciados o falla una prueba crítica. Para una recuperación real, redirige la API tras conciliar escrituras posteriores y obtener autorización. [Restauración de PostgreSQL](https://www.postgresql.org/docs/17/app-pgrestore.html) · [Restauración de restic](https://restic.readthedocs.io/en/stable/050_restore.html).
 
 ## Evidencia de recuperación
 
 - **E03 · 22/11/2026.** El volcado `acadex_2026-11-22_1807.dump` (65.854 bytes) se restauró en PostgreSQL 18.4 local y PostgreSQL 17.11 aislado. La comprobación de `public` registró 19 tablas, 23 usuarios, 26 tareas, nueve categorías y la revisión `20261018_01`. [Entrega #82](https://github.com/brayan11-ga/Acadex/pull/82)
-- **02/12/2026 · ensayo sintético.** Con `843925c` en Docker, se recuperaron 19 tablas y un adjunto desde S3 local. Se comprobó `_SUCCESS`, coincidieron 18 huellas por tabla y el SHA-256 del adjunto y se conservó `20261018_01`. El intento exitoso tomó 1,555 s desde la lectura de `_SUCCESS` hasta verificar datos y adjunto. Ese tiempo excluye preparación, migración y arranque de la API. El registro está en `Restauracion-T4/ensayo.md`. [Resultado de migración](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render)
+- **02/12/2026 · ensayo sintético.** Con `843925c` en Docker, se recuperaron 19 tablas y un adjunto desde S3 local. Se comprobó `_SUCCESS`, coincidieron 18 huellas por tabla y el SHA-256 del adjunto y se conservó `20261018_01`. La referencia de `archivos.ruta` coincidió con el único objeto de la muestra. El intento exitoso tomó 1,555 s desde la lectura de `_SUCCESS` hasta verificar los datos y el adjunto. Ese tiempo excluye preparación, intento fallido, migración y arranque de la API. El registro está en `Restauracion-T4/ensayo.md` del expediente de continuidad. [Resultado de migración](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render)
+- **02/12/2026 UTC · paquete real publicado.** La captura de R2 muestra el prefijo privado `backups/acadex_2026-12-02_043711_46811126827_1/` con `_SUCCESS`, `sha256.txt`, `acadex.dump` y `acadex-adjuntos/`. El job confirmó la lectura del volcado, la copia de nueve objetos (6.376.671 bytes en total), la verificación SHA-256 del paquete antes de cargarlo y la publicación del marcador. El workflow tomó 36 s y concluyó a las 04:37:28 UTC. La ejecución carece de un artefacto descargable en Actions. [Job de publicación](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827/job/143221321503) · [Artefactos del workflow](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827)
+- **Inventario local.** `acadex_dev.backup` es un volcado de 49.733 bytes. El catálogo se abrió con `pg_restore` 18.4 y listó 15 tablas de `public` exportadas con PostgreSQL 17.11 el 17 de octubre. El archivo local carece del manifiesto y de los objetos del paquete real.
 
-Queda pendiente recuperar un paquete real de R2 en un entorno autorizado y descargar el adjunto desde la aplicación. Para `v1.0.0`, Brayan aprobó **RPO de 24 h** y **RTO de 4 h**, pendientes de ratificación del equipo. Registra la antigüedad del punto recuperable al incidente y el tiempo desde la interrupción hasta comprobar la operación. Los tiempos del laboratorio acreditan solo la muestra ensayada. [Marcha atrás y ampliación](plan-implantacion.md#5-plan-de-marcha-atrás-rollback)
+Los logs de `backup.yml` en `main` registran cargas completas a las 19:47:12 UTC del 30/11, a las 19:32:47 UTC del 01/12 y a las 04:37:26 UTC del 02/12. Transcurrieron aproximadamente 23 h 46 min y 9 h 5 min entre publicaciones. Brayan aprobó un **RPO de 24 h** y un **RTO de 4 h**, pendientes de ratificación del equipo. El RPO se comprueba con la antigüedad del punto recuperable al inicio de una interrupción. El RTO se mide desde la interrupción hasta verificar el restablecimiento del servicio. Los tiempos registrados corresponden a la publicación y al ensayo sintético. [Publicación del 30/11](https://github.com/brayan11-ga/Acadex/actions/runs/46498938970/job/142131299731) · [Publicación del 01/12](https://github.com/brayan11-ga/Acadex/actions/runs/46726400948/job/142925510095) · [Objetivos del plan](plan-implantacion.md#5-plan-de-marcha-atrás-rollback)
+
+PR-02 sigue pendiente de verificar las huellas tras descargar el paquete de R2, restaurar el volcado y Storage, comprobar conteos y revisión Alembic, conciliar las referencias y descargar un adjunto desde Acadex. Para continuar, hace falta una copia privada del prefijo completo en una carpeta cifrada fuera de Git.
 
 ## Traslado a otra instancia
 
