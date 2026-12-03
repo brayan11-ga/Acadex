@@ -1,4 +1,5 @@
 # app/schemas/estadisticas_schema.py
+from datetime import datetime
 from pydantic import BaseModel
 from typing import List, Optional, Literal
 
@@ -10,6 +11,7 @@ class MetaSemanalSchema(BaseModel):
     tendencia: str         # Ej: "+12% esta semana"
 
 class RendimientoCategoriaSchema(BaseModel):
+    id_categoria:int
     categoria:str
     total_tareas:int
     tiempo_estimado_prom:float
@@ -39,3 +41,26 @@ class ProgresoGrupoResponse(BaseModel):
     total_tareas:int
     tareas_completadas:int
     tareas:list[TareaProgresoSchema]
+
+class SesionTareaSchema(BaseModel):
+    inicio: datetime
+    fin: Optional[datetime] = None
+    duracion_min: float
+
+class TareaCategoriaSchema(BaseModel):
+    id_tarea: int
+    nombre: str
+    fecha_entrega: datetime
+    fecha_completado: datetime
+    con_retraso: bool
+    tiempo_estimado: float          # min
+    tiempo_real: float              # min
+    dificultad_estimada: int
+    dificultad_real: Optional[int] = None
+    estado: Literal["eficiente", "deficiente"]
+    sesiones: list[SesionTareaSchema]
+
+class TareasCategoriaResponse(BaseModel):
+    id_categoria: int
+    categoria: str
+    tareas: list[TareaCategoriaSchema]

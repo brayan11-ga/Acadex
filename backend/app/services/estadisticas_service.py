@@ -1,9 +1,12 @@
 # estadisticas_service.py
+from fastapi import HTTPException
+from app.models.categoria import Categoria
 from collections import defaultdict
 from datetime import datetime,timedelta
 from sqlalchemy.orm import Session
 from app.services import tarea_service
 from app.repositories.estadisticas_repository import estadisticas_repository
+from app.schemas.estadisticas_schema import SesionTareaSchema, TareaCategoriaSchema, TareasCategoriaResponse
 from app.schemas.estadisticas_schema import (IntegranteProgresoSchema, RendimientoCategoriaSchema, MetaSemanalSchema, ResumenEstadisticasResponse, TareaProgresoSchema, ProgresoGrupoResponse)
 
 MUESTRA_POR_CATEGORIA = 10   # RF-022
@@ -45,15 +48,14 @@ def _promedio(valores):
 
 
 def _meta_semanal(db: Session, id_usuario: int) -> MetaSemanalSchema:
-    fecha_fin = datetime.now()
-    fecha_inicio = fecha_fin - timedelta(days=7)
+    ahora = datetime.now()
+    inicio = (ahora -timedelta(days=(ahora.weekday()+1)%7)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    fin=inicio + timedelta(days=7)
 
-    historial = estadisticas_repository.obtener_historial_rango(db, id_usuario, fecha_inicio, fecha_fin)
-    total_esperadas = estadisticas_repository.contar_tareas_esperadas_rango(db, id_usuario, fecha_inicio, fecha_fin)
-
-    completadas = len(historial)
-    total = max(total_esperadas, completadas)
-    porcentaje = int((completadas / total) * 100) if total > 0 else 0
+    total, completadas = estadisticas_repository.contar_tareas_semana(db, id_usuario, inicio, fin)
+    porcentaje = int((completadas / total)* 100) if total >0 else 0
 
     return MetaSemanalSchema(
         porcentaje=porcentaje,
@@ -62,8 +64,7 @@ def _meta_semanal(db: Session, id_usuario: int) -> MetaSemanalSchema:
         tendencia="En buen camino" if porcentaje >= 50 else "Necesita atención",
     )
 
-
-def _evaluar_categoria(nombre: str, filas: list) -> RendimientoCategoriaSchema:
+def _evaluar_categoria(nombre: str, id_categoria:int, filas: list) -> RendimientoCategoriaSchema:
     # `filas` viene ordenada de la más reciente a la más antigua: [(historial, tarea), ...]
     tiempos_reales = [h.tiempo_real for h, _ in filas]
     tiempo_real = _promedio(tiempos_reales)/60 #segundos a min
@@ -72,6 +73,7 @@ def _evaluar_categoria(nombre: str, filas: list) -> RendimientoCategoriaSchema:
     dif_real = _promedio([h.dificultad_real for h, _ in filas])
 
     base = dict(
+        id_categoria=id_categoria,
         categoria=nombre,
         total_tareas=len(filas),
         tiempo_estimado_prom=round(tiempo_est, 1),
@@ -119,13 +121,49 @@ def obtener_resumen_estadisticas(db: Session, id_usuario: int) -> ResumenEstadis
     filas = estadisticas_repository.obtener_ultimas_por_categoria(db, id_usuario, MUESTRA_POR_CATEGORIA)
 
     por_categoria = defaultdict(list)
+    ids={}
     for historial, tarea, categoria in filas:
         por_categoria[categoria.nombre_categoria].append((historial, tarea))
+        ids[categoria.nombre_categoria]=categoria.id_categoria
 
-    categorias = [_evaluar_categoria(nombre, f) for nombre, f in por_categoria.items()]
+    categorias = [_evaluar_categoria(nombre, ids[nombre], f) for nombre, f in por_categoria.items()]
     categorias.sort(key=lambda c: (ORDEN_ESTADO[c.estado], c.categoria))
 
     return ResumenEstadisticasResponse(
         meta_semanal=_meta_semanal(db, id_usuario),
         categorias=categorias,
     )
+
+def obtener_tareas_categoria(db:Session, id_categoria:int, id_usuario:int)->TareasCategoriaResponse:
+    categoria=db.get(Categoria, id_categoria)
+    if not categoria:
+        raise HTTPException(status_code=404, detail="Categoria no encontrada")
+
+    filas=estadisticas_repository.obtener_tareas_categoria(db, id_usuario, id_categoria, MUESTRA_POR_CATEGORIA)
+    sesiones=estadisticas_repository.obtener_sesiones_de_tareas(db, id_usuario,[t.id_tarea for _, t in filas])
+    por_tarea=defaultdict(list)
+    for s in sesiones:
+        por_tarea[s.id_tarea].append(SesionTareaSchema(
+            inicio=s.fecha_inicio, fin=s.fecha_fin, duracion_min=round((s.duracion or 0)/60,1),
+        ))
+
+    tareas=[]
+    for h,t in filas:
+        real_min=h.tiempo_real /60 #segundoa a min
+        eficiente=real_min<=t.tiempo_estimado * 1.10 and(
+            h.dificultad_real is None or h.dificultad_real<=t.dificultad_estimada
+        )
+        tareas.append(TareaCategoriaSchema(
+            id_tarea=t.id_tarea,
+            nombre=t.nombre,
+            fecha_entrega=t.fecha_entrega, 
+            fecha_completado=h.fechahora_fin,
+            con_retraso=h.fechahora_fin>t.fecha_entrega,
+            tiempo_estimado=round(t.tiempo_estimado, 1),
+            tiempo_real=round(real_min, 1),
+            dificultad_estimada=t.dificultad_estimada,
+            dificultad_real=h.dificultad_real,
+            estado="eficiente" if eficiente else "deficiente",
+            sesiones=por_tarea.get(t.id_tarea,[]),
+        ))
+    return TareasCategoriaResponse(id_categoria=id_categoria, categoria=categoria.nombre_categoria, tareas=tareas)

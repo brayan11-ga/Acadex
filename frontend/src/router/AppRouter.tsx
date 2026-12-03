@@ -19,6 +19,7 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { RutaAdmin } from "./RutaAdmin";
 import LegalInformation from "../pages/LegalInformation";
 import OlvideContrasena from "../pages/OlvideContrasena";
+import { DetalleCategoriaPage } from "../pages/DetalleCategoriaPage";
 import RestablecerContrasena from "../pages/RestablecerContrasena";
 
 function AppRouter() {
@@ -41,6 +42,7 @@ function AppRouter() {
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/calendario" element={<Calendario />} />
           <Route path="/estadisticas" element={<Estadisticas />} />
+          <Route path="/estadisticas/categoria/:idCategoria" element={<DetalleCategoriaPage />} />
           <Route path="/grupos" element={<Grupos />} />
           <Route path="/grupos/:idGrupo/tareas" element={<TareasGrupoPage />} />
           <Route

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, {Fragment, useId, useMemo, useState} from "react";
 import type { MejoraTiempo, RecomendacionDificultad, RendimientoCategoria } from "../../types/estadisticas";
 
@@ -17,7 +18,7 @@ const TEXTO_RECOMENDACION:Record<RecomendacionDificultad, string>={
     sin_datos:'Sin datos',
 };
 
-const formatearDuracion=(minutos:number): string=>{
+export const formatearDuracion=(minutos:number): string=>{
     const total =Math.round(minutos);
     const h = Math.floor(total/60);
     const m=total %60;
@@ -25,7 +26,7 @@ const formatearDuracion=(minutos:number): string=>{
     return m===0 ? `${h} h`: `${h} h ${m} min`;
 };
 
-const BarraBloques:React.FC<{valor:number; maximo:number; clase?:string}>= ({valor, maximo, clase='',})=>{
+export const BarraBloques:React.FC<{valor:number; maximo:number; clase?:string}>= ({valor, maximo, clase='',})=>{
     const llenos = maximo >0 ? Math.round((valor/maximo)*BLOQUES):0;
     return(
         <span className={`stats-barra ${clase}`} aria-hidden="true">
@@ -144,6 +145,9 @@ const FilaCategoria: React.FC<{c: RendimientoCategoria}>=({ c })=>{
                         <dd>{c.dificultad_real_prom !== null ? c.dificultad_real_prom.toFixed(1) : '—'}</dd>
                         </div>
                     </dl>
+                    <Link className="stats-chip stats-chip--accion" to={`/estadisticas/categoria/${c.id_categoria}`}>
+                      Ver tareas
+                    </Link>
                     </td>
                 </tr>
                 )}
