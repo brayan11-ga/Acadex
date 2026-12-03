@@ -26,7 +26,7 @@ El 22 de noviembre de 2026 se confirmó PostgreSQL 17.11 en Supabase con la
 revisión Alembic `20261018_01` registrada. El 2 de diciembre, el operador
 informó que `SELECT version_num FROM public.alembic_version;` devolvió
 `20261115_01` en Supabase de producción. La consulta registra la revisión
-aplicada en ese corte. [Registro del operador](plan-implantacion.md#confirmaciones-del-operador-y-evidencia-capturada).
+aplicada en ese corte. [Registro del operador](despliegue-nube.md#registro-de-despliegues).
 Antes de una nueva operación en producción, confirma el destino y la revisión
 vigente, compara el esquema y revisa los permisos y las políticas RLS aplicables.
 
@@ -39,7 +39,7 @@ ni las políticas RLS de Supabase.
 El `head` de Alembic debe verificarse antes de cada despliegue. La prueba
 de recuperación realizada el 22/11/2026 confirmó 19 tablas y la revisión
 `20261018_01` en un respaldo de producción, pero no validó los permisos
-del rol de migración en Supabase. [Ficha E03](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026).
+del rol de migración en Supabase. [Ficha E03](respaldo-y-restauracion.md#evidencia-de-recuperación).
 
 - La base persistente Docker se respaldó y comparó antes de registrar `20261016_03` y se actualizó a `20261016_06`. Se comprobaron 18 tablas funcionales, nueve categorías y `alembic check` sin operaciones pendientes. [Historial SQL](../database/historico/README.md#secuencia-sql-histórica-convertida-a-revisiones-alembic)
 - La copia restaurada tenía las mismas 18 tablas, 110 columnas, 72
@@ -173,10 +173,15 @@ vuelve al código anterior y deja aplicado el DDL.
 [Pasos de despliegue](https://render.com/docs/deploys#deploy-steps) ·
 [Rollbacks de Render](https://render.com/docs/rollbacks)
 
-La ejecución del 22 de noviembre partió y terminó en `20261018_01`. El 2 de
-diciembre, el migrador aplicó `20261110_01` y `20261115_01` sobre una copia
-sintética restaurada y volvió a terminar con salida `0` en una segunda ejecución.
-[Ficha E02](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026) · [Ensayo local](plan-implantacion.md#ensayo-local-del-2-de-diciembre-de-2026).
+**E02 · 22/11/2026.** El migrador terminó dos veces con salida `0` en
+PostgreSQL 17.11 aislado. Render registró `Pre-deploy complete!` con
+`20261018_01` como revisión de origen y de destino. [Entrega #82](https://github.com/brayan11-ga/Acadex/pull/82)
+
+El 02/12 el migrador aplicó `20261110_01` y `20261115_01` sobre una copia
+sintética restaurada. Una segunda ejecución terminó con salida `0` sin aplicar
+revisiones. Se comprobó que cada usuario podía tener una sola sesión activa
+por tarea, que el grupo existente conservaba el vencimiento `NULL` y que GET
+y HEAD devolvían HTTP 200 en ambas sondas. [Ensayo local](respaldo-y-restauracion.md#evidencia-de-recuperación)
 
 ## Adopción de una base sin historial
 

@@ -42,7 +42,7 @@ Una **prueba de estrés** aumenta la carga para observar cuándo se incumple un 
 
 - El equipo de pruebas guarda las fichas, la configuración de carga y la evidencia autorizada. Si un tramo o escenario falla, asigna la corrección y repite la comprobación afectada.
 - El responsable de datos registra el resultado de la restauración, los conteos, la revisión, la comparación de huellas y el tiempo. Elimina los datos temporales conforme a la custodia acordada.
-- Detén los servicios de práctica, retira los permisos temporales y enlaza los resultados que correspondan desde [Criterios de aceptación](plan-implantacion.md#6-criterios-de-aceptación).
+- Detén los servicios de práctica, retira los permisos temporales y enlaza los resultados que correspondan desde [Criterios de aceptación](plan-implantacion.md#6-criterios-de-aceptación-y-cierre-de-la-implantación).
 
 ## Ficha de red
 

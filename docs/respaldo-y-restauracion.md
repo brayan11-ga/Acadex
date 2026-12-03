@@ -8,11 +8,11 @@ Un **respaldo** es una copia que se conserva para recuperar datos. Un **volcado 
 | --- | --- |
 | Contenido | `acadex.dump` incluye el esquema `public`, sus registros y la revisión de Alembic. `acadex-adjuntos/` contiene los objetos de Supabase Storage. |
 | Frecuencia | `main` programa la copia a las 07:00 UTC (02:00 en Colombia) y permite iniciarla desde Actions. |
-| Destino y retención | Bucket privado `acadex-respaldos` de Cloudflare R2. El operador confirmó que `eliminar-respaldos-antiguos` está habilitada para `backups/` y elimina objetos después de 30 días. El expediente conserva la captura del formulario. [Registro del operador](plan-implantacion.md#confirmaciones-del-operador-y-evidencia-capturada). |
+| Destino y retención | Bucket privado `acadex-respaldos` de Cloudflare R2. El operador confirmó que `eliminar-respaldos-antiguos` está habilitada para `backups/` y elimina objetos después de 30 días. El expediente conserva la captura del formulario en `Implantacion/Respaldos/`. |
 | Integridad | `sha256.txt` contiene el SHA-256 del volcado y los archivos. `_SUCCESS` se publica al terminar la carga. |
-| Evidencia | La [ejecución programada del 30 de noviembre](https://github.com/brayan11-ga/Acadex/actions/runs/46498938970/job/142131299731) y la [manual del 1 de diciembre, iniciada a las 23:36 en Colombia](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827/job/143221321503), completaron volcado, Storage, huellas y carga a R2. Entre ambas, una [ejecución programada](https://github.com/brayan11-ga/Acadex/actions/runs/46804524207/job/143199073894) falló en Storage antes de publicar el paquete. La [restauración histórica](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026) cubrió `public`. |
+| Evidencia | La ejecución programada del 30 de noviembre y la manual del 1 de diciembre, iniciada a las 23:36 en Colombia, completaron volcado, Storage, huellas y carga a R2. Entre ambas, otra ejecución programada falló en Storage antes de publicar el paquete. [Programada exitosa](https://github.com/brayan11-ga/Acadex/actions/runs/46498938970/job/142131299731) · [Manual exitosa](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827/job/143221321503) · [Fallo programado](https://github.com/brayan11-ga/Acadex/actions/runs/46804524207/job/143199073894) |
 
-El operador confirmó el paquete del 1 de diciembre de 2026 a las 23:37 COL. La captura de R2 muestra `_SUCCESS`, `acadex.dump`, `acadex-adjuntos/` y `sha256.txt`. La recuperación integral desde ese paquete sigue pendiente. [Registro del corte](plan-implantacion.md#confirmaciones-del-operador-y-evidencia-capturada).
+El operador confirmó el paquete del 1 de diciembre de 2026 a las 23:37 COL. La captura de R2 en `Implantacion/Respaldos/` muestra `_SUCCESS`, `acadex.dump`, `acadex-adjuntos/` y `sha256.txt`. La recuperación integral desde ese paquete sigue pendiente.
 
 El paquete cubre `public` y el bucket `acadex-adjuntos`. Los roles, privilegios y ajustes globales se reconstruyen desde el inventario autorizado. El manifiesto comprueba archivos. Para comparar datos por tabla, genera la huella del origen y del destino con el procedimiento de esta guía. El volcado de PostgreSQL y la copia de Storage se hacen en pasos sucesivos. Para un punto de corte común, coordina la suspensión de escrituras y concilia las referencias `archivos.ruta` con los objetos. [Resolución de adjuntos](../backend/app/services/archivo_service.py) · [Copias de Supabase](https://supabase.com/docs/guides/platform/backups) · [Ciclo de vida de R2](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
 
@@ -20,7 +20,7 @@ El paquete cubre `public` y el bucket `acadex-adjuntos`. Los roles, privilegios 
 
 1. El responsable de datos identifica el origen, el rol con lectura de todo el alcance y el destino aislado de restauración. Para preparar un paquete de ensayo usa datos sintéticos.
 2. El operador verifica herramientas compatibles, espacio privado para archivos temporales y acceso de lectura a la copia. Si también deben recuperarse adjuntos, acuerda cómo conservar los objetos y su manifiesto.
-3. El responsable de entrega acuerda con el equipo receptor la pérdida admisible de datos (RPO) y el tiempo de recuperación (RTO). Para un traslado, acuerda la ventana y quién detiene las escrituras de API, integraciones y otros procesos.
+3. El responsable de entrega confirma con el equipo receptor los objetivos de RPO y RTO. Para un respaldo de corte, el DBA registra la hora en que confirma la suspensión de escrituras en PostgreSQL y Storage. Deja terminar las operaciones admitidas y comprueba la pausa de integraciones y procesos privados antes de iniciar el volcado. [Preparación de la ventana](plan-implantacion.md#fase-1-pre-despliegue-preparación)
 
 ## Conexión y huella reproducible
 
@@ -162,7 +162,7 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
    test -s "$DUMP" && pg_restore --list "$DUMP" > "$CATALOGO" && test -s "$CATALOGO"
    ~~~
 
-   Continúa si el comando anterior termina con salida `0`. En la base nueva y vacía del paso 1, si `public` ya existe y la lista incluye la entrada `SCHEMA - public`, comenta solo esa línea con `;` al inicio para conservar el esquema. Conserva el resto de las entradas. Si `public` no existe, usa el catálogo tal como se generó. El [ensayo local](plan-implantacion.md#ensayo-local-del-2-de-diciembre-de-2026) verificó las huellas y la revisión restauradas con este procedimiento.
+   Continúa si el comando anterior termina con salida `0`. En la base nueva y vacía del paso 1, si `public` ya existe y la lista incluye la entrada `SCHEMA - public`, comenta solo esa línea con `;` al inicio para conservar el esquema. Conserva el resto de las entradas. Si `public` no existe, usa el catálogo tal como se generó. El [ensayo local](#evidencia-de-recuperación) verificó las huellas y la revisión restauradas con este procedimiento.
 
    ~~~bash
    pg_restore -W --exit-on-error --single-transaction --no-owner --no-privileges \
@@ -211,6 +211,13 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
    La configuración anterior comprueba PostgreSQL. Para verificar adjuntos restaurados, usa también la [configuración de Storage de ensayo](despliegue-nube.md#variables-por-ambiente), con credenciales y destino aislados. Abre y descarga un adjunto restaurado desde una cuenta de ensayo. Comprueba sus bytes y el rechazo del acceso desde otra cuenta.
 
    **Verificación de la recuperación.** Conserva fecha del punto recuperable, inicio y fin, inventario, conteos, huellas y resultado del humo. Detén el corte si difieren las huellas, faltan objetos referenciados o falla una prueba crítica. Para una recuperación real, redirige la API tras conciliar escrituras posteriores y obtener autorización. [Restauración de PostgreSQL](https://www.postgresql.org/docs/17/app-pgrestore.html) · [Restauración de restic](https://restic.readthedocs.io/en/stable/050_restore.html).
+
+## Evidencia de recuperación
+
+- **E03 · 22/11/2026.** El volcado `acadex_2026-11-22_1807.dump` (65.854 bytes) se restauró en PostgreSQL 18.4 local y PostgreSQL 17.11 aislado. La comprobación de `public` registró 19 tablas, 23 usuarios, 26 tareas, nueve categorías y la revisión `20261018_01`. [Entrega #82](https://github.com/brayan11-ga/Acadex/pull/82)
+- **02/12/2026 · ensayo sintético.** Con `843925c` en Docker, se recuperaron 19 tablas y un adjunto desde S3 local. Se comprobó `_SUCCESS`, coincidieron 18 huellas por tabla y el SHA-256 del adjunto y se conservó `20261018_01`. El intento exitoso tomó 1,555 s desde la lectura de `_SUCCESS` hasta verificar datos y adjunto. Ese tiempo excluye preparación, migración y arranque de la API. El registro está en `Restauracion-T4/ensayo.md`. [Resultado de migración](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render)
+
+Queda pendiente recuperar un paquete real de R2 en un entorno autorizado y descargar el adjunto desde la aplicación. Para `v1.0.0`, Brayan aprobó **RPO de 24 h** y **RTO de 4 h**, pendientes de ratificación del equipo. Registra la antigüedad del punto recuperable al incidente y el tiempo desde la interrupción hasta comprobar la operación. Los tiempos del laboratorio acreditan solo la muestra ensayada. [Marcha atrás y ampliación](plan-implantacion.md#5-plan-de-marcha-atrás-rollback)
 
 ## Traslado a otra instancia
 

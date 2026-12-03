@@ -192,9 +192,35 @@ curl -fsSi -X OPTIONS "$API/api/v1" \
 
 **Verificación esperada:** ambas páginas y ambas rutas de salud devuelven HTTP 200. Los endpoints de salud responden `{"status":"ok"}`. La consulta previa del navegador, llamada *preflight*, incluye `Access-Control-Allow-Origin` para el origen indicado. Confirma una petición real a la API desde el navegador. `/health/live` comprueba el proceso. `/health/ready` consulta PostgreSQL, objetos concretos y el bucket cuando corresponde. Devuelve `503` si alguna dependencia falla. En una sesión autorizada de datos, verifica por separado la revisión aplicada: ejecuta `python -m alembic current` desde `backend/`. Con [los parámetros `PG*`](respaldo-y-restauracion.md#conexión-y-huella-reproducible) dirigidos al mismo destino autorizado, ejecuta desde la raíz `psql -X -W -v ON_ERROR_STOP=1 -f database/verify_schema.sql`. Todas las columnas deben devolver `t`. [Salud de la API](../backend/app/main.py) · [SQL de verificación](../database/verify_schema.sql).
 
-Registra el resultado de los [casos de aceptación](plan-implantacion.md#casos-de-aceptación). Para la práctica de red y carga, usa las [fichas del laboratorio](laboratorio-implantacion.md).
+Registra el resultado de los [casos de aceptación](plan-implantacion.md#casos-de-aceptación). Para la práctica de red y carga, usa las [fichas del laboratorio](laboratorio-implantacion.md). Para el cierre de una entrega, verifica también HEAD en `/health/live` y `/health/ready`.
 
-La suite HTTP está publicada en la rama del [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). Usa su [guía de Smoke Testing](https://github.com/brayan11-ga/Acadex/blob/18572f3f5b8d05c5fc95ca9d33cf46390ae77705/docs/smoke-aceptacion.md) para reproducir las comprobaciones en el entorno autorizado. Los resultados ya disponibles figuran en [Evidencias transferidas](plan-implantacion.md#evidencias-transferidas).
+La suite HTTP entró en `develop` con el [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). Usa su [guía de Smoke Testing](https://github.com/brayan11-ga/Acadex/blob/20392621bff15d2571a7ee2985e43b8cd4871a24/docs/smoke-aceptacion.md) para reproducir las comprobaciones. El modo de producción de la suite usa lecturas. Acuerda por separado el entorno, las cuentas y las operaciones de escritura autorizadas para los casos funcionales.
+
+### Casos funcionales de aceptación
+
+| Caso | Comprobación | Evidencia histórica |
+| --- | --- | --- |
+| A01 · Cuenta | Registrar una cuenta sintética, iniciar sesión y comprobar cierre y redirección. [RF-001](RF/RF-001.md) · [RF-023](RF/RF-023.md) | Alta e ingreso por HTTP en Smoke local. Cierre y redirección verificados en navegador el 02/12. |
+| A02 · Tarea | Crear, consultar, modificar y eliminar una tarea. Verificar que persiste tras recargar. [RF-003](RF/RF-003.md) · [RNF-017](RNF/RNF-017.md) | Flujo HTTP y persistencia tras reiniciar la API en Smoke local. Alta, persistencia al recargar y eliminación comprobadas en Chrome y Edge el 02/12. |
+| A03 · Asignación | Asignar una tarea como líder y comprobar que el integrante la ve. [RF-036](RF/RF-036.md) · [RF-038](RF/RF-038.md) | Alta y consulta por API confirmadas el 02/12. |
+| A04 · Permisos | Verificar el acceso del líder y el rechazo de operaciones reservadas a una cuenta sin privilegios. [RF-053](RF/RF-053.md) · [RF-058](RF/RF-058.md) · [RNF-023](RNF/RNF-023.md) | Rechazo de operaciones de líder y administración en el alcance HTTP local. |
+| A05 · Adjuntos | Subir, descargar, comparar bytes y eliminar el adjunto sin borrar la tarea. Verificar que otra cuenta no accede al archivo. [RF-002](RF/RF-002.md) | Alcance HTTP validado en laboratorio. La evidencia E05 de producción incluye vista previa. |
+| A06 · Disponibilidad | Verificar sondas GET y HEAD y acordar el periodo que se comparará con el 99 % de disponibilidad. [RNF-009](RNF/RNF-009.md) | Incidentes de HEAD resueltos según las capturas. Falta el historial del periodo evaluado. [Monitoreo](despliegue-nube.md#monitoreo) |
+| A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, verificar integridad y contrastar antigüedad y duración con los objetivos acordados. [RNF-010](RNF/RNF-010.md) | Recuperaciones históricas verificadas en su alcance. Pendiente el ensayo con paquete real de R2. [Evidencia de recuperación](respaldo-y-restauracion.md#evidencia-de-recuperación) |
+| A08 · Rollback | Verificar el artefacto anterior, compatibilidad con el esquema, persistencia y respuesta a las sondas requeridas. | Ensayo en Docker ejecutado. `b79c2e5` queda excluido mientras se requiera HEAD. Pendiente el ensayo en Render y Pages. [Resultados de rollback](despliegue-nube.md#rollback-de-software) |
+
+### Evidencias transferidas
+
+Los registros provienen del expediente `Acadex-Continuidad-2026-12-02`. `INDICE-EVIDENCIAS.md` relaciona capturas e informes. `SHA256SUMS-AUDITORIA.txt` cubre el expediente actualizado y el manifiesto original se comprueba desde `Originales/Transferencia-inicial/`.
+
+| Fecha y evidencia | Resultado y alcance |
+| --- | --- |
+| 22/11/2026 · E05 · operación | En producción se verificaron inicio de sesión, alta y consulta de tarea y subida, vista previa, descarga y eliminación de un adjunto. La tarea permaneció tras eliminar el archivo y luego se retiró la tarea de prueba. Ambas sondas respondieron después del Pre-Deploy. [Entrega #82](https://github.com/brayan11-ga/Acadex/pull/82) |
+| 02/12/2026 · Smoke local | `Smoke/evidencias-smoke-acadex.zip` conserva 30/30 con datos sintéticos y un primer ensayo público de 9 aprobados y 2 omitidos. `Smoke/merge-118-2244d0e/` conserva otro 30/30 con árbol limpio, idéntico al árbol de `develop` en `2039262`. [PR #118](https://github.com/brayan11-ga/Acadex/pull/118) |
+| 02/12/2026 · Smoke de producción | `Smoke/Produccion-aceptada-102001-CO/` registra 11/11 a las 10:20:01 COL, incluidas dos consultas autorizadas de solo lectura. `18572f3` identifica la suite. El SHA servido falta por atribuir. La ejecución precede al despliegue manual de Render de las 13:59:18 COL. [Registro de despliegues](despliegue-nube.md#registro-de-despliegues) |
+| 02/12/2026 · Playwright local | `Smoke/Local-T4-843925c/aceptacion.md` registra A02, A03 y acceso sobre `843925c`. En Chrome y Edge se verificaron menú a 390 × 844, inicio de sesión, perfil tras recargar, persistencia de la tarea y redirección tras cerrar sesión. Se retiró el entorno de ensayo. |
+| 02/12/2026 · CI | `Calidad/CI/2026-12-02-pr-116-118.json` registra los tres trabajos de CI y Pages aprobados en las puntas de los PR #116 y #118. La consulta de `2039262` registró el check de Pages. [PR #116](https://github.com/brayan11-ga/Acadex/pull/116) · [PR #118](https://github.com/brayan11-ga/Acadex/pull/118) |
+| Locust y diagnóstico de landing | El [ensayo de rendimiento](#rendimiento-en-laboratorio) describe la carga en laboratorio. `Landing/diagnostico-landing.json.zip` conserva 11 informes de Lighthouse, CDP y partición de código. |
 
 ## Rendimiento en laboratorio
 

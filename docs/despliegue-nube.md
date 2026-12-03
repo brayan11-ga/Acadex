@@ -1,6 +1,6 @@
 # Despliegue y operación en la nube
 
-Usa esta guía con la versión, la ventana y el responsable aprobados en el [Plan de implantación](plan-implantacion.md#3-prerrequisitos). Mantén el laboratorio y las pruebas aisladas separados de estos servicios.
+Usa esta guía con la versión, la ventana y el responsable aprobados en el [Plan de implantación](plan-implantacion.md#1-información-general-del-proyecto). Mantén el laboratorio y las pruebas aisladas separados de estos servicios.
 
 ## Servicios y orígenes
 
@@ -19,7 +19,7 @@ Para reproducir el alta, registra los IDs de despliegue, la rama y los parámetr
 
 ## Preparar la entrega
 
-El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable, la revisión Alembic objetivo y la [ventana propuesta en el plan](plan-implantacion.md#3-prerrequisitos). Usa las herramientas de [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo), espacio para respaldos y accesos por rol a Git y al entorno de destino. Para un ensayo, usa una máquina y datos sintéticos independientes.
+El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable y la revisión Alembic objetivo. Confirma la [ventana de implantación](plan-implantacion.md#1-información-general-del-proyecto), los accesos por rol y los [controles previos](plan-implantacion.md#3-prerrequisitos-y-checklist-previo). Para un ensayo, usa una máquina y datos sintéticos independientes. [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo)
 
 Antes de una nueva publicación, registra el SHA (identificador del commit) y el ID de despliegue por proveedor. Confirma el artefacto anterior recuperable.
 
@@ -44,13 +44,22 @@ Esta secuencia sirve para un alta o una actualización autorizada. Los orígenes
 
    Para esa configuración, `dist` es la salida relativa a `frontend/`. **Verificación:** el build y la publicación corresponden al commit aprobado. Desde el navegador, recarga `/iniciarSesion` y verifica que el cliente llama al origen de API esperado. [Monorepos en Pages](https://developers.cloudflare.com/pages/configuration/monorepos/) · [Configuración de build](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 
-5. **Validar y cerrar la ventana.** Desde un cliente de verificación, ejecuta la [prueba de humo](calidad-y-pruebas.md#prueba-de-humo-y-esquema). Registra versión, orígenes y resultado. Ejecuta los [casos funcionales](plan-implantacion.md#casos-de-aceptación) en el entorno de ensayo. Si falla una dependencia, suspende el corte y sigue el [procedimiento de rollback](plan-implantacion.md#5-contingencia-y-rollback).
+5. **Validar y cerrar la ventana.** Desde un cliente de verificación, ejecuta la [prueba de humo](calidad-y-pruebas.md#prueba-de-humo-y-esquema). Registra versión, orígenes y resultado. Ejecuta los [casos funcionales](plan-implantacion.md#casos-de-aceptación) en el entorno autorizado. Si falla una dependencia, suspende el corte y sigue el [procedimiento de rollback](plan-implantacion.md#5-plan-de-marcha-atrás-rollback).
 
 ### Comprobar las publicaciones
 
 GitHub Actions ejecuta las pruebas descritas en [Calidad y pruebas](calidad-y-pruebas.md#qué-ejecuta-ci). En Render, **After CI Checks Pass** espera los checks del commit que va a desplegarse. Antes de iniciar la API, Render ejecuta el [Pre-Deploy](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). El operador guarda el enlace a CI, el SHA, el resultado de Pre-Deploy y el ID de despliegue. Los checks requeridos para fusionar se confirman con el administrador del repositorio. [Protecciones y revisión](../CONTRIBUTING.md#8-integra-y-comprueba-el-cierre) · [CI en Render](https://render.com/docs/deploys#integrating-with-ci).
 
-Pages aloja la compilación de Vite. El operador registra el commit, el disparador y la dirección activa. El 2 de diciembre confirmó `843925c` en producción de Pages y Render. Las capturas muestran ese SHA en ambos paneles y el despliegue manual de Render a las 13:59:18 COL. El Smoke de las 10:20:01 COL conserva su resultado 11/11 con el SHA objetivo sin registrar. [Registro del corte](plan-implantacion.md#confirmaciones-del-operador-y-evidencia-capturada).
+Pages aloja la compilación de Vite. El operador registra el commit, el disparador, el ID del despliegue y la dirección activa.
+
+### Registro de despliegues
+
+| Fecha | Evidencia |
+| --- | --- |
+| 22/11/2026 · E01 | `345ee08` llegó a `main` por el PR #82. Aprobaron CI de frontend, backend y PostgreSQL aislado. Render quedó `Live`. [PR #82](https://github.com/brayan11-ga/Acadex/pull/82) |
+| 02/12/2026 | El operador confirmó `843925c` en producción de Pages y Render. Ambos paneles muestran el SHA. Render registra un despliegue manual a las 13:59:18 COL, de 35,5 s. El operador informó `20261115_01` en Supabase. [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) · [Registro de Supabase](DESPLIEGUE_ALEMBIC.md#estado-informado-de-supabase) |
+
+Las capturas de despliegue y del ensayo de mantenimiento están en `Implantacion/Despliegues/` e `Implantacion/Mantenimiento/` del expediente `Acadex-Continuidad-2026-12-02`. Se documentó el aviso en `/panel` y el retorno al panel en Brave. Faltan los IDs del registro de entrega y cotejar los historiales de Pages y Render si se desea atribuir un SHA al Smoke de las 10:20:01 COL. [Resultados de Smoke](calidad-y-pruebas.md#evidencias-transferidas)
 
 ## Variables por ambiente
 
@@ -90,7 +99,7 @@ El workflow de copia lee `SUPABASE_DB_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_AC
 | Rol PostgreSQL de respaldo | El workflow accede con una conexión protegida y pudo exportar `public`. | Ejecución manual comprobada. Falta verificar el alcance exacto de sus permisos y restringir escritura si procede. |
 | Roles Supabase `anon` y `authenticated` | Sin privilegio de superusuario y sin atributo `BYPASSRLS`. | Comprobado por consulta al catálogo el 22 de noviembre. |
 
-Las reglas de acceso por fila (RLS) controlan qué registros puede consultar o modificar un rol. PostgreSQL permite al propietario omitir RLS cuando la tabla carece de `FORCE ROW LEVEL SECURITY`. La [ficha E04](plan-implantacion.md#evidencia-del-22-de-noviembre-de-2026) registra los atributos consultados y el alcance de la comprobación. [Seguridad por filas en PostgreSQL](https://www.postgresql.org/docs/17/ddl-rowsecurity.html).
+**E04 · 22/11/2026.** El catálogo mostró RLS activo en las 19 tablas consultadas, sin políticas registradas ni `FORCE ROW LEVEL SECURITY`. Los roles `anon` y `authenticated` carecían de superusuario y de `BYPASSRLS`. Verifica los permisos efectivos de cada rol para la próxima entrega. [Seguridad por filas en PostgreSQL](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
 
 Al iniciar sesión, la API entrega un token firmado (JWT). El frontend lo conserva en `localStorage` y lo adjunta como `Authorization: Bearer`. La API verifica el algoritmo, la firma, la identidad y los permisos. En ensayo, comprueba que un usuario común recibe rechazo en operaciones administrativas y de liderazgo ajenas. **Recomendación:** evaluar la separación del rol de aplicación y el de migración. Probar con los roles previstos el acceso a tablas, secuencias, historial y DDL antes de cambiar permisos. [Autenticación y autorización](../backend/app/dependencies/auth.py) · [JWT](../backend/app/core/security.py) · [Cliente HTTP](../frontend/src/services/api.ts) · [Alta de administrador](../database/README.md#crear-o-promover-un-administrador).
 
@@ -127,9 +136,25 @@ Para estimar el costo de la entrega, el administrador registra los planes activo
 
 ## Operación, soporte y capacitación
 
+### Rollback de software
+
+1. Identifica el SHA y el ID de cada artefacto anterior que siga disponible. Comprueba la compatibilidad de API e interfaz con el esquema aplicado y con las sondas configuradas.
+2. En Render, selecciona un despliegue exitoso en **Deploys → Rollback**. Comprueba variables, grupos de entorno, salud y estado del despliegue automático, que se desactiva al revertir desde el panel. El DDL aplicado permanece en PostgreSQL. [Rollback de Render](https://render.com/docs/rollbacks)
+3. En Pages, elige un despliegue anterior de producción en **Deployments → Rollback to this deployment**. Comprueba una ruta interna, el origen de la API y una petición de navegador. [Rollback de Pages](https://developers.cloudflare.com/pages/configuration/rollbacks/)
+4. Antes de reabrir, verifica GET y HEAD y los flujos accesibles desde el entorno autorizado. Al reabrir, comprueba el acceso público, sesión y tareas. Si hay daño de datos, aplica el procedimiento autorizado para recuperar PostgreSQL y adjuntos. [Marcha atrás](plan-implantacion.md#5-plan-de-marcha-atrás-rollback) · [Recuperación de datos](respaldo-y-restauracion.md#restaurar-y-verificar)
+
+| Ensayo en Docker del 02/12/2026 | Resultado local | Hasta `healthy` / fin de HTTP |
+| --- | --- | --- |
+| `b79c2e5` a `1b452b9` | API y frontend. GET 200, HEAD 405 en ambas versiones y flujo básico aprobado. | 3,039 s / 3,482 s |
+| `843925c` a `b79c2e5` | API. GET 200 y flujo básico aprobado. HEAD pasó de 200 a 405 en ambas sondas. | 2,130 s / 2,581 s |
+
+Se mantuvo PostgreSQL 17.11 en `20261115_01` y coincidieron las huellas de esquema, usuarios, consentimientos y tareas antes de las escrituras de prueba. Se usaron imágenes ya construidas y datos sintéticos, con adjuntos deshabilitados. Quedan pendientes el ensayo de retorno en Render y Pages, y la comprobación de navegador y adjuntos durante la reversión. Registro completo en `Implantacion/Rollback-Docker/ensayo.md` del expediente de continuidad.
+
 ### Monitoreo
 
-UptimeRobot monitoriza Pages, `/health/live` y `/health/ready`. El [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) añadió HEAD a ambas sondas para resolver el HTTP 405 observado en el monitor. GET devuelve el cuerpo de estado y HEAD responde sin cuerpo. En Render, el operador confirma la ruta efectiva de su propia sonda. Soporte registra el destinatario de alertas y el periodo de observación de [RNF-009](RNF/RNF-009.md). [Evidencias de salud](plan-implantacion.md#evidencias-transferidas).
+UptimeRobot monitoriza Pages, `/health/live` y `/health/ready`. GET devuelve el cuerpo de estado y HEAD responde sin cuerpo. En Render, el operador confirma la ruta efectiva de su propia sonda. Para medir estabilidad durante las dos horas posteriores a la reapertura, registra el total de peticiones y los errores HTTP inesperados según el alcance, las respuestas esperadas y las fuentes acordadas. La disponibilidad mínima del 99 % se evalúa con el historial del periodo que defina el equipo. [Criterios de cierre](plan-implantacion.md#6-criterios-de-aceptación-y-cierre-de-la-implantación)
+
+El 02/12 el operador informó los tres monitores `Up` con intervalo de 5 minutos. Informó 100 % y 433 ms para Frontend, 43,149 % y 76 ms para Backend, y 43,775 % y 466 ms para Readiness, sin especificar el periodo de esas cifras. Las capturas conservan otras ventanas de medición. Los incidentes de Backend (8 h 24 min 19 s) y Readiness (8 h 23 min 44 s) registraron HTTP 405 con HEAD y aparecen resueltos tras los PR [#113](https://github.com/brayan11-ga/Acadex/pull/113) y [#114](https://github.com/brayan11-ga/Acadex/pull/114). El 405 acredita el rechazo del método durante el incidente. Para evaluar la disponibilidad real y [RNF-009](RNF/RNF-009.md), recupera el historial del periodo acordado. Falta el detalle de latencia e incidentes de Frontend. Las capturas y sus ventanas están indexadas en `INDICE-EVIDENCIAS.md`, sección **Monitoreo de UptimeRobot**.
 
 | Control | Señal | Acción |
 | --- | --- | --- |
@@ -157,17 +182,17 @@ UptimeRobot monitoriza Pages, `/health/live` y `/health/ready`. El [PR #114](htt
 
 | Incidente | Guía operativa |
 | --- | --- |
-| `/health/live` falla | Identifica la entrega del backend, revisa estado, puerto y arranque. Si el artefacto falla, aplica [Rollback](plan-implantacion.md#5-contingencia-y-rollback). |
+| `/health/live` falla | Identifica la entrega del backend, revisa estado, puerto y arranque. Si el artefacto falla, aplica [Rollback](plan-implantacion.md#5-plan-de-marcha-atrás-rollback). |
 | `/health/ready` devuelve 503 | Distingue conexión, objetos faltantes y Storage en respuesta y logs. Comprueba identidad, revisión y permisos. Detén el corte si el esquema no coincide. |
 | El navegador no llega a la API | Comprueba origen del bundle, permisos CORS y ruta interna. Corrige el origen autorizado y recompila la interfaz si cambió su variable de build. |
 | Copia ausente o huellas distintas | Conserva origen y evidencia. Suspende corte, verifica el ID y repite [la restauración](respaldo-y-restauracion.md#restaurar-y-verificar) en una base vacía. |
 
-**Limitación conocida:** faltan horario de atención, responsables asignados, canal de incidentes y tiempos acordados de primera respuesta y resolución por severidad.
+El [plan de implantación](plan-implantacion.md#2-roles-y-responsables) identifica al responsable de soporte propuesto para la entrega. El equipo debe ratificarlo y confirmar horario de atención, canal de incidentes y tiempos de respuesta y resolución por severidad.
 
 ### Capacitación y ayudas
 
 | Público | Práctica propuesta | Evidencia |
 | --- | --- | --- |
 | Personas usuarias | Registrar cuenta sintética, iniciar sesión, crear tarea y revisar asignaciones en el ambiente de ensayo. | Lista de tareas completadas y preguntas. [Requisitos funcionales](RF/README.md). |
-| Líderes y administración Acadex | Crear grupo y asignar tarea. Validar acceso del líder y rechazo del integrante sin privilegios. | Casos A03 y A04 de [Aceptación](plan-implantacion.md#casos-de-aceptación). |
+| Líderes y administración Acadex | Crear grupo y asignar tarea. Validar acceso del líder y rechazo del integrante sin privilegios. | Casos A03 y A04 de [Casos funcionales](calidad-y-pruebas.md#casos-funcionales-de-aceptación). |
 | Soporte y operación | Resolver un fallo simulado de origen CORS o readiness, verificar esquema y hacer una restauración aislada. | Registro de diagnóstico y restauración. [Inicio Docker](inicio-docker.md) · [Calidad y pruebas](calidad-y-pruebas.md). |
