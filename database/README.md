@@ -86,4 +86,4 @@ Esta guía no verifica ni modifica Supabase por sí sola. Las evidencias histór
 
 Antes de cualquier migración en producción, se deben comprobar el esquema, el historial de Alembic, un respaldo recuperable, las políticas RLS y los permisos del rol de migración.
 
-Render tiene activo el [Pre-Deploy](../docs/DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). La comprobación del 22 de noviembre de 2026 mantuvo `20261018_01`. La próxima revisión pendiente requiere un ensayo propio antes de liberar.
+Render tiene configurado el [Pre-Deploy](../docs/DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). La comprobación del 22 de noviembre de 2026 mantuvo `20261018_01`. Cada revisión nueva que cambie el esquema requiere un ensayo propio antes de liberar.

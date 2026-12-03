@@ -48,7 +48,7 @@ Esta secuencia sirve para un alta o una actualización autorizada. Los orígenes
 
 ### Comprobar las publicaciones
 
-GitHub Actions ejecuta las pruebas descritas en [Calidad y pruebas](calidad-y-pruebas.md#qué-ejecuta-ci). En Render, **After CI Checks Pass** espera los checks del commit que va a desplegarse. Antes de iniciar la API, Render ejecuta el [Pre-Deploy](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). El operador guarda el enlace a CI, el SHA, el resultado de Pre-Deploy y el ID de despliegue. Los checks requeridos para fusionar se confirman con el administrador del repositorio. [Protecciones y revisión](../CONTRIBUTING.md#8-integra-y-comprueba-el-cierre) · [CI en Render](https://render.com/docs/deploys#integrating-with-ci).
+GitHub Actions ejecuta las pruebas descritas en [Calidad y pruebas](calidad-y-pruebas.md#qué-ejecuta-ci). El operador confirmó **Auto-Deploy: Off** en Render y la pausa de despliegues automáticos de producción en Pages. Antes de iniciar la API, Render ejecuta el [Pre-Deploy](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). Registra el enlace a CI, el SHA, el resultado de Pre-Deploy y el ID de despliegue. [Controles del CD](cd-coordinado.md#bloqueo-previo-al-primer-merge-a-main)
 
 Pages aloja la compilación de Vite. El operador registra el commit, el disparador, el ID del despliegue y la dirección activa.
 
@@ -57,9 +57,9 @@ Pages aloja la compilación de Vite. El operador registra el commit, el disparad
 | Fecha | Evidencia |
 | --- | --- |
 | 22/11/2026 · E01 | `345ee08` llegó a `main` por el PR #82. Aprobaron CI de frontend, backend y PostgreSQL aislado. Render quedó `Live`. [PR #82](https://github.com/brayan11-ga/Acadex/pull/82) |
-| 02/12/2026 | El operador confirmó `843925c` en producción de Pages y Render. Ambos paneles muestran el SHA. Render registra un despliegue manual a las 13:59:18 COL, de 35,5 s. El operador informó `20261115_01` en Supabase. [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) · [Registro de Supabase](DESPLIEGUE_ALEMBIC.md#estado-informado-de-supabase) |
+| 02/12/2026 | El operador confirmó `843925cc8864de0f3ada7dd4b31508aed67cdf1a` en Render Live (`dep-dc86l1k0916s73aqq6t0`) y Pages Production (`9640e0e2-47a0-4525-897b-c5fc81996761`). Render registra un despliegue manual a las 13:59:18 COL, de 35,5 s. El operador informó `20261115_01` en Supabase. [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) · [Registro de Supabase](DESPLIEGUE_ALEMBIC.md#estado-informado-de-supabase) |
 
-Las capturas de despliegue y del ensayo de mantenimiento están en `Implantacion/Despliegues/` e `Implantacion/Mantenimiento/` del expediente `Acadex-Continuidad-2026-12-02`. Se documentó el aviso en `/panel` y el retorno al panel en Brave. Faltan los IDs del registro de entrega y cotejar los historiales de Pages y Render si se desea atribuir un SHA al Smoke de las 10:20:01 COL. [Resultados de Smoke](calidad-y-pruebas.md#evidencias-transferidas)
+Las capturas de despliegue y del ensayo de mantenimiento están en `Implantacion/Despliegues/` e `Implantacion/Mantenimiento/` del expediente `Acadex-Continuidad-2026-12-02`. Se documentó el aviso en `/panel` y el retorno al panel en Brave. Para atribuir un SHA al Smoke de las 10:20:01 COL, falta cotejar qué versiones servían Pages y Render en ese momento. [Resultados de Smoke](calidad-y-pruebas.md#evidencias-transferidas)
 
 ## Variables por ambiente
 
@@ -156,18 +156,12 @@ El destino previsto es `843925cc8864de0f3ada7dd4b31508aed67cdf1a`. El 02/12/2026
 
 | Control | Evidencia del 02/12/2026 |
 | --- | --- |
-| Render | La captura registra `843925c` como `Live`, publicado a las 13:59:18 COL. Falta confirmar el ID `dep-…` y su SHA en el despliegue vigente. |
-| Cloudflare Pages | El check de `843925c` identifica `9640e0e2-47a0-4525-897b-c5fc81996761`. Su URL aparece en la captura de producción y el HTML público coincidió con el de esa URL por SHA-256. Falta confirmar el ID canónico vigente en el panel. [URL del artefacto](https://9640e0e2.acadex-2r2.pages.dev) · [Check del commit](https://api.github.com/repos/brayan11-ga/Acadex/commits/843925cc8864de0f3ada7dd4b31508aed67cdf1a/check-runs) |
+| Render | El operador confirmó `dep-dc86l1k0916s73aqq6t0` como `Live` sobre `843925c`. Confirmó rama `main`, raíz `backend/`, Dockerfile de backend, **Auto-Deploy: Off**, `/health/live` y Pre-Deploy `python -m scripts.migrar_bd`. Maintenance Mode está desactivado y conserva la [URL personalizada](https://acadex-2r2.pages.dev/maintenance/). |
+| Cloudflare Pages | El operador confirmó `9640e0e2-47a0-4525-897b-c5fc81996761` como publicación vigente de producción sobre `843925c`, la pausa de despliegues automáticos de producción y `VITE_API_URL=https://acadex-b3ff.onrender.com`. El check de GitHub identifica el mismo artefacto. El HTML público coincidió con el de su URL por SHA-256. [URL del artefacto](https://9640e0e2.acadex-2r2.pages.dev) · [Check del commit](https://api.github.com/repos/brayan11-ga/Acadex/commits/843925cc8864de0f3ada7dd4b31508aed67cdf1a/check-runs) |
 | DNS, TLS y sondas | A las 22:04 COL ambos orígenes resolvieron y respondieron por HTTPS con validación TLS. Render devolvió 200 con `ok` para GET en `/health/live` y `/health/ready`, y 200 sin cuerpo para HEAD en ambas. Pages devolvió 200 con `operational` para GET en `/_service/status` y 200 sin cuerpo para HEAD. |
 | CORS y esquema | El preflight de `POST /api/v1/usuarios/login` devolvió 200 y habilitó `POST` para el origen de Pages. El último reporte del operador y la restauración del paquete real registraron `20261115_01`. El DBA debe confirmar la revisión vigente, el TLS y el bucket privado antes del corte. [Restauración verificada](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
 
-Antes de liberar a `main`, completa estas comprobaciones de solo lectura. El interruptor de GitHub controla el CD coordinado. Los disparadores nativos se controlan en cada proveedor. [Guía del CD](https://github.com/brayan11-ga/Acadex/blob/c732cbc90d830badc5cba1dcdf9ee47dd3cd2010/docs/cd-coordinado.md#bloqueo-previo-al-primer-merge-a-main)
-
-- En Render, abre el despliegue `Live` en **Deploys** y registra su `dep-…` y SHA. En **Settings**, confirma la rama `main`, la ruta de sonda, el Pre-Deploy `python -m scripts.migrar_bd` y **Auto-Deploy: Off**. Revisa si algún hook u otro automatismo puede publicar en producción.
-- En Cloudflare Pages, abre **Deployments** y registra el ID y SHA de **Production**. En **Settings**, confirma `main`, el despliegue automático de producción desactivado y `VITE_API_URL` en producción. Revisa los hooks y confirma que ambos proveedores estén sin publicaciones en curso. El operador informó que ambos automatismos estaban desactivados. Falta evidencia vigente de los paneles.
-- En GitHub, confirma `ACADEX_CD_ENABLED=false` y la configuración privada de `production-cd`. La consulta pública confirma cuatro revisores, `Prevent self-review`, rama `main` únicamente y bypass del environment desactivado. `main` exige los cuatro checks a quienes carecen de bypass. Los dos Rulesets de tags están activos. Se mantiene la excepción administrativa temporal de `main` y tags. [Environment](https://api.github.com/repos/brayan11-ga/Acadex/environments/production-cd) · [Checks de main](https://api.github.com/repos/brayan11-ga/Acadex/branches/main) · [Rulesets](https://github.com/brayan11-ga/Acadex/rules)
-
-En el corte consultado, `main` seguía en `843925c`, sin PR de liberación abierto ni tag `v1.0.0-rc.1`. Para un corte autorizado, el CD requiere el SHA final de `main` con CI de `push` y los cuatro trabajos en verde, el tag candidato sobre ese SHA, la aprobación independiente y el respaldo manual del mismo SHA tras suspender las escrituras. El paquete del ensayo de recuperación acredita el procedimiento. El respaldo del corte se registra durante la ventana. [Operación de la candidata](https://github.com/brayan11-ga/Acadex/blob/c732cbc90d830badc5cba1dcdf9ee47dd3cd2010/docs/cd-coordinado.md#operar-una-candidata-autorizada)
+En GitHub, el operador confirmó `ACADEX_CD_ENABLED=false` y las variables de proveedor de `production-cd`. Antes de liberar a `main`, comprueba que las pausas nativas y los IDs sigan vigentes y que ambos proveedores estén sin publicaciones en curso ni automatismos competidores. Registra el resultado en la issue de intervención. [Controles y condiciones del CD](cd-coordinado.md#bloqueo-previo-al-primer-merge-a-main)
 
 ### Monitoreo
 

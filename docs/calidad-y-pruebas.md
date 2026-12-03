@@ -207,7 +207,7 @@ La suite HTTP entró en `develop` con el [PR #118](https://github.com/brayan11-g
 | A05 · Adjuntos | Subir, descargar, comparar bytes y eliminar el adjunto sin borrar la tarea. Verificar que otra cuenta no accede al archivo. [RF-002](RF/RF-002.md) | Alcance HTTP validado en laboratorio. La evidencia E05 de producción incluye vista previa. |
 | A06 · Disponibilidad | Verificar sondas GET y HEAD y acordar el periodo que se comparará con el 99 % de disponibilidad. [RNF-009](RNF/RNF-009.md) | Incidentes de HEAD resueltos según las capturas. Falta el historial del periodo evaluado. [Monitoreo](despliegue-nube.md#monitoreo) |
 | A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, verificar integridad y contrastar antigüedad y duración con los objetivos acordados. [RNF-010](RNF/RNF-010.md) | Paquete real de R2 restaurado en aislamiento. Conteos, Alembic, referencias y descarga autenticada verificados. [Evidencia y tiempos del ensayo](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
-| A08 · Rollback | Verificar el artefacto anterior, compatibilidad con el esquema, persistencia y respuesta a las sondas requeridas. | Ensayo en Docker ejecutado. `b79c2e5` queda excluido mientras se requiera HEAD. Pendiente el ensayo en Render y Pages. [Resultados de rollback](despliegue-nube.md#rollback-de-software) |
+| A08 · Rollback | Verificar el artefacto anterior, compatibilidad con el esquema, persistencia y respuesta a las sondas requeridas. | Ensayo ejecutado en Docker. El operador confirmó los dos destinos de retorno sobre `843925c`. `b79c2e5` queda excluido mientras se requiera HEAD. Un ensayo de reversión en proveedores requiere autorización aparte. [Verificación previa del retorno](despliegue-nube.md#verificación-previa-del-retorno) |
 
 ### Evidencias transferidas
 
@@ -230,11 +230,12 @@ Estas cifras corresponden al laboratorio y a su configuración. Úsalas para com
 
 ## Qué ejecuta CI
 
-El workflow se activa en PR dirigidos a `develop` o `main` y en pushes a `main`. Define tres trabajos:
+El workflow se activa en PR dirigidos a `develop` o `main` y en pushes a `main`. Define cuatro trabajos:
 
 1. **frontend:** Node.js 22, pnpm 12.11.2, instalación con lockfile, lint, build y Vitest.
 2. **backend:** Python 3.14, instalación de `requirements.txt` y `python -m pytest test tests -q`, sin habilitar PostgreSQL.
 3. **backend-postgres:** Python 3.14 y PostgreSQL 17. Inicializa la base aislada con `python -m scripts.migrar_bd --allow-empty`, ejecuta las pruebas de API, repite el migrador sin esa opción y ejecuta la suite de integración.
+4. **cd-contract:** `python -B -m unittest cd.test_production smoke.test_contract` con proveedores simulados y validación de los workflows de CI y CD con `actionlint`.
 
 Que un check exista no prueba que GitHub lo exija para fusionar. Las reglas comprobadas y pendientes están en [CONTRIBUTING](../CONTRIBUTING.md#8-integra-y-comprueba-el-cierre).
 
