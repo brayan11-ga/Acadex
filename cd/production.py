@@ -66,6 +66,9 @@ def request(host, path, token, payload=None):
         response = connection.getresponse()
         # A failed POST may already have reached the provider. Never retry it.
         require(200 <= response.status < 300, f"{host}: HTTP {response.status}.")
+        if host == RENDER and payload is not None and response.status == 202:
+            # Render documents a queued deploy without a JSON body or deploy ID.
+            return None
         body = response.read(4 * 1024 * 1024 + 1)
         require(len(body) <= 4 * 1024 * 1024, f"{host}: respuesta demasiado extensa.")
         return json.loads(body)
@@ -111,7 +114,8 @@ class Release:
                 "CD requiere una nueva ejecución manual desde main del repositorio Acadex.")
         require(matches(self.sha, r"[0-9a-f]{40}") and self.sha == env.get("GITHUB_SHA"),
                 "Selecciona el SHA completo de main usado por esta ejecución.")
-        require(matches(self.tag, r"v[0-9]+\.[0-9]+\.[0-9]+"), "Indica el tag de release vX.Y.Z.")
+        require(matches(self.tag, r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)-rc\.[1-9][0-9]*"),
+                "Indica un tag candidato vX.Y.Z-rc.N. La versión estable se publica después de la aceptación.")
         for value in (self.run_id, self.backup_id, self.issue):
             require(matches(value, r"[1-9][0-9]{0,19}"), "ID de ejecución o issue inválido.")
         self.suspended = instant(env["CD_WRITES_SUSPENDED_AT"])
@@ -145,7 +149,7 @@ class Release:
 
     def load(self):
         data = json.loads(self.state.read_text(encoding="utf-8"))
-        require(data.get("run_id") == self.run_id and data.get("sha") == self.sha,
+        require(data.get("run_id") == self.run_id and data.get("sha") == self.sha and data.get("tag") == self.tag,
                 "La evidencia previa no corresponde a esta ejecución.")
         self.evidence = data
 
@@ -166,6 +170,28 @@ class Release:
         require(branches.get("total_count") == 1
                 and [(item.get("type"), item.get("name")) for item in branches.get("branch_policies", [])]
                 == [("branch", "main")], "production-cd debe admitir únicamente la rama main.")
+        reviews = self.github(f"/actions/runs/{self.run_id}/approvals")
+        actor = self.env.get("GITHUB_ACTOR", "").lower()
+        require(actor and any(
+            review.get("state") == "approved"
+            and (review.get("user") or {}).get("login", "").lower() not in {"", actor}
+            and any(item.get("id") == env["id"] and item.get("name") == ENVIRONMENT
+                    for item in review.get("environments", []))
+            for review in reviews
+        ), "La ejecución no tiene aprobación independiente registrada para production-cd.")
+
+    def candidate_tag(self):
+        reference = self.github(f"/git/ref/tags/{self.tag}")
+        require(reference.get("ref") == f"refs/tags/{self.tag}", "GitHub devolvió una referencia de tag distinta.")
+        ref = reference["object"]
+        tag_object = valid_id(ref.get("sha"), r"[0-9a-f]{40}", "Git")
+        if ref.get("type") == "tag":
+            ref = self.github(f"/git/tags/{tag_object}")["object"]
+        require(ref.get("type") == "commit" and ref.get("sha") == self.sha,
+                "El tag candidato no apunta al SHA autorizado.")
+        previous = self.evidence.get("tag_object")
+        require(previous is None or previous == tag_object, "El objeto del tag candidato cambió durante el corte.")
+        self.evidence["tag_object"] = tag_object
 
     def gates(self):
         self.time_left()
@@ -175,15 +201,7 @@ class Release:
         issue = self.github(f"/issues/{self.issue}")
         require(str(issue.get("number")) == self.issue and "pull_request" not in issue and issue.get("state") == "open",
                 "La intervención requiere una issue abierta en Acadex.")
-        release = self.github(f"/releases/tags/{self.tag}")
-        require(release.get("draft") is False and release.get("prerelease") is False
-                and release.get("tag_name") == self.tag, "La release debe estar publicada y ser estable.")
-        ref = self.github(f"/git/ref/tags/{self.tag}")["object"]
-        if ref.get("type") == "tag":
-            object_id = valid_id(ref.get("sha"), r"[0-9a-f]{40}", "Git")
-            ref = self.github(f"/git/tags/{object_id}")["object"]
-        require(ref.get("type") == "commit" and ref.get("sha") == self.sha,
-                "El tag de release no apunta al SHA autorizado.")
+        self.candidate_tag()
         filters = urlencode({"branch": "main", "event": "push", "head_sha": self.sha, "per_page": 5})
         runs = self.github("/actions/workflows/ci.yml/runs?" + filters)["workflow_runs"]
         require(runs, "Falta la ejecución CI de push para este SHA de main.")
@@ -199,12 +217,13 @@ class Release:
                 and backup.get("head_sha") == self.sha and backup.get("head_branch") == "main"
                 and backup.get("event") == "workflow_dispatch" and backup.get("status") == "completed"
                 and backup.get("conclusion") == "success", "El respaldo de corte manual debe aprobar en el mismo SHA.")
-        start, end = instant(backup["run_started_at"]), instant(backup["updated_at"])
-        require(self.suspended <= start <= end <= now(), "El respaldo precede a la suspensión o sus horas son inválidas.")
+        jobs = [job for job in self.jobs(backup) if job.get("name") == "backup"
+                and job.get("status") == "completed" and job.get("conclusion") == "success"]
+        require(len(jobs) == 1, "No se encontró el trabajo exitoso del intento de respaldo.")
+        start, end = instant(jobs[0]["started_at"]), instant(jobs[0]["completed_at"])
+        require(self.suspended <= start <= end <= now(), "El intento de respaldo precede a la suspensión o sus horas son inválidas.")
         require(any(step.get("name") == "Subir respaldo completo a Cloudflare R2"
-                    and step.get("conclusion") == "success"
-                    for job in self.jobs(backup) if job.get("name") == "backup"
-                    and job.get("conclusion") == "success" for step in job.get("steps", [])),
+                    and step.get("conclusion") == "success" for step in jobs[0].get("steps", [])),
                 "El respaldo no acredita la publicación del paquete y de _SUCCESS.")
         self.evidence["ci"] = {"run_id": ci["id"], "attempt": ci["run_attempt"]}
         self.evidence["backup"] = {"run_id": backup["id"], "attempt": backup["run_attempt"],
@@ -236,9 +255,11 @@ class Release:
         source = project["source"]
         config = source["config"]
         production = project["deployment_configs"]["production"]
+        auto_deploy = service.get("autoDeployTrigger")
+        auto_deploy_off = (auto_deploy == "off" or (auto_deploy is None and service.get("autoDeploy") == "no"))
         require(service.get("type") == "web_service" and service.get("suspended") == "not_suspended"
                 and service.get("repo", "").removesuffix(".git").lower() == f"https://github.com/{REPO}".lower()
-                and service.get("branch") == "main" and service.get("autoDeployTrigger") == "off",
+                and service.get("branch") == "main" and auto_deploy_off,
                 "Render debe usar el repositorio y main, con Auto-Deploy desactivado.")
         docker = details["envSpecificDetails"]
         root = service.get("rootDir") or "."
@@ -308,11 +329,21 @@ class Release:
 
     def render_ready(self, id_):
         deploy = self.render(f"/deploys/{id_}")
-        require(deploy.get("id") == id_ and render_sha(deploy) == self.sha,
-                "Render devolvió un ID o SHA distinto del solicitado.")
         status = deploy.get("status")
+        sha = render_sha(deploy)
+        require(deploy.get("id") == id_ and (sha == self.sha or (sha is None and status in RENDER_BUSY)),
+                "Render devolvió un ID o SHA distinto del solicitado.")
         require(status == "live" or status in RENDER_BUSY, "Render falló o dejó de publicar el candidato.")
         return deploy if status == "live" else None
+
+    def queued_render_id(self):
+        candidates = [item for item in self.render_history() if render_sha(item) == self.sha]
+        require(len(candidates) <= 1, "Render devolvió más de un intento para el SHA encolado.")
+        if not candidates:
+            return None
+        item = candidates[0]
+        require(item.get("trigger") == "api", "El SHA encolado apareció con otro disparador de Render.")
+        return valid_id(item.get("id"), r"dep-[a-z0-9]+", "Render")
 
     def publish_pages(self, marker):
         clean = {key: self.env[key] for key in ("PATH", "HOME", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN")
@@ -322,7 +353,8 @@ class Release:
         args = [str(wrangler), "pages", "deploy", "dist",
                 "--project-name", self.env["CLOUDFLARE_PAGES_PROJECT"], "--branch", "main",
                 "--commit-hash", self.sha, "--commit-message", marker, "--commit-dirty=false"]
-        result = subprocess.run(args, cwd="frontend", env=clean, timeout=min(300, self.time_left()),
+        result = subprocess.run(args, cwd="frontend", env=clean, stdin=subprocess.DEVNULL,
+                                timeout=min(300, self.time_left()),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
         require(result.returncode == 0, "Wrangler falló. Comprueba si Pages recibió la publicación antes de reintentar.")
 
@@ -354,6 +386,11 @@ class Release:
                 "Render ya no sirve el despliegue verificado.")
         require(pages_success(canonical) and canonical.get("id") == self.evidence["pages_id"]
                 and pages_metadata(canonical).get("commit_hash") == self.sha, "Pages ya no sirve el despliegue verificado.")
+        history = self.pages_history()
+        require(all(pages_success(item) or (item.get("latest_stage") or {}).get("status") in PAGES_DONE
+                    for item in history), "Pages tiene otra publicación en curso.")
+        attempts = [item.get("id") for item in history if pages_metadata(item).get("commit_hash") == self.sha]
+        require(attempts == [self.evidence["pages_id"]], "Pages devolvió intentos adicionales o falta el ID verificado.")
 
     def deploy(self):
         self.gates()
@@ -362,14 +399,26 @@ class Release:
                 "El checkout del build no corresponde al SHA autorizado.")
         require(not subprocess.check_output(["git", "status", "--porcelain"], text=True).strip(),
                 "El checkout contiene cambios ajenos al SHA autorizado.")
-        require(Path("frontend/dist/index.html").is_file() and Path("frontend/functions/_middleware.js").is_file(),
-                "Faltan el build o las Pages Functions.")
+        build = Path("frontend/dist")
+        require((build / "index.html").is_file() and Path("frontend/functions/_middleware.js").is_file()
+                and not (build / "_worker.js").exists(),
+                "Se requieren el build, Pages Functions y un dist sin _worker.js.")
+        routes = json.loads((build / "_routes.json").read_text(encoding="utf-8"))
+        excluded = routes.get("exclude", [])
+        require(routes.get("version") == 1 and "/*" in routes.get("include", []) and "/maintenance/" in excluded
+                and not {"/*", "/_service/*", "/_service/status"}.intersection(excluded),
+                "El build debe mantener el aviso estático y pasar /_service/status por Pages Functions.")
         self.preflight()
         self.current_main()
+        self.candidate_tag()
         self.time_left()
         self.save("render_solicitado")
         backend = self.render("/deploys", {"commitId": self.sha})
-        id_ = valid_id(backend.get("id"), r"dep-[a-z0-9]+", "Render")
+        if backend is None:
+            self.save("render_encolado_sin_id")
+            id_ = self.wait(self.queued_render_id)
+        else:
+            id_ = valid_id(backend.get("id"), r"dep-[a-z0-9]+", "Render")
         self.save("render_en_curso", render_id=id_)
         self.wait(lambda: self.render_ready(id_))
         details, _ = self.providers()
@@ -379,6 +428,7 @@ class Release:
         require(all(pages_success(item) or (item.get("latest_stage") or {}).get("status") in PAGES_DONE
                     for item in self.pages_history()), "Pages inició otra publicación durante el corte.")
         self.current_main()
+        self.candidate_tag()
         self.time_left()
         marker = "Acadex CD " + self.run_id
         Path("frontend/dist/acadex-release.json").write_text(json.dumps({"sha": self.sha, "run_id": self.run_id}),

@@ -13,6 +13,8 @@ from cd import production as cd
 
 SHA = "a" * 40
 OLD = "b" * 40
+TAG = "v1.0.0-rc.1"
+REQUEST = cd.request
 RENDER_ID = "dep-new42"
 PAGES_ID = "12345678-1234-1234-1234-123456789abc"
 OLD_PAGES = "00000000-0000-0000-0000-000000000001"
@@ -42,7 +44,8 @@ class ProductionContract(unittest.TestCase):
         self.env = {
             "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": cd.REPO, "GITHUB_EVENT_NAME": "workflow_dispatch",
             "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": SHA,
-            "GITHUB_RUN_ID": "42", "CD_SHA": SHA, "CD_TAG": "v1.0.0", "CD_CHANGE_ISSUE": "125",
+            "GITHUB_ACTOR": "despachador", "GITHUB_RUN_ID": "42", "CD_SHA": SHA, "CD_TAG": TAG,
+            "CD_CHANGE_ISSUE": "125",
             "CD_BACKUP_RUN": "25", "CD_WRITES_SUSPENDED_AT": "2026-12-02T22:09:00-05:00",
             "CD_ROLLBACK_DEADLINE": "2026-12-02T23:15:00-05:00", "CD_EVIDENCE_DIR": self.directory,
             "CD_SMOKE_CONFIGURED": "true", "ACADEX_SMOKE_BEARER_TOKEN": "synthetic.secret.fixture",
@@ -52,6 +55,7 @@ class ProductionContract(unittest.TestCase):
     def github_fixtures(self):
         response = {
             "/environments/production-cd": {
+                "id": 600,
                 "deployment_branch_policy": {"custom_branch_policies": True},
                 "protection_rules": [{"type": "required_reviewers", "prevent_self_review": True,
                                       "reviewers": [{"type": "User"}]}],
@@ -59,10 +63,13 @@ class ProductionContract(unittest.TestCase):
             "/environments/production-cd/deployment-branch-policies": {
                 "total_count": 1, "branch_policies": [{"type": "branch", "name": "main"}],
             },
+            "/actions/runs/42/approvals": [
+                {"state": "approved", "user": {"login": "revisor"},
+                 "environments": [{"id": 600, "name": "production-cd"}]},
+            ],
             "/branches/main": {"protected": True, "commit": {"sha": SHA}},
             "/issues/125": {"number": 125, "state": "open"},
-            "/releases/tags/v1.0.0": {"tag_name": "v1.0.0", "draft": False, "prerelease": False},
-            "/git/ref/tags/v1.0.0": {"object": {"type": "tag", "sha": OLD}},
+            f"/git/ref/tags/{TAG}": {"ref": f"refs/tags/{TAG}", "object": {"type": "tag", "sha": OLD}},
             f"/git/tags/{OLD}": {"object": {"type": "commit", "sha": SHA}},
             "/actions/workflows/ci.yml/runs": {"workflow_runs": [
                 {"id": 19, "head_sha": SHA, "head_branch": "main", "event": "push",
@@ -78,7 +85,8 @@ class ProductionContract(unittest.TestCase):
             },
             "/actions/workflows/backup.yml": {"id": 808},
             "/actions/runs/25/attempts/2/jobs": {"jobs": [
-                {"name": "backup", "conclusion": "success", "steps": [
+                {"name": "backup", "status": "completed", "conclusion": "success",
+                 "started_at": "2026-12-03T03:10:00Z", "completed_at": "2026-12-03T03:20:00Z", "steps": [
                     {"name": "Subir respaldo completo a Cloudflare R2", "conclusion": "success"},
                 ]},
             ]},
@@ -113,11 +121,27 @@ class ProductionContract(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(cd.Stop):
                 cd.Release({**self.env, key: value})
 
-    def test_accepts_protected_release_ci_and_cut_backup(self):
+    def test_accepts_annotated_rc_without_github_release(self):
         self.github_fixtures()
         self.release.gates()
+        self.assertEqual(self.release.evidence["tag_object"], OLD)
         self.assertEqual(self.release.evidence["ci"]["run_id"], 19)
         self.assertEqual(self.release.evidence["backup"]["attempt"], 2)
+        self.assertFalse(any(call.args[0].startswith("/releases/") for call in self.release.github.call_args_list))
+
+    def test_accepts_lightweight_rc_and_rechecks_tag_object(self):
+        fixture = self.github_fixtures()[f"/git/ref/tags/{TAG}"]
+        fixture["object"] = {"type": "commit", "sha": SHA}
+        self.release.gates()
+        self.assertEqual(self.release.evidence["tag_object"], SHA)
+        fixture["object"] = {"type": "tag", "sha": OLD}
+        with self.assertRaisesRegex(cd.Stop, "objeto del tag"):
+            self.release.candidate_tag()
+
+    def test_rejects_stable_and_invalid_candidate_tags(self):
+        for tag in ("v1.0.0", "v1.0.0-beta.1", "v1.0.0-rc.0", "v1.0.0-rc.01"):
+            with self.subTest(tag=tag), self.assertRaisesRegex(cd.Stop, "versión estable"):
+                cd.Release({**self.env, "CD_TAG": tag})
 
     def test_requires_independent_review_and_explicit_main_policy(self):
         cases = [
@@ -128,6 +152,19 @@ class ProductionContract(unittest.TestCase):
             with self.subTest(path=path):
                 self.github_fixtures()[path][key] = value
                 with self.assertRaisesRegex(cd.Stop, reason):
+                    self.release.gates()
+
+    def test_requires_approval_for_this_environment_and_actor(self):
+        for review in [
+            [],
+            [{"state": "approved", "user": {"login": "despachador"},
+              "environments": [{"id": 600, "name": "production-cd"}]}],
+            [{"state": "approved", "user": {"login": "revisor"},
+              "environments": [{"id": 601, "name": "otro"}]}],
+        ]:
+            with self.subTest(review=review):
+                self.github_fixtures()["/actions/runs/42/approvals"] = review
+                with self.assertRaisesRegex(cd.Stop, "aprobación independiente"):
                     self.release.gates()
 
     def test_blocks_moved_main_and_tag_mismatch(self):
@@ -152,11 +189,12 @@ class ProductionContract(unittest.TestCase):
             self.release.gates()
 
     def test_blocks_stale_or_scheduled_backup_and_failed_r2_step(self):
-        for field, value in (("run_started_at", "2026-12-03T03:00:00Z"), ("event", "schedule")):
-            with self.subTest(field=field):
-                self.github_fixtures()["/actions/runs/25"][field] = value
-                with self.assertRaisesRegex(cd.Stop, "respaldo"):
-                    self.release.gates()
+        self.github_fixtures()["/actions/runs/25/attempts/2/jobs"]["jobs"][0]["started_at"] = "2026-12-03T03:00:00Z"
+        with self.assertRaisesRegex(cd.Stop, "precede a la suspensión"):
+            self.release.gates()
+        self.github_fixtures()["/actions/runs/25"]["event"] = "schedule"
+        with self.assertRaisesRegex(cd.Stop, "respaldo"):
+            self.release.gates()
         self.github_fixtures()["/actions/runs/25/attempts/2/jobs"]["jobs"][0]["steps"] = []
         with self.assertRaisesRegex(cd.Stop, "_SUCCESS"):
             self.release.gates()
@@ -215,6 +253,25 @@ class ProductionContract(unittest.TestCase):
                 with self.assertRaises(cd.Stop):
                     self.release.render_ready(RENDER_ID)
 
+    def test_render_accepts_empty_202_and_checks_fallback_history(self):
+        # Exercise the real transport using a mocked connection.
+        with patch.object(cd.http.client, "HTTPSConnection") as connection:
+            response = connection.return_value.getresponse.return_value
+            response.status = 202
+            self.assertIsNone(REQUEST(cd.RENDER, "/v1/services/srv-test/deploys", "fixture", {"commitId": SHA}))
+            response.read.assert_not_called()
+        self.release.render_history = MagicMock(return_value=[])
+        self.assertIsNone(self.release.queued_render_id())
+        queued = {**render(SHA, RENDER_ID, "queued"), "trigger": "api"}
+        self.release.render_history.return_value = [queued]
+        self.assertEqual(self.release.queued_render_id(), RENDER_ID)
+        self.release.render_history.return_value = [{**queued, "trigger": "manual"}]
+        with self.assertRaisesRegex(cd.Stop, "otro disparador"):
+            self.release.queued_render_id()
+        self.release.render_history.return_value = [queued, {**queued, "id": "dep-copy"}]
+        with self.assertRaisesRegex(cd.Stop, "más de un intento"):
+            self.release.queued_render_id()
+
     def test_selects_the_canonical_pages_id_and_rejects_ambiguous_publish(self):
         new = pages(SHA, PAGES_ID, commit_message="Acadex CD 42")
         self.release.pages_history = MagicMock(return_value=[new])
@@ -226,7 +283,18 @@ class ProductionContract(unittest.TestCase):
         with self.assertRaisesRegex(cd.Stop, "más de una"):
             self.release.pages_ready("Acadex CD 42")
 
-    def test_calls_pages_only_after_render_live_and_records_effective_ids(self):
+    def test_active_rejects_a_duplicate_from_wrangler_after_confirmation(self):
+        new = pages(SHA, PAGES_ID, commit_message="Acadex CD 42")
+        self.release.pages = MagicMock(return_value={"canonical_deployment": new})
+        self.release.render_history = MagicMock(return_value=[render(SHA, RENDER_ID)])
+        self.release.pages_history = MagicMock(return_value=[new])
+        self.release.evidence.update(render_id=RENDER_ID, pages_id=PAGES_ID)
+        self.release.active()
+        self.release.pages_history.return_value = [new, {**new, "id": OLD_PAGES}]
+        with self.assertRaisesRegex(cd.Stop, "intentos adicionales"):
+            self.release.active()
+
+    def test_waits_for_queued_render_before_pages_and_records_effective_ids(self):
         service, project = self.provider_fixtures()
         self.github_fixtures()
         trace = []
@@ -236,9 +304,9 @@ class ProductionContract(unittest.TestCase):
             if payload:
                 self.assertEqual(payload, {"commitId": SHA})
                 trace.append("Render POST")
-                return render(SHA, RENDER_ID, "created")
+                return None
             if suffix.startswith("/deploys?"):
-                return [{"deploy": render(SHA, RENDER_ID) if trace else render()}]
+                return [{"deploy": {**render(SHA, RENDER_ID), "trigger": "api"} if trace else render()}]
             if suffix.startswith("/deploys/"):
                 trace.append("Render live")
                 return render(SHA, RENDER_ID)
@@ -259,6 +327,14 @@ class ProductionContract(unittest.TestCase):
                 path = Path(filename)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.touch()
+            routes = Path("frontend/dist/_routes.json")
+            routes.write_text(json.dumps({"version": 1, "include": ["/*"], "exclude": []}), encoding="utf-8")
+            with patch.object(cd.subprocess, "check_output", side_effect=[SHA, ""]):
+                with self.assertRaisesRegex(cd.Stop, "aviso estático"):
+                    self.release.deploy()
+            self.assertEqual(trace, [])
+            routes.write_text(json.dumps({"version": 1, "include": ["/*"], "exclude": ["/maintenance/"]}), encoding="utf-8")
+            self.release.github.reset_mock()
             with patch.object(cd.subprocess, "check_output", side_effect=[SHA, ""]):
                 self.release.deploy()
             self.assertEqual(json.loads(Path("frontend/dist/acadex-release.json").read_text(encoding="utf-8")),
@@ -266,6 +342,8 @@ class ProductionContract(unittest.TestCase):
         finally:
             os.chdir(original)
         self.assertEqual(trace, ["Render POST", "Render live", "Pages deploy"])
+        self.assertEqual(sum(call.args[0] == f"/git/ref/tags/{TAG}"
+                             for call in self.release.github.call_args_list), 3)
         evidence = json.loads(self.release.state.read_text(encoding="utf-8"))
         self.assertEqual((evidence["render_id"], evidence["pages_id"]), (RENDER_ID, PAGES_ID))
         self.assertNotIn("synthetic.secret", json.dumps(evidence))
