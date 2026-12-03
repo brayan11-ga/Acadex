@@ -12,7 +12,7 @@ Un **respaldo** es una copia que se conserva para recuperar datos. Un **volcado 
 | Integridad | `sha256.txt` contiene el SHA-256 del volcado y los archivos. `_SUCCESS` se publica al terminar la carga. |
 | Evidencia | Una ejecución programada del 30 de noviembre y dos manuales del 1 de diciembre, hora COL, completaron el volcado, la copia de Storage, la verificación de huellas y la carga a R2. La ejecución programada del 1 de diciembre falló en Storage antes de publicar. [Registro de recuperación y tiempos](#evidencia-de-recuperación) · [Fallo programado](https://github.com/brayan11-ga/Acadex/actions/runs/46804524207/job/143199073894) |
 
-El operador confirmó el paquete del 1 de diciembre de 2026 a las 23:37 COL. La captura de R2 en `Implantacion/Respaldos/` muestra `_SUCCESS`, `acadex.dump`, `acadex-adjuntos/` y `sha256.txt`. La recuperación integral desde ese paquete sigue pendiente.
+El operador confirmó el paquete del 1 de diciembre de 2026 a las 23:37 COL. La captura de R2 en `Implantacion/Respaldos/` muestra `_SUCCESS`, `acadex.dump`, `acadex-adjuntos/` y `sha256.txt`. El [ensayo aislado](#ensayo-con-el-paquete-real-de-r2) recuperó ese paquete y verificó la descarga desde Acadex.
 
 El paquete cubre `public` y el bucket `acadex-adjuntos`. Los roles, privilegios y ajustes globales se reconstruyen desde el inventario autorizado. El manifiesto comprueba archivos. Para comparar datos por tabla, genera la huella del origen y del destino con el procedimiento de esta guía. El volcado de PostgreSQL y la copia de Storage se hacen en pasos sucesivos. Para un punto de corte común, coordina la suspensión de escrituras y concilia las referencias `archivos.ruta` con los objetos. [Resolución de adjuntos](../backend/app/services/archivo_service.py) · [Copias de Supabase](https://supabase.com/docs/guides/platform/backups) · [Ciclo de vida de R2](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
 
@@ -132,7 +132,7 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
 
    **Verificación:** base nueva y vacía, versión compatible y sin tráfico de la API. No uses la base original como destino.
 
-   En el equipo de 4 GB, inicia solo PostgreSQL 17 para la restauración. Usa un único proceso de `pg_restore`. Arranca el almacenamiento aislado y la API para el último control. La descarga mediante el endpoint de Acadex permite comprobar el adjunto sin compilar el frontend.
+   En el equipo de 4 GB, inicia solo PostgreSQL en una versión compatible con el volcado. Usa un único proceso de `pg_restore`. Arranca el almacenamiento aislado y la API para el último control. La descarga mediante el endpoint de Acadex permite comprobar el adjunto sin compilar el frontend.
 
 2. **Durante la restauración.** Prepara un directorio privado en disco cifrado.
 
@@ -224,7 +224,25 @@ Usa estos pasos desde una sesión configurada según [Conexión y huella](#conex
 
 Los logs de `backup.yml` en `main` registran cargas completas a las 19:47:12 UTC del 30/11, a las 19:32:47 UTC del 01/12 y a las 04:37:26 UTC del 02/12. Transcurrieron aproximadamente 23 h 46 min y 9 h 5 min entre publicaciones. Brayan aprobó un **RPO de 24 h** y un **RTO de 4 h**, pendientes de ratificación del equipo. El RPO se comprueba con la antigüedad del punto recuperable al inicio de una interrupción. El RTO se mide desde la interrupción hasta verificar el restablecimiento del servicio. Los tiempos registrados corresponden a la publicación y al ensayo sintético. [Publicación del 30/11](https://github.com/brayan11-ga/Acadex/actions/runs/46498938970/job/142131299731) · [Publicación del 01/12](https://github.com/brayan11-ga/Acadex/actions/runs/46726400948/job/142925510095) · [Objetivos del plan](plan-implantacion.md#5-plan-de-marcha-atrás-rollback)
 
-PR-02 sigue pendiente de verificar las huellas tras descargar el paquete de R2, restaurar el volcado y Storage, comprobar conteos y revisión Alembic, conciliar las referencias y descargar un adjunto desde Acadex. Para continuar, hace falta una copia privada del prefijo completo en una carpeta cifrada fuera de Git.
+### Ensayo con el paquete real de R2
+
+El 02/12/2026 COL se ensayó el paquete de la ejecución `46811126827` en el equipo de 4 GB. El operador acreditó BitLocker activo y `rclone check --download` con 12 archivos coincidentes, 6.444.317 bytes y cero diferencias entre R2 y la copia local. El ensayo partió de esa copia.
+
+| Control | Resultado |
+| --- | --- |
+| Paquete local | Se leyó `_SUCCESS` (`2026-12-02T04:37:24Z`) y coincidieron las 10 huellas SHA-256 del manifiesto, una del volcado y nueve de los adjuntos. El volcado de PostgreSQL 17.11 tenía 66.429 bytes. |
+| PostgreSQL | Se restauró `public` en una instancia temporal PostgreSQL 18.4, en loopback, con `shared_buffers=32MB`. Los conteos de las 19 tablas coincidieron con el volcado. Se recuperaron 25 usuarios, 26 tareas, nueve categorías y nueve registros de adjuntos. Se conservó Alembic `20261115_01`. Pasaron las 12 comprobaciones de esquema y no hubo restricciones sin validar ni índices inválidos. |
+| Storage y conciliación | Se restauraron nueve objetos (6.376.671 bytes) en almacenamiento local privado servido por HTTP autenticado en loopback. Coincidieron las nueve huellas y las nueve referencias de `archivos.ruta`. Hubo cero referencias sin objeto, objetos sin referencia y diferencias en los tamaños registrados. |
+| Descarga desde Acadex | Con el backend de `843925c` y la BD aislada en modo de solo lectura, `/health/ready` devolvió HTTP 200. La ruta autenticada de adjuntos devolvió HTTP 200, 317.482 bytes y el mismo SHA-256 que el manifiesto. Otra cuenta recibió HTTP 403. Se probó la aplicación ASGI en proceso, con el origen de Storage sustituido por el servicio local. |
+
+| Medición | Resultado y alcance |
+| --- | --- |
+| Verificación inicial del paquete | 0,191 s. |
+| Intento exitoso | 14,042 s desde preparar el destino hasta verificar la descarga. PostgreSQL tardó 5,115 s en preparar el destino y 0,598 s en restaurar. La copia y comprobación de los objetos tomó 0,078 s y la prueba HTTP, 1,796 s. |
+| RTO de 4 h | El ensayo local completo tomó aproximadamente 7 min 9 s, desde las 02:48:50 hasta las 02:55:59 UTC del 03/12, incluido el reintento por el lanzador de PostgreSQL. La medición comienza con el paquete ya descargado y termina con la API aislada verificada. Quedan fuera la descarga desde R2 y la recuperación del servicio público. |
+| RPO de 24 h | El paquete tenía aproximadamente 22 h 12 min al iniciar la validación local, según la hora de preparación del prefijo. La edad se compara con el objetivo como referencia del ensayo. El RPO ante un incidente depende del punto recuperable y de la hora real de interrupción. |
+
+Al terminar se detuvo PostgreSQL y se retiraron la instancia, los objetos restaurados y el servidor local. PR-02 queda verificado para este paquete y este alcance. El respaldo de corte de la candidata requiere su propia comprobación durante la ventana. [Plan de implantación](plan-implantacion.md#3-prerrequisitos-y-checklist-previo)
 
 ## Traslado a otra instancia
 
