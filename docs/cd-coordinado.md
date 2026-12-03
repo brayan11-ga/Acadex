@@ -1,0 +1,42 @@
+# CD coordinado de Acadex
+
+El [plan de implantación de referencia](https://github.com/brayan11-ga/Acadex/blob/bb6c0f1f8d6104b30b468fad08a416893799c66b/docs/plan-implantacion.md) sigue definiendo quién autoriza el corte, la recuperación y la reapertura. Usa este procedimiento solo para una ventana ratificada. El flujo se publica como propuesta y su habilitación requiere autorización aparte.
+
+## Auditoría de partida
+
+| Componente | Comprobación |
+| --- | --- |
+| GitHub CI | En el corte consultado, `main` está en `843925c` y `develop` en `2039262`. CI ejecuta frontend, backend y PostgreSQL aislado para PR a ambas ramas y para push a `main`. Pasó el push de `843925c`. Ambas ramas están protegidas. La configuración consultada de `main` exige una aprobación y no lista contextos de estado obligatorios ni aplica la protección a administradores. [Ejecución CI](https://github.com/brayan11-ga/Acadex/actions/runs/46890312636) |
+| Respaldo | `backup.yml` tiene ejecución manual y diaria a las 02:00 COL, grupo de concurrencia propio y restricción a `main`. Genera una copia de PostgreSQL y Storage, verifica SHA-256 y publica `_SUCCESS` en R2. Hay nueve nombres de secretos para esa copia en el repositorio. El último respaldo manual consultado pasó. [Ejecución de respaldo](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827) |
+| Smoke | `smoke.yml` ejecuta el laboratorio aislado por solicitud manual. Estaba en `develop`; la consulta de Actions en `main` todavía no lo registraba. El comando de producción de la suite es de solo lectura y requiere un JWT vigente para las consultas autenticadas. [Guía Smoke](smoke-aceptacion.md#ejecutar-en-producción) |
+| Environments | GitHub mostró `github-pages` y `production-frontend`, con política de ramas. `production-frontend` admite `main`, carece de revisores requeridos y tenía cero secretos. `production-cd` queda por crear. |
+| Render y Pages | El expediente registra Render con Pre-Deploy de Alembic, mantenimiento probado y despliegues sobre `main`. GitHub mostró el check y la integración de Pages. Las opciones efectivas de Auto-Deploy, disparadores de Pages, comandos y permisos de los proveedores deben confirmarse en los paneles autorizados. El CD comprueba esas opciones de lectura al arrancar. |
+
+## Configuración manual antes de habilitar
+
+| Plataforma | Acción del administrador |
+| --- | --- |
+| GitHub | Mantén `main` protegida y exige revisión y CI en las reglas de ramas. Crea `production-cd` con **Selected branches and tags**, una sola regla de rama `main` y revisores independientes. Activa **Prevent self-review** y desactiva el bypass de administradores. Añade como variables `RENDER_SERVICE_ID`, `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_PAGES_PROJECT`. Añade al environment los secretos `RENDER_API_KEY`, `CLOUDFLARE_API_TOKEN` y `ACADEX_SMOKE_BEARER_TOKEN`. Deja `ACADEX_CD_ENABLED` deshabilitada hasta ratificar el cambio, validar en un entorno autorizado y acordar el corte. [Environments de GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) |
+| Render | Confirma repositorio, rama `main`, Dockerfile y contexto `backend`, Pre-Deploy `python -m scripts.migrar_bd` y sonda `/health/live` o `/health/ready`. La página personalizada de mantenimiento debe ser `https://acadex-2r2.pages.dev/maintenance/`. Antes de habilitar CD, cambia Auto-Deploy a **Off** y revisa los hooks, usuarios y automatismos capaces de publicar. Genera una clave para el servicio desde una identidad autorizada y reduce su alcance al que permita Render. [Publicación en Render](https://render.com/docs/deploys) · [Mantenimiento](https://render.com/docs/maintenance-mode) |
+| Cloudflare Pages | Conserva el proyecto Git de Acadex y `main` como rama de producción. Deshabilita **Enable automatic production branch deployments** y retira los hooks o automatismos competidores de producción. Revisa por separado las reglas de previews. Confirma `VITE_API_URL=https://acadex-b3ff.onrender.com` como variable pública de producción para Pages Functions. Usa un token acotado a la cuenta con permiso de edición de Pages. Wrangler publica el build desde `frontend/`, que contiene `functions/`. [Control por rama](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Wrangler Pages](https://developers.cloudflare.com/workers/wrangler/commands/pages/#pages-deploy) |
+
+Confirma la caducidad y el uso autorizado del JWT de una cuenta de prueba antes de cada salida. El token se entrega solo al paso Smoke. La compilación y las pruebas de PR usan runners efímeros y carecen de credenciales de los proveedores.
+
+## Operar una entrega autorizada
+
+1. Registra en una issue abierta la intervención, aprobaciones, SHA, tag, ventana y hora límite de rollback. Usa la punta protegida de `main`. Publica la release aprobada para ese tag y comprueba la CI de `push` del mismo SHA. El workflow rechaza revisiones anteriores, releases borrador y SHA equivocados.
+2. Activa manualmente Maintenance Mode en Render. Verifica el aviso en Pages. El DBA confirma y registra el instante en que terminaron y quedaron suspendidas las escrituras operativas en PostgreSQL y Storage, incluidas las privadas. Solo entonces ejecuta **Respaldo diario Acadex** manualmente desde `main`. Verifica el paquete completo en R2, `_SUCCESS`, huellas y prueba de recuperación según el plan. Registra el ID de ejecución y el prefijo del paquete en la issue.
+3. En **CD coordinado de producción**, selecciona `main` e indica SHA completo, tag, número de issue, ID del respaldo, hora de suspensión y hora límite en ISO 8601 con zona. Comprueba los datos antes de que un revisor independiente apruebe `production-cd`. Para el horario del plan, `2026-12-02T23:15:00-05:00` representa la hora límite. Usa la fecha y hora ratificadas de la intervención real.
+4. El coordinador verifica CI, release, protecciones, respaldo posterior a la suspensión y mantenimiento. Bloquea publicación previa del SHA, proveedores ocupados y automatismos competidores. Render recibe el `commitId` y ejecuta el Pre-Deploy configurado. Tras confirmar el ID y SHA del despliegue `live`, el CD publica en Pages el build del checkout exacto. Comprueba el despliegue canónico de producción y conserva ambos IDs y el punto de retorno. [Render API](https://api-docs.render.com/reference/create-deploy) · [Proyecto Pages](https://developers.cloudflare.com/api/resources/pages/subresources/projects/methods/get/)
+5. Mantén las escrituras operativas suspendidas hasta la reapertura autorizada. Espera el artefacto `cd-publicacion-<id>` con `publicacion_verificada_mantenimiento_activo`. DBA y QA verifican revisión Alembic y salud **internas** y registran la autorización. DevOps quita manualmente Maintenance Mode. Registra el T0 real. El CD vuelve a leer los IDs y SHA, verifica el marcador servido por Pages, ejecuta Smoke de lectura y comprueba que ambos despliegues siguen activos.
+6. Conserva `cd-evidencias-<id>` con el registro acotado y el JSON y Markdown de Smoke. Completa los flujos funcionales del plan, el seguimiento de dos horas, rendimiento, disponibilidad y firmas por el proceso humano. El Smoke de lectura por sí solo cubre únicamente sus casos críticos HTTP.
+
+## Fallos y concurrencia
+
+- GitHub mantiene una sola ejecución activa de CD. Una nueva solicitud puede reemplazar una pendiente. Evita en paralelo publicaciones manuales o hooks con credenciales ajenas al workflow.
+- Si falla el corte o vence el límite, conserva el bloqueo mientras sea necesario. Antes de repetir, revisa ambos historiales y la evidencia, incluso si falló la respuesta de una API. El workflow no vuelve a ejecutar un intento ni repite solicitudes de publicación. Un SHA ya intentado requiere reconciliación manual. Los proveedores pueden seguir procesando una solicitud aceptada.
+- Si el Smoke falla tras reabrir, abre la incidencia, protege las escrituras y restablece el mantenimiento según el plan. Decide el retorno y la ampliación por el procedimiento autorizado. El CD nunca llama a restauración de datos, rollback, ni cambios de configuración.
+
+## Validar sin desplegar
+
+El job **Contrato de CD y workflows** ejecuta los contratos simulados de CD y Smoke y valida ambos YAML con actionlint. La validación se ejecuta en PR hacia `develop` y `main`. Una futura validación con proveedores reales requiere un ambiente autorizado de ensayo y aprobación aparte.
