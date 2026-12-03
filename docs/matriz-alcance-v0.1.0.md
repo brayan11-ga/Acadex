@@ -1,6 +1,6 @@
-# Matriz de alcance de Acadex v1.0.0
+# Matriz de alcance de Acadex v0.1.0
 
-Candidata auditada: `2d962f631df57543a1374b45d123f1b15fe19950`, punta de `develop`. Seguimiento en [#32](https://github.com/brayan11-ga/Acadex/issues/32) y [#128](https://github.com/brayan11-ga/Acadex/issues/128).
+Candidata auditada: `2d962f631df57543a1374b45d123f1b15fe19950`, punta de `develop`. Seguimiento en [#32](https://github.com/brayan11-ga/Acadex/issues/32) y [#128](https://github.com/brayan11-ga/Acadex/issues/128). La propuesta `v0.1.0` es una primera versión de desarrollo de alcance limitado. El alcance y las exclusiones concretas quedan pendientes de ratificación del equipo. Las clasificaciones corresponden a la candidata auditada.
 
 - **Verificado**. El código y la evidencia de pruebas o de un ensayo comparable sustentan el comportamiento principal y sus límites relevantes.
 - **Implementación parcial**. Hay una parte operativa, con una condición del requisito ausente o distinta en el código revisado.
@@ -19,7 +19,7 @@ La evidencia histórica conserva su SHA y entorno. El árbol de aplicación coin
 
 - Definiciones en los [58 RF](RF/README.md) y los [32 RNF](RNF/README.md). El campo «Tipo de cambio» describe la edición del requisito.
 - Código de [API](../backend/app/api/v1/), [servicios del backend](../backend/app/services/), [interfaz](../frontend/src/) y [migraciones](../backend/alembic/versions/).
-- Pruebas citadas por nombre en [Pytest](../backend/tests/), [API con PostgreSQL](../backend/test/) y [Vitest](../frontend/test/). Alcance de la corrida en el [informe de cobertura](cobertura-v1.0.0.md).
+- Pruebas citadas por nombre en [Pytest](../backend/tests/), [API con PostgreSQL](../backend/test/) y [Vitest](../frontend/test/). Alcance de la corrida en el [informe de cobertura](cobertura-v0.1.0.md).
 - Casos A01–A08, evidencia E05, Smoke, recorrido Chrome/Edge y resultados de laboratorio en [Calidad y pruebas](calidad-y-pruebas.md#casos-funcionales-de-aceptación). Configuración de [Locust](rendimiento.md) y [restauración de R2](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2).
 
 ## RF
@@ -126,4 +126,4 @@ La evidencia histórica conserva su SHA y entorno. El árbol de aplicación coin
 
 Aplazar a una entrega posterior [#105, estadísticas](https://github.com/brayan11-ga/Acadex/pull/105) y [#59, cronómetro](https://github.com/brayan11-ga/Acadex/pull/59). Ambos PR siguen abiertos, tienen conflictos contra `develop` y sus cambios no están en la candidata. [#120](https://github.com/brayan11-ga/Acadex/issues/120) sigue el fallo de compilación de #59. El aplazamiento preserva los flujos actuales. Las brechas de estadística grupal y del cronómetro quedan visibles en sus RF y RNF.
 
-Para ratificar #32, revisar primero qué brechas afectan la aceptación: prioridad automática (RF-007/009/015/025), avisos y preferencias (RF-010/028/037/048), cronómetro (RF-008/030–034), OAuth (RNF-004), análisis de adjuntos (RNF-024), disponibilidad y rendimiento (RNF-001/008/009). Registrar qué requisitos acepta el equipo, cuáles difiere y por qué, y qué evidencia exige al SHA final. La propuesta de aplazar los PR ya consta en #128. La decisión del equipo sigue pendiente. Mantener #32 abierta hasta acreditar sus criterios o registrar una resolución formal de alcance, con sus exclusiones, responsables y evidencias. El [orden de pruebas](cobertura-v1.0.0.md#pruebas-pendientes-por-criticidad) prioriza las brechas de la candidata.
+Para ratificar #32, revisar primero qué brechas afectan la aceptación: prioridad automática (RF-007/009/015/025), avisos y preferencias (RF-010/028/037/048), cronómetro (RF-008/030–034), OAuth (RNF-004), análisis de adjuntos (RNF-024), disponibilidad y rendimiento (RNF-001/008/009). Registrar qué requisitos acepta el equipo, cuáles difiere y por qué, y qué evidencia exige al SHA final. La propuesta de aplazar los PR ya consta en #128. La decisión del equipo sigue pendiente. Mantener #32 abierta hasta acreditar sus criterios o registrar una resolución formal de alcance, con sus exclusiones, responsables y evidencias. El [orden de pruebas](cobertura-v0.1.0.md#pruebas-pendientes-por-criticidad) prioriza las brechas de la candidata.

@@ -1,6 +1,6 @@
-# Cobertura de Acadex v1.0.0
+# Cobertura para la propuesta Acadex v0.1.0
 
-Medición del 03/12/2026 en `2d962f631df57543a1374b45d123f1b15fe19950`, rama `codex/32-36-preparacion-v1.0.0`. Seguimiento en [#36](https://github.com/brayan11-ga/Acadex/issues/36) y [#128](https://github.com/brayan11-ga/Acadex/issues/128).
+Medición del 03/12/2026 en `2d962f631df57543a1374b45d123f1b15fe19950`, rama `codex/32-36-preparacion-v1.0.0`. Seguimiento en [#36](https://github.com/brayan11-ga/Acadex/issues/36) y [#128](https://github.com/brayan11-ga/Acadex/issues/128). La propuesta `v0.1.0` queda pendiente de ratificación. La medición conserva el SHA, las suites y el umbral de #36.
 
 **El objetivo del 60 % en módulos críticos sigue sin cumplirse.** El backend llega al 78,38 % global de líneas, pero estadísticas y prioridad queda en el 58,00 %. El frontend llega al 51,72 % global. Disponibilidad es su único módulo crítico por encima del umbral.
 
@@ -12,7 +12,7 @@ Medición del 03/12/2026 en `2d962f631df57543a1374b45d123f1b15fe19950`, rama `co
 | Tareas y adjuntos | Son el flujo principal y afectan la integridad de tareas y archivos privados. Incluye tareas, categorías, historial, panel, calendario y almacenamiento. El servicio compartido de tareas también atiende operaciones grupales y se cuenta aquí. |
 | Grupos y asignaciones | Define quién ve o modifica el trabajo de cada grupo. Incluye membresía, códigos, asignaciones, avisos grupales y las pantallas de grupo y líder. El detalle grupal también contiene controles de cronómetro y adjuntos. Se cuenta completo en este módulo. |
 | Cronómetro | Una regresión puede perder o atribuir mal el tiempo. Incluye sesiones en API y persistencia, hook local, componente de cronómetro y cliente de sesiones. |
-| Estadísticas y prioridad | Incide en el historial, los promedios y decisiones sobre qué tarea atender. Incluye los servicios de agregación y las pantallas de estadísticas. Las reglas faltantes de prioridad constan en la [matriz](matriz-alcance-v1.0.0.md). |
+| Estadísticas y prioridad | Incide en el historial, los promedios y decisiones sobre qué tarea atender. Incluye los servicios de agregación y las pantallas de estadísticas. Las reglas faltantes de prioridad constan en la [matriz](matriz-alcance-v0.1.0.md). |
 | Disponibilidad y configuración | Un fallo afecta a todos los usuarios e impide verificar la reapertura. Incluye inicio de API, configuración, sesión de BD, guardas de Alembic en la aplicación, Pages Functions y control de disponibilidad del cliente. |
 
 El autocompletado con IA se mide como módulo complementario del backend. Los componentes de IA del frontend se contabilizan en tareas y adjuntos. «Resto medido» conserva todos los demás archivos de los ámbitos seleccionados, incluidos la landing, componentes compartidos y utilidades. Cada archivo se cuenta una vez por capa.

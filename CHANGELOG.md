@@ -1,6 +1,8 @@
 # Historial de cambios
 
-## v1.0.0 (pendiente de publicación)
+## v0.1.0 (pendiente de publicación)
+
+Propuesta de primera versión de desarrollo de alcance limitado, pendiente de ratificación del equipo. El tag candidato propuesto es `v0.1.0-rc.1`. Tras la aceptación, se prevé publicar `v0.1.0` como liberación preliminar sobre el mismo SHA. `v1.0.0` se reserva para una futura versión estable.
 
 ### Añadido
 
@@ -14,4 +16,4 @@
 
 La candidata conserva el código de aplicación de `main` y la revisión Alembic `20261115_01`. [Comparación auditada](https://github.com/brayan11-ga/Acadex/compare/843925cc8864de0f3ada7dd4b31508aed67cdf1a...2d962f631df57543a1374b45d123f1b15fe19950)
 
-La ratificación del alcance y la cobertura de módulos críticos siguen pendientes. [Matriz de alcance](docs/matriz-alcance-v1.0.0.md) · [Informe de cobertura](docs/cobertura-v1.0.0.md)
+La ratificación del alcance y la cobertura de módulos críticos siguen pendientes. [Matriz de alcance](docs/matriz-alcance-v0.1.0.md) · [Informe de cobertura](docs/cobertura-v0.1.0.md)
