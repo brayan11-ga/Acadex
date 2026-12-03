@@ -14,7 +14,7 @@ Para desarrollo normal usa `pnpm dev`. Para comprobar Functions y rutas usa un d
 
 ## Activar y verificar
 
-1. Confirma responsable, alcance, respaldo y mecanismo de retorno. La ventana propuesta es **22:00–00:00, hora de Colombia**. Anuncia la ventana aprobada y pide guardar el trabajo abierto.
+1. Confirma responsable, alcance, respaldo y mecanismo de retorno. Consulta la fecha y ventana aprobadas en [#128](https://github.com/brayan11-ga/Acadex/issues/128). La nueva ventana sigue pendiente de ratificación en el [plan](plan-implantacion.md#1-información-general-del-proyecto). Anuncia la ventana una vez aprobada y pide guardar el trabajo abierto.
 2. En Render, abre **Settings → Maintenance Mode**, activa y confirma. Espera a que terminen las solicitudes admitidas antes de la activación. Coordina los procesos privados que puedan escribir durante la intervención.
 3. Desde fuera de Render, comprueba que la API pública devuelve HTTP 503 para una ruta directa, para una petición con sesión y para el preflight `OPTIONS`. En Pages comprueba HTTP 503 y `{"status":"maintenance"}` en `/_service/status`. Abre una ruta interna por URL en otra pestaña y comprueba que la sesión ya abierta queda bloqueada en la siguiente comprobación.
 4. Comprueba `/health/live` desde el servicio o por SSH y observa el estado interno en Render. El 503 de la URL pública no mide la salud interna. Si Pages muestra indisponibilidad durante el ensayo programado, revisa la URL y el HTML del aviso en Render antes de iniciar la intervención.

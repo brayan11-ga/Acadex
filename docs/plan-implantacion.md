@@ -1,112 +1,159 @@
 # Plan de implantación de Acadex
 
-Brayan David García Vera aprobó los responsables, la fecha, la ventana y los criterios de este borrador. Quedan pendientes la ratificación del equipo y la autorización formal del paso a producción. Los horarios intermedios son estimados.
+**Servicio Nacional de Aprendizaje (SENA) — Análisis y Desarrollo de Software**
+
+Acadex es una aplicación web para organizar tareas académicas individuales y grupales. Este plan establece cómo publicar una nueva versión, proteger la información de los usuarios, verificar el funcionamiento del sistema y recuperar el servicio si se presenta un fallo.
+
+La versión objetivo es **v0.1.0**, primera liberación formal de desarrollo con alcance limitado. Incluye las funcionalidades integradas y verificadas para la entrega. Las funcionalidades todavía en desarrollo y las brechas de calidad se registran en la documentación complementaria. La versión v1.0.0 se reserva para una futura entrega estable.
 
 ## 1. Información general del proyecto
 
-| Campo | Implantación histórica | Próxima entrega |
-| --- | --- | --- |
-| Nombre del sistema | Acadex, gestión de tareas académicas individuales y grupales | Acadex |
-| Fecha de implantación | 12/10/2026, fecha aportada para el registro histórico | 02/12/2026 (fecha objetivo) |
-| Ventana de mantenimiento o despliegue | Sin registro confirmado | 22:00 del 02/12 a 00:00 del 03/12 COL (UTC−5). Decisión de rollback a más tardar a las 23:15 COL. |
-| Líder de implantación | Sin registro confirmado | Brayan David García Vera |
-| Versión o build | SHA e identificadores desplegados por acreditar. El historial registra integraciones en `main` ese día. [Historial del 12/10/2026](https://github.com/brayan11-ga/Acadex/commits/main/?since=2026-10-12&until=2026-10-13) | `v1.0.0-rc.1` para el despliegue. `v1.0.0` sobre el mismo SHA tras la aceptación. SHA, revisión Alembic objetivo e identificadores de publicación por confirmar. |
+| Campo | Descripción |
+| --- | --- |
+| Nombre del sistema | Acadex — Gestión de tareas académicas |
+| Implantación inicial | 12 de octubre de 2026 |
+| Fecha prevista de la nueva implantación | 3 de diciembre de 2026, como referencia de planificación |
+| Ventana de mantenimiento prevista | 14:00 a 17:00, hora de Colombia (UTC−5) |
+| Líder de implantación | Brayan David García Vera |
+| Versión / build | v0.1.0-rc.1 durante el despliegue; v0.1.0 como liberación preliminar tras la aceptación |
 
-En producción, Cloudflare Pages sirve el frontend y Render ejecuta FastAPI en Docker. Supabase aloja PostgreSQL y los adjuntos privados en Storage. GitHub Actions ejecuta CI y copia PostgreSQL y Storage a Cloudflare R2. UptimeRobot vigila Pages y las dos sondas de la API. [Servicios y orígenes](despliegue-nube.md#servicios-y-orígenes) · [Respaldo y restauración](respaldo-y-restauracion.md#alcance-y-configuración-vigente)
+La ventana anterior venció sin ejecutar la nueva implantación. El horario de este documento es una planificación de referencia, no una intervención autorizada o realizada. Antes del corte se registra la fecha y el horario efectivos; si se reprograma, se conserva la secuencia y se ajustan las horas de decisión y recuperación.
 
-El 02/12/2026 el operador confirmó `843925c` en Pages y Render y `20261115_01` en Supabase. También confirmó los IDs vigentes de ambos despliegues para el retorno. [Registro de despliegues](despliegue-nube.md#registro-de-despliegues) · [Evidencias de calidad](calidad-y-pruebas.md#evidencias-transferidas)
+### Infraestructura
+
+| Componente | Servicio |
+| --- | --- |
+| Interfaz web (React y TypeScript) | Cloudflare Pages |
+| API (FastAPI y Docker) | Render |
+| Base de datos PostgreSQL y almacenamiento privado de adjuntos | Supabase |
+| Integración, despliegue y respaldos automatizados | GitHub Actions |
+| Almacenamiento de respaldos | Cloudflare R2 |
+| Monitoreo de disponibilidad | UptimeRobot |
+
+La aplicación ya está en producción. Se han realizado ensayos de recuperación de datos, reversión de software, pruebas de humo y rendimiento, además de verificaciones de conectividad, certificados y seguridad. Estas evidencias respaldan la preparación de la implantación, pero no sustituyen la aceptación de la nueva versión.
 
 ## 2. Roles y responsables
 
-| Rol | Nombre o equipo | Módulo o área | Contacto |
+| Rol | Responsable | Funciones | Canal de contacto |
 | --- | --- | --- | --- |
-| Líder de Proyecto / Product Owner | Brayan David García Vera | Aprobación con el patrocinador, decisión de continuar o revertir y cierre | Por confirmar |
-| Líder Técnico / DevOps | Brayan David García Vera | GitHub Actions, Cloudflare Pages, Render y coordinación técnica de la ventana | Por confirmar |
-| Desarrollador Backend / Frontend | Todo el equipo | React, FastAPI, CORS e integraciones incluidas en la entrega | Por confirmar |
-| Administrador de BD (DBA) | Juan David Urbano | PostgreSQL y Storage en Supabase, Alembic y recuperación desde R2 | Por confirmar |
-| Líder de Control de Calidad (QA) | Santiago Patiño | Smoke crítico, rendimiento y registro de aceptación | Por confirmar |
-| Soporte / Nivel 1-2 | Samuel Molina | Avisos a usuarios, UptimeRobot, atención y escalamiento de incidencias | Por confirmar |
+| Líder de Proyecto / Product Owner | Brayan David García Vera | Coordinar la entrega, gestionar autorizaciones y decidir la continuidad o reversión. | Canal del equipo |
+| Líder Técnico / DevOps | Brayan David García Vera | Gestionar infraestructura, mantenimiento, despliegue y monitoreo técnico. | Canal del equipo |
+| Desarrollo Backend / Frontend | Equipo de Acadex | Corregir incidencias de aplicación y apoyar las verificaciones. | Canal del equipo |
+| Administrador de BD (DBA) | Juan David Urbano | Verificar respaldos, migraciones, integridad y recuperación de datos. | Canal del equipo |
+| Control de Calidad (QA) | Santiago Patiño | Ejecutar las pruebas de aceptación y registrar resultados. | Canal del equipo |
+| Soporte / Nivel 1-2 | Samuel Molina | Comunicar el mantenimiento, atender incidencias y vigilar disponibilidad. | Canal del equipo |
 
-Antes de abrir la ventana, el equipo debe ratificar las asignaciones y confirmar los suplentes y canales de contacto. [Soporte y escalamiento](despliegue-nube.md#soporte-y-respuesta)
+El canal de trabajo es la comunicación interna del equipo y el [repositorio del proyecto](https://github.com/brayan11-ga/Acadex). Los contactos directos se gestionan internamente. El líder de proyecto coordina el inicio y la reapertura; la ejecución automatizada de producción requiere además la aprobación de un revisor distinto de quien la inicia.
 
 ## 3. Prerrequisitos y checklist previo
 
 | ID | Actividad | Responsable | Estado |
 | --- | --- | --- | --- |
-| PR-01 | Registrar la ratificación del equipo y la aprobación formal del patrocinador para el alcance, la fecha, la ventana y la autoridad de rollback de `v1.0.0`. | Líder de Proyecto | Pendiente |
-| PR-02 | Verificar un respaldo completo de PostgreSQL (`public`) y Storage de producción en R2. Registrar ejecución, punto recuperable, `_SUCCESS`, SHA-256, recuperación aislada, conciliación y descarga de un adjunto desde Acadex. [Ensayo con el paquete real de R2](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) | DBA / DevOps | Verificado en ensayo aislado con el paquete real de R2. |
-| PR-03 | Antes del despliegue, coordinar la integración a `main` y comprobar que pasó la CI de `push` de su punta protegida. Crear y registrar el tag Git `v1.0.0-rc.1` sobre ese SHA para el CD. Identificar el SHA y los artefactos recuperables de Pages y Render. En el cierre, tras aprobar todos los criterios de la sección 6, crear el tag estable `v1.0.0` y publicar su GitHub Release sobre el mismo SHA aceptado. [CD coordinado](cd-coordinado.md#operar-una-candidata-autorizada) · [Comprobación de publicaciones](despliegue-nube.md#comprobar-las-publicaciones) | Líder Técnico / Desarrollo | Destinos de retorno confirmados. Pendientes la liberación a `main`, su CI y el tag candidato. |
-| PR-04 | Verificar dominio, DNS y certificados TLS de Pages y Render. Confirmar los orígenes HTTPS, los IDs activos, el modo efectivo de publicación de Pages y la sonda configurada en Render. [Verificación previa del retorno](despliegue-nube.md#verificación-previa-del-retorno) | DevOps | Verificado para el entorno observado. La auditoría GET confirmó los IDs, las pausas nativas y cero despliegues en curso en el historial consultado. |
-| PR-05 | Confirmar variables de producción, CORS, TLS en ambos tramos de Supavisor, bucket privado e integraciones habilitadas. Comparar la revisión de origen con el `head` candidato. Cuando haya migraciones, ensayarlas en una copia y validar la API de retorno contra el esquema resultante. [Variables](despliegue-nube.md#variables-por-ambiente) · [TLS de Supabase](DESPLIEGUE_ALEMBIC.md#tls-de-supabase) | DevOps / Desarrollo / DBA | SSL Enforcement activo, TLS en ambos tramos, Alembic `20261115_01`, bucket privado y readiness 200. Respaldo posterior al cambio exitoso. Credenciales nuevas de proveedor verificadas por GET y actualizadas en `production-cd`, según el operador. Quedan pendientes la comparación con el `head` candidato y la confirmación del alcance de publicación y del JWT de Smoke. [Alcance de la auditoría GET](cd-coordinado.md#validar-sin-desplegar) |
-| PR-06 | Notificar a los usuarios la ventana aprobada, el impacto y el canal de soporte. Guardar constancia del aviso. | Soporte / Líder de Proyecto | Pendiente |
+| PR-01 | Registrar la autorización formal del paso a producción y la ventana efectiva. | Líder de Proyecto | Pendiente de ejecución |
+| PR-02 | Verificar respaldo de la base de datos y los adjuntos. Confirmar que puede recuperarse la información y preparar el respaldo de corte. | DBA / DevOps | Recuperación ensayada; respaldo de corte por generar |
+| PR-03 | Identificar la versión candidata, comprobar la integración continua y registrar la versión anterior recuperable. | DevOps | Procedimiento y retorno preparados; verificación de candidata al corte |
+| PR-04 | Comprobar dominio, DNS, HTTPS y sondas de salud. Confirmar que no hay publicaciones automáticas competidoras ni despliegues en curso. | DevOps | Verificado el 02/12; revalidar al corte |
+| PR-05 | Verificar configuración de producción, permisos de publicación, credenciales de prueba, conexión cifrada, almacenamiento privado y compatibilidad del esquema de datos. | DevOps / DBA / Desarrollo | Configuración y lectura verificadas el 02/12; controles de candidata al corte |
+| PR-06 | Informar a los usuarios sobre el horario, el impacto del mantenimiento y el canal de soporte. | Soporte | Pendiente de ejecución |
 
-Marca cada control como OK cuando exista evidencia de la entrega. El Líder de Proyecto autoriza el inicio tras revisar los seis controles.
+Los identificadores PR-01 a PR-06 corresponden a los prerrequisitos del plan, no a solicitudes de cambios del repositorio. Los controles se marcan como OK cuando se comprueba su cumplimiento para la entrega. No se inicia el corte si falta una autorización obligatoria o un control de seguridad.
 
 ## 4. Secuencia de actividades de despliegue
 
-Los horarios en COL estiman el inicio y fin de cada actividad. Avanza cuando se cumpla el criterio anterior. **T0** es la reapertura al tráfico público, prevista a las **23:00**. Registra la hora real. La observación de dos horas comienza en T0 y puede continuar después de medianoche.
+El cronograma utiliza la ventana de referencia de 14:00 a 17:00. Las horas son estimadas y se ajustan al horario efectivo de intervención. El paso a la actividad siguiente depende del resultado de la anterior, no solo de la hora.
+
+**T0** es el momento real en que se restablece el acceso público. La observación de estabilidad dura dos horas completas desde T0.
 
 ### Fase 1. Pre-despliegue (preparación)
 
-| N.º | Hora estimada | Actividad | Responsable | Criterio de éxito | Estado |
+| N.º | Hora estimada (COL) | Actividad | Responsable | Criterio de éxito | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 | 22:00–22:05 | Activar Maintenance Mode en Render. Dejar terminar las solicitudes admitidas y pausar las escrituras de integraciones, procesos privados y operaciones directas. El DBA registra la hora de suspensión confirmada. [Modo de mantenimiento](https://github.com/brayan11-ga/Acadex/blob/843925cc8864de0f3ada7dd4b31508aed67cdf1a/docs/modo-mantenimiento.md#activar-y-verificar) | DevOps / DBA | La API pública y `/_service/status` devuelven 503 y Pages muestra el aviso. El DBA confirma que terminaron las escrituras en curso y que quedaron suspendidas las de PostgreSQL y Storage antes de iniciar el respaldo. | Pendiente |
-| 1.2 | 22:05–22:20 | Tomar la copia de corte de PostgreSQL y adjuntos solo tras la confirmación de 1.1. Mantener suspendidas las escrituras operativas durante la copia. Registrar el ID de ejecución y el prefijo del paquete. | DBA / DevOps | Paquete íntegro y accesible en R2 con `_SUCCESS`, volcado, adjuntos y SHA-256 verificado. Punto recuperable registrado. | Pendiente |
-| 1.3 | Tras verificar 1.2 y antes de desplegar | Mantener suspendidas las escrituras. Registrar revisión, destinos de retorno y decisión de avanzar. Conservar como antecedente la [validación de TLS](DESPLIEGUE_ALEMBIC.md#tls-de-supabase). | DBA / DevOps | Revisión compatible con el SHA aprobado, respaldo de corte y destinos de retorno verificados. Se conserva el bloqueo durante el despliegue. | Pendiente |
+| 1.1 | 14:00–14:10 | Activar el mantenimiento, dejar terminar las operaciones en curso y suspender las escrituras de la aplicación, integraciones y accesos privados a PostgreSQL y Storage. | DevOps / DBA | Aviso visible, respuesta HTTP 503 y escrituras suspendidas. | Por ejecutar |
+| 1.2 | 14:10–14:25 | Generar el respaldo de corte de PostgreSQL y los adjuntos después de confirmar la suspensión de escrituras. Verificar la integridad y el acceso al paquete. | DBA / DevOps | Respaldo completo en R2, marcador de éxito y huellas SHA-256 verificadas. | Por ejecutar |
+| 1.3 | 14:25–14:30 | Confirmar compatibilidad del esquema, versión candidata y destino de retorno; mantener suspendidas las escrituras. | DBA / DevOps | Respaldo y retorno identificados; condiciones de publicación verificadas. | Por ejecutar |
+
+La suspensión de escrituras se realiza antes del respaldo para mantener un punto de recuperación coherente.
 
 ### Fase 2. Ejecución del despliegue
 
-| N.º | Hora estimada | Actividad | Responsable | Criterio de éxito | Estado |
+| N.º | Hora estimada (COL) | Actividad | Responsable | Criterio de éxito | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 2.1 | 22:25–22:32 | Preparar el despliegue Docker de Render desde el SHA aprobado y coordinar la publicación de Pages. | DevOps | Build de la API correcto, CI del SHA verificada y orden de publicación confirmado. | Pendiente |
-| 2.2 | 22:32–22:42 | Ejecutar el migrador de Alembic en el Pre-Deploy de Render, antes del arranque de FastAPI. Si el esquema ya coincide, registrar la verificación sin revisiones nuevas. [Pre-Deploy](DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render) | DBA / DevOps | `Pre-deploy complete!` y revisión final igual a la aprobada. | Pendiente |
-| 2.3 | 22:42–22:48 | Confirmar la salud interna de la API en Render y publicar la interfaz en Cloudflare Pages. Registrar SHA e ID de cada despliegue. [Orden de publicación](despliegue-nube.md#orden-de-instalación-y-publicación) | DevOps / Desarrollo | Render `Live`, salud interna correcta, build de Pages publicado y artefactos del SHA previsto. | Pendiente |
-| 2.4 | 22:48–22:53 | Verificar conexión de la API a PostgreSQL y Supabase Storage. Validar correo e IA únicamente si la entrega los incluye y el equipo autoriza la comprobación. | Desarrollo / DBA | Dependencias obligatorias disponibles. Integraciones aplicables verificadas con las cuentas y el alcance autorizados. | Pendiente |
+| 2.1 | 14:30–14:40 | Iniciar el despliegue coordinado con la versión candidata, el respaldo de corte y la aprobación independiente. Preparar el contenedor del backend. | DevOps | Controles automáticos superados y compilación correcta. | Por ejecutar |
+| 2.2 | 14:40–14:55 | Ejecutar el proceso de migración de Alembic antes del arranque del backend. Si no hay cambios de esquema, verificar la revisión existente. | DBA / DevOps | Migración sin errores y revisión de base de datos compatible. | Por ejecutar |
+| 2.3 | 14:55–15:20 | Publicar el backend en Render y, después de comprobar su salud interna, el frontend en Cloudflare Pages. | DevOps / Desarrollo | Ambos servicios publicados desde la misma revisión de código. | Por ejecutar |
+| 2.4 | 15:20–15:25 | Verificar conexión a PostgreSQL, acceso a Storage e integraciones externas incluidas en la entrega. | Desarrollo / DBA | Dependencias operativas y acceso autorizado. | Por ejecutar |
+
+Las actividades 2.1 a 2.3 forman parte del despliegue automatizado. Sus tiempos son referencias, no duraciones garantizadas. Las escrituras permanecen suspendidas hasta autorizar la reapertura.
 
 ### Fase 3. Post-despliegue y verificación
 
-| N.º | Hora estimada | Actividad | Responsable | Criterio de éxito | Estado |
+| N.º | Hora estimada (COL) | Actividad | Responsable | Criterio de éxito | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 3.1 | 22:53–22:57 | Verificar salud interna, revisión y dependencias. Ejecutar los casos Smoke accesibles en el entorno autorizado y preparar los que requieren acceso público. | QA / DevOps | Sondas internas sanas, revisión correcta y casos críticos listos para comprobar al reabrir. | Pendiente |
-| 3.2 | 22:57–23:00 y de T0 a T0 + 2 h | Revisar logs y sondas antes de reabrir. Medir desde T0 en Render y escalar cualquier fallo crítico. [Medición HTTP](despliegue-nube.md#medición-de-errores-http) | DevOps / Soporte | Sin excepciones fatales ni 5xx recurrentes. Total de peticiones, errores inesperados y porcentaje de la API pública registrados para la ventana completa. | Pendiente |
-| 3.3 | 23:00–23:10 (T0 previsto a las 23:00) | Quitar el mantenimiento en Render tras autorización. Verificar Pages, CORS y GET y HEAD en ambas sondas. Completar el Smoke crítico externo con el alcance autorizado. | DevOps / QA | `/_service/status` y las sondas devuelven HTTP 200. Pasan la ruta interna y todos los casos críticos. Ante un fallo, aplicar la sección 5. | Pendiente |
-| 3.4 | Desde las 01:00 del 03/12 (T0 + 2 h como mínimo) | Consolidar resultados y registrar cualquier criterio pendiente. Recabar firmas y comunicar el cierre cuando estén las evidencias requeridas. | Líder de Proyecto / QA / Soporte | Acta, evidencias, firmas y comunicado registrados al cumplir los criterios de la sección 6. | Pendiente |
+| 3.1 | 15:25–15:35 | Comprobar internamente la salud de la aplicación, la base de datos y las pruebas de humo accesibles. | QA / DevOps / DBA | Sondas internas correctas, datos íntegros y autorización de reapertura. | Por ejecutar |
+| 3.2 | Antes de T0 y durante las dos horas siguientes | Revisar registros de errores, disponibilidad y respuestas HTTP. | DevOps / Soporte | Sin excepciones fatales ni errores recurrentes; mediciones completas. | Por ejecutar |
+| 3.3 | 15:35–15:45 (T0 previsto: 15:35) | Desactivar el mantenimiento y completar las pruebas de humo públicas, incluidas las operaciones funcionales autorizadas. | DevOps / QA | Aplicación accesible, sondas HTTP 200 y flujos críticos correctos. | Por ejecutar |
+| 3.4 | Desde las 17:35, o T0 + 2 h | Consolidar resultados, registrar firmas, publicar la liberación preliminar y comunicar el cierre si se cumplen los criterios de aceptación. | Líder de Proyecto / QA / Soporte | Evidencias completas y comunicación de cierre registrada. | Por ejecutar |
 
-Reserva **23:10–23:15** para resolver fallos inmediatos o decidir la reversión. Si una actividad se retrasa, conserva sus controles y el límite de decisión.
+Se reserva hasta las 15:50 para decidir la reversión ante fallos críticos inmediatos. La observación puede continuar después de la ventana de mantenimiento. Si la reapertura prevista se retrasa, no se omiten controles ni se acorta el periodo de observación.
 
 ## 5. Plan de marcha atrás (rollback)
 
-Detén el despliegue ante pérdida o inconsistencia de datos, una migración fallida o inesperada, un fallo crítico de Smoke o una sonda obligatoria fallida. Mantén o restablece el bloqueo si persiste el riesgo. Durante el corte, decide el rollback como máximo a las **23:15 COL** si queda un fallo crítico pendiente, o antes si se alcanzan **45 minutos de caída completa no planificada**. El aviso programado de mantenimiento se registra por separado. Si aparece un fallo crítico después de esa hora, abre un incidente, protege las escrituras si hay riesgo para los datos y decide de inmediato.
+La reversión consiste en recuperar una versión anterior que funcione correctamente y sea compatible con los datos disponibles.
 
-El **RPO es de 24 horas** entre el último punto recuperable y el incidente. El **RTO es de 4 horas** desde la interrupción hasta verificar el restablecimiento del servicio. Son objetivos de recuperación. Los tiempos de laboratorio solo acreditan los ensayos registrados. [Evidencia de recuperación](respaldo-y-restauracion.md#evidencia-de-recuperación)
+Se activa ante pérdida o inconsistencia de datos, una migración fallida o inesperada, fallos críticos en las pruebas de humo, sondas obligatorias fallidas o una caída completa no planificada sin solución en 45 minutos. Durante el corte, la decisión debe tomarse como máximo a las 15:50 en el horario de referencia, o antes si el riesgo lo exige. Los fallos críticos posteriores se tratan como incidentes y se evalúan de inmediato.
 
-El rollback de Render y Pages conserva el esquema aplicado. Para el candidato consultado, `843925cc8864de0f3ada7dd4b31508aed67cdf1a` es compatible con `20261115_01`. El operador confirmó `dep-dc86l1k0916s73aqq6t0` en Render y `9640e0e2-47a0-4525-897b-c5fc81996761` en Pages sobre ese SHA. Registra ambos IDs en la intervención del corte. Descarta `b79c2e5` mientras el monitoreo exija HEAD. El ensayo local obtuvo 405 en ambas sondas. Si hace falta recuperar datos, el DBA evalúa el destino y el punto recuperable para que la autoridad acordada decida. [Verificación previa del retorno](despliegue-nube.md#verificación-previa-del-retorno) · [Recuperación de datos](respaldo-y-restauracion.md#restaurar-y-verificar)
-
-| Paso | Hora máxima | Actividad de reversión | Responsable | Validación |
+| Paso | Hora máxima estimada | Actividad de reversión | Responsable | Criterio de validación |
 | --- | --- | --- | --- | --- |
-| R-01 | 23:15 COL | Registrar la orden de abortar, mantener el bloqueo y decidir si basta revertir software o se necesita recuperar datos. | Líder de Proyecto / Líder Técnico | Autorización, hora, causa y alcance registrados. |
-| R-02 | 23:25 COL | Confirmar integridad y compatibilidad de la base. Si hay daño, estimar y ejecutar la restauración autorizada de PostgreSQL y adjuntos en un destino alterno. Solicitar ampliación si la restauración y la conciliación de escrituras requieren más tiempo. | DBA | Revisión e integridad comprobadas. Si se recuperan datos, registrar punto recuperable, permisos, huellas y referencias verificadas y conciliar escrituras antes de cambiar la conexión. |
-| R-03 | 23:35 COL | Revertir los servicios afectados a los artefactos compatibles de Render y Pages una vez que los datos estén listos. Registrar el estado del despliegue automático de Render. | DevOps | SHA e identificadores coinciden con el retorno aprobado. API e interfaz compatibles con el esquema vigente. |
-| R-04 | 23:45 COL | Verificar salud, revisión, integridad y los flujos críticos accesibles antes de reabrir. | QA / DBA | GET y HEAD pasan en el acceso interno. Revisión e integridad comprobadas y resultados funcionales registrados. |
-| R-05 | 23:50 COL | Autorizar la reapertura tras R-04, quitar mantenimiento y completar las comprobaciones públicas con QA. Comunicar la incidencia. | Líder de Proyecto / DevOps / QA / Soporte | Salud, sesión y operación principal verificadas en la versión recuperada. Informe enviado. Si falla la verificación, restablecer el bloqueo. |
+| R-01 | 15:50 | Ordenar la reversión, mantener el bloqueo de escrituras y registrar la causa. | Líder de Proyecto / DevOps | Decisión y alcance de la reversión registrados. |
+| R-02 | 16:05 | Comprobar integridad y compatibilidad de la base de datos. Si existe daño, evaluar y ejecutar la recuperación autorizada de datos en un destino alterno. | DBA | Datos comprobados; si se recuperan, huellas, permisos y referencias conciliados. |
+| R-03 | 16:25 | Restaurar las versiones anteriores compatibles del backend y frontend. | DevOps | Ambos servicios ejecutan las versiones de retorno identificadas. |
+| R-04 | 16:45 | Comprobar la salud, el esquema, la integridad de los datos y los flujos críticos de la versión recuperada. | QA / DBA | Pruebas de recuperación aprobadas. |
+| R-05 | 16:50 | Autorizar y restablecer el servicio, completar las comprobaciones públicas y comunicar la incidencia. | Líder de Proyecto / DevOps / QA / Soporte | Aplicación accesible y usuarios informados. |
 
-Las horas de R-02 a R-05 estiman el retorno cuando los datos siguen íntegros. Reserva **23:50–00:00** para contingencias. Si la recuperación amenaza con superar las 00:00, Brayan debe autorizar y registrar la ampliación antes del vencimiento, con nueva estimación y estado frente al RTO. Soporte comunica la extensión y la próxima actualización. Mantén el mantenimiento y el bloqueo de escrituras operativas hasta verificar los datos y completar R-04. Reabre solo con autorización.
+Se reserva el tiempo restante hasta las 17:00 para contingencias. Estas horas corresponden a una reversión de software con datos íntegros. Si se necesita recuperar datos o extender la ventana, el líder registra la nueva estimación y soporte comunica la extensión. No se reabre hasta comprobar la integridad y el funcionamiento.
+
+La restauración de la base de datos no es automática ni necesaria en todos los rollbacks: se utiliza cuando hay pérdida o corrupción de datos y después de evaluar las escrituras realizadas. No se sustituye la base de producción por una copia antigua sin conciliación.
+
+**Objetivos de recuperación:** RPO de 24 horas (pérdida máxima de datos prevista) y RTO de 4 horas (tiempo objetivo de restablecimiento verificado). Los ensayos anteriores aportan evidencia de recuperación, no una garantía de esos tiempos ante cualquier incidente.
 
 ## 6. Criterios de aceptación y cierre de la implantación
 
 ### Casos de aceptación
 
-- **Smoke crítico.** Aprobar el 100 % de los casos acordados, sin fallos ni omisiones. Incluir autenticación (registro, ingreso y salida), navegación, API y base de datos, tarea personal, asignación grupal, permisos y adjuntos. Comprobar CORS y los métodos GET y HEAD en `/health/live` y `/health/ready`. QA registra fecha, entorno, SHA e ID de ambos despliegues. [Casos funcionales](calidad-y-pruebas.md#casos-funcionales-de-aceptación) · [Guía de Smoke](calidad-y-pruebas.md#prueba-de-humo-y-esquema)
-- **Estabilidad.** Menos del 1 % de errores HTTP inesperados sobre el total de peticiones de la API pública que registra Render en las dos horas desde T0. Cuenta los `5xx` y los `4xx` inesperados confirmados. Registra el total, los errores, el porcentaje y el intervalo. [Medición HTTP y evidencia preliminar](despliegue-nube.md#medición-de-errores-http)
-- **Rendimiento.** Menos de 2 segundos al crear una tarea, unirse a un grupo y subir un archivo. QA acuerda ambiente, carga, muestra y método de medición y adjunta resultados por operación del candidato. [RNF-001](RNF/RNF-001.md) · [Rendimiento en laboratorio](calidad-y-pruebas.md#rendimiento-en-laboratorio)
-- **Disponibilidad.** Mínimo 99 % según RNF-009. El equipo debe definir el periodo, recuperar su historial y documentar el resultado antes de dar por cumplido este criterio. [RNF-009](RNF/RNF-009.md) · [Monitoreo](despliegue-nube.md#monitoreo)
+| Criterio | Resultado requerido | Evidencia |
+| --- | --- | --- |
+| Pruebas de humo | 100 % de los flujos críticos aprobados, sin omisiones. | Registro, inicio y cierre de sesión, navegación, API y base de datos, tareas personales y grupales, permisos y adjuntos. Verificación de CORS y GET/HEAD de ambas sondas. |
+| Estabilidad | Menos del 1 % de errores HTTP inesperados en las dos primeras horas desde T0. | Total de solicitudes a la API pública, errores 5xx y 4xx inesperados confirmados, porcentaje e intervalo medido. |
+| Rendimiento | Menos de 2 segundos al crear una tarea, unirse a un grupo y subir un archivo. | Medición por operación, ambiente, carga y muestra registrados por QA. |
+| Disponibilidad | Al menos 99 % durante el intervalo inicial de dos horas desde T0. | Historial de la interfaz y las sondas de la API con resolución suficiente para comprobar el umbral. No acredita disponibilidad mensual. |
+| Integridad y versión | Datos consistentes y frontend y backend correspondientes a la misma revisión de código. | Registro de publicaciones, revisión de base de datos y verificación de adjuntos. |
 
-El despliegue del 12/10 y los resultados del 22/11 y del 02/12 quedan como antecedentes. Para aceptar `v1.0.0` todavía faltan las comprobaciones del build definitivo, las mediciones posteriores a su reapertura y las firmas. [Evidencias transferidas](calidad-y-pruebas.md#evidencias-transferidas)
+La aceptación se realiza sobre la versión definitiva. Las pruebas de lectura automatizadas se complementan con los casos funcionales de escritura autorizados. Una medición insuficiente no se registra como aprobada. Las brechas de alcance y cobertura deben conservarse y resolverse formalmente cuando afecten a los criterios de entrega; la versión preliminar no elimina esos controles.
+
+Tras la aceptación, se publica v0.1.0 sobre la misma revisión de código de la candidata aprobada y se informa a los usuarios. A la fecha de elaboración del plan, esta nueva implantación no se ha ejecutado.
 
 ### Firmas de conformidad
 
 | Rol | Nombre | Firma y fecha |
 | --- | --- | --- |
-| Líder de Proyecto | Brayan David García Vera | Pendiente |
-| Líder Técnico | Brayan David García Vera | Pendiente |
-| Responsable QA | Santiago Patiño | Pendiente |
+| Líder de Proyecto | Brayan David García Vera | |
+| Líder Técnico | Brayan David García Vera | |
+| Responsable QA | Santiago Patiño | |
+
+Las firmas se diligencian al cierre de la implantación.
+
+### Índice de anexos y evidencias
+
+Las siguientes referencias contienen los procedimientos detallados y registros técnicos. Los números de seguimiento, revisiones de código e identificadores de publicación se conservan allí y no se repiten en las actividades del plan.
+
+| Anexo | Documentación |
+| --- | --- |
+| A. Arquitectura e implantación histórica | [Arquitectura](arquitectura.md) · [Servicios y registro de despliegues](despliegue-nube.md#registro-de-despliegues) · [Historial de la implantación inicial](https://github.com/brayan11-ga/Acadex/commits/main/?since=2026-10-12&until=2026-10-13) |
+| B. Mantenimiento y despliegue | [Modo de mantenimiento](modo-mantenimiento.md) · [CD coordinado](cd-coordinado.md) · [Validación de proveedores](cd-coordinado.md#validar-sin-desplegar) |
+| C. Datos y recuperación | [Migraciones y TLS](DESPLIEGUE_ALEMBIC.md) · [Respaldo y restauración real](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
+| D. Reversión de software | [Ensayo de rollback](despliegue-nube.md#rollback-de-software) · [Identificación y verificación de versiones de retorno](despliegue-nube.md#verificación-previa-del-retorno) |
+| E. Calidad y monitoreo | [Pruebas y evidencias](calidad-y-pruebas.md#evidencias-transferidas) · [Rendimiento](rendimiento.md) · [Monitoreo y medición HTTP](despliegue-nube.md#monitoreo) |
+| F. Alcance y calidad pendiente | [Matriz de requisitos](matriz-alcance-v0.1.0.md) · [Informe de cobertura](cobertura-v0.1.0.md) · [Registro de alcance](https://github.com/brayan11-ga/Acadex/issues/32) · [Registro de cobertura](https://github.com/brayan11-ga/Acadex/issues/36) · [Revisión documental](https://github.com/brayan11-ga/Acadex/pull/129) |
+| G. Registro de intervención y conformidad | [Registro de la intervención](https://github.com/brayan11-ga/Acadex/issues/128) · [Firmas](#firmas-de-conformidad) |
+
+Los resultados de laboratorio, las evidencias históricas y los registros de verificación conservan su fecha y entorno originales. El expediente de continuidad contiene las capturas e informes identificados en su índice de evidencias. El registro de intervención reúne los datos efectivos de la nueva publicación y su aceptación.

@@ -21,7 +21,7 @@ Para reproducir el alta, registra los IDs de despliegue, la rama y los parámetr
 
 ## Preparar la entrega
 
-El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable y la revisión Alembic objetivo. Confirma la [ventana de implantación](plan-implantacion.md#1-información-general-del-proyecto), los accesos por rol y los [controles previos](plan-implantacion.md#3-prerrequisitos-y-checklist-previo). Para un ensayo, usa una máquina y datos sintéticos independientes. [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo)
+El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable y la revisión Alembic objetivo. Para la propuesta `v0.1.0`, registra el tag candidato `v0.1.0-rc.1` y la ventana ratificada en [#128](https://github.com/brayan11-ga/Acadex/issues/128). Confirma los accesos por rol y los [controles previos](plan-implantacion.md#3-prerrequisitos-y-checklist-previo). Para un ensayo, usa una máquina y datos sintéticos independientes. [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo)
 
 Antes de una nueva publicación, registra el SHA (identificador del commit) y el ID de despliegue por proveedor. Confirma el artefacto anterior recuperable.
 
