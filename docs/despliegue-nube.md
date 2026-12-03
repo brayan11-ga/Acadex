@@ -163,7 +163,7 @@ El destino previsto es `843925cc8864de0f3ada7dd4b31508aed67cdf1a`. El 02/12/2026
 | DNS, TLS y sondas | A las 22:04 COL ambos orígenes resolvieron y respondieron por HTTPS con validación TLS. Render devolvió 200 con `ok` para GET en `/health/live` y `/health/ready`, y 200 sin cuerpo para HEAD en ambas. Pages devolvió 200 con `operational` para GET en `/_service/status` y 200 sin cuerpo para HEAD. |
 | CORS y Supabase | El preflight de `POST /api/v1/usuarios/login` devolvió 200 y habilitó `POST` para el origen de Pages. El operador confirmó `20261115_01`, `acadex-adjuntos` privado y TLS en ambos tramos tras activar SSL Enforcement antes de la ventana prevista. Readiness público devolvió 200. [Resultados de TLS](DESPLIEGUE_ALEMBIC.md#tls-de-supabase) · [Restauración verificada](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
 
-En GitHub, el operador confirmó `ACADEX_CD_ENABLED=false` y las variables de proveedor de `production-cd`. Antes de liberar a `main`, comprueba que las pausas nativas y los IDs sigan vigentes y que ambos proveedores estén sin publicaciones en curso ni automatismos competidores. Registra el resultado en la issue de intervención. [Controles y condiciones del CD](cd-coordinado.md#bloqueo-previo-al-primer-merge-a-main)
+La auditoría por GET de las API reales confirmó el SHA, ambos IDs y las pausas nativas de producción. Revisó 20 despliegues de Render y 21 de Pages y no detectó ninguno en curso. Antes de liberar a `main`, confirma que se mantienen estas condiciones y registra el resultado en la issue de intervención. [Resultado de la validación GET](cd-coordinado.md#validar-sin-desplegar) · [Inventario de automatismos](cd-coordinado.md#automatismos-de-publicación)
 
 ### Monitoreo
 

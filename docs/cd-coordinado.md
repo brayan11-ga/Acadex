@@ -7,10 +7,18 @@ El [plan de implantación](plan-implantacion.md) define quién autoriza el corte
 | Componente | Comprobación |
 | --- | --- |
 | GitHub CI | `main` exige los cuatro checks de GitHub Actions a quienes carecen de bypass. Los dos Rulesets de tags `v*` están activos. Sigue vigente la excepción administrativa temporal de `main` y tags. El push histórico de `843925c` pasó sus tres jobs de entonces. El cuarto job, **Contrato de CD y workflows**, pasó con el PR #126. [Protección de main](https://api.github.com/repos/brayan11-ga/Acadex/branches/main) · [CI histórica](https://github.com/brayan11-ga/Acadex/actions/runs/46890312636) · [CI del CD](https://github.com/brayan11-ga/Acadex/actions/runs/47007575005) |
-| Respaldo | `backup.yml` tiene ejecución manual y diaria a las 02:00 COL, grupo de concurrencia propio y restricción a `main`. Genera una copia de PostgreSQL y Storage, verifica SHA-256 y publica `_SUCCESS` en R2. El paquete de la ejecución `46811126827` se recuperó en aislamiento. [Ejecución de respaldo](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827) · [Restauración verificada](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
+| Respaldo | `backup.yml` tiene ejecución manual y diaria a las 02:00 COL, grupo de concurrencia propio y restricción a `main`. Genera una copia de PostgreSQL y Storage, calcula las huellas SHA-256 y publica `_SUCCESS` en R2. El paquete de `46811126827` se recuperó en aislamiento. El operador confirmó que el respaldo manual `47032965802`, exitoso a las 23:08 COL del 02/12/2026, se ejecutó después de activar SSL Enforcement. [Ejecución de respaldo](https://github.com/brayan11-ga/Acadex/actions/runs/46811126827) · [Restauración verificada](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) · [Respaldo posterior al cambio TLS](DESPLIEGUE_ALEMBIC.md#tls-de-supabase) |
 | Smoke | `smoke.yml` ejecuta el laboratorio aislado por solicitud manual. El comando de producción de la suite es de solo lectura y requiere un JWT vigente para las consultas autenticadas. [Guía Smoke](smoke-aceptacion.md#ejecutar-en-producción) |
 | `production-cd` | GitHub confirma cuatro revisores, `Prevent self-review`, una sola regla de rama `main` y bypass del environment desactivado. El operador confirmó el interruptor en `false` y las variables de los proveedores. [Environment](https://api.github.com/repos/brayan11-ga/Acadex/environments/production-cd) |
-| Render y Pages | El operador confirmó `dep-dc86l1k0916s73aqq6t0` como Render Live y `9640e0e2-47a0-4525-897b-c5fc81996761` como Pages Production, ambos sobre `843925cc8864de0f3ada7dd4b31508aed67cdf1a`. Son el punto de retorno confirmado. Los automatismos nativos de producción quedaron pausados. [Registro de retorno](despliegue-nube.md#verificación-previa-del-retorno) |
+| Render y Pages | La consulta GET del operador confirmó los IDs activos y el SHA de retorno, los automatismos nativos de producción desactivados y cero despliegues en curso en el historial consultado. [Resultado de la validación GET](#validar-sin-desplegar) · [Registro de retorno](despliegue-nube.md#verificación-previa-del-retorno) |
+
+### Automatismos de publicación
+
+Los workflows versionados ejecutan CI en PR a `develop` o `main` y en push a `main`, respaldos manuales o programados a R2 y Smoke manual en laboratorio. Solo `cd.yml` publica la aplicación. Requiere despacho manual desde `main`, la aprobación de `production-cd` y `ACADEX_CD_ENABLED=true`.
+
+El operador comprobó que GitHub carece de webhooks de repositorio y tiene instaladas las apps Codex, Cloudflare y Render. Confirmó que Pages carece de Deploy Hooks y que los despliegues automáticos de producción están desactivados en ambos proveedores. `ACADEX_CD_ENABLED` sigue en `false`.
+
+El operador regeneró el Deploy Hook de Render tras quedar expuesta la URL anterior. Declaró que no conoce consumidores externos. La URL del hook queda fuera del registro.
 
 ## Bloqueo previo al primer merge a main
 
@@ -28,7 +36,7 @@ Los disparadores nativos de Render y Pages reaccionan al cambio de `main` fuera 
 | Render | Configuración confirmada por el operador: rama `main`, raíz `backend/`, Dockerfile de backend, **Auto-Deploy: Off**, sonda `/health/live` y Pre-Deploy `python -m scripts.migrar_bd`. Maintenance Mode está desactivado y conserva `https://acadex-2r2.pages.dev/maintenance/` como aviso. El preflight exige que el Dockerfile y el contexto resuelvan a `backend/Dockerfile` y `backend` respecto a la raíz del repositorio. La clave requiere **Services: Read** y **Deploys: Run**. [Permisos de claves](https://render.com/docs/api-keys) · [Mantenimiento](https://render.com/docs/maintenance-mode) |
 | Cloudflare Pages | El operador confirmó la pausa de despliegues automáticos de producción y `VITE_API_URL=https://acadex-b3ff.onrender.com` en producción. El preflight exige la integración Git de Acadex con rama de producción `main`. El token requiere **Account → Cloudflare Pages → Edit** para la cuenta del proyecto. [Control por rama](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Permiso del token](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/#generate-an-api-token) |
 
-El ensayo con las API reales y la verificación de los permisos efectivos de las credenciales requieren un ambiente autorizado. Antes de cada salida, confirma la vigencia y el uso autorizado del JWT de una cuenta de prueba. El token se entrega solo al paso Smoke. La compilación y las pruebas de PR usan runners efímeros y prescinden de credenciales de los proveedores.
+El operador confirmó que verificó las credenciales nuevas de Render y Pages por GET y las actualizó en `production-cd`. Confirma el alcance de publicación requerido para ambas credenciales antes de autorizar el corte. Confirma también la vigencia y el uso autorizado del JWT de una cuenta de prueba. El token se entrega solo al paso Smoke. La compilación y las pruebas de PR usan runners efímeros y prescinden de credenciales de los proveedores.
 
 ## Contratos de API y publicación
 
@@ -56,4 +64,13 @@ El ensayo con las API reales y la verificación de los permisos efectivos de las
 
 ## Validar sin desplegar
 
-El job **Contrato de CD y workflows** ejecuta los contratos simulados de CD y Smoke y valida ambos YAML con actionlint. La validación se ejecuta en PR hacia `develop` y `main`. Una futura validación con proveedores reales requiere un ambiente autorizado de ensayo y aprobación aparte.
+El job **Contrato de CD y workflows** ejecuta los contratos simulados de CD y Smoke y valida ambos YAML con actionlint en PR hacia `develop` y `main`.
+
+El operador aprobó la auditoría por GET de las API reales a las `2026-12-03T04:35:47.2713035+00:00` (23:35:47 COL del 02/12/2026). La consulta reprodujo las comprobaciones de configuración, historial, SHA e IDs activos de [`cd/production.py`](../cd/production.py). Ambos proveedores tenían el SHA `843925cc8864de0f3ada7dd4b31508aed67cdf1a`.
+
+| Proveedor | ID activo | Auto-Deploy de producción | Despliegues revisados | En curso detectados |
+| --- | --- | --- | ---: | ---: |
+| Render Live | `dep-dc86l1k0916s73aqq6t0` | Off | 20 | 0 |
+| Pages Production | `9640e0e2-47a0-4525-897b-c5fc81996761` | Off | 21 | 0 |
+
+La comprobación acredita acceso de lectura con las credenciales probadas y el estado observado en esos historiales. Quedan fuera de ese resultado la lectura de secretos por el runner y los permisos efectivos de publicación. La ejecución completa del CD, con aprobación, respaldo de corte, despliegue, reapertura y Smoke, queda pendiente de la ventana autorizada. [Procedimiento del corte](#operar-una-candidata-autorizada)

@@ -38,7 +38,7 @@ Supavisor termina el TLS del cliente y abre una conexión independiente a Postgr
 
 El operador activó SSL Enforcement antes de la ventana prevista. La hora exacta y una autorización específica para el adelanto quedan sin documentar. Después, la comprobación desde Render registró TLS del cliente activo (`TLSv1.3`), `pg_stat_ssl.ssl=true` y Alembic `20261115_01`. El operador confirmó disponibilidad. La consulta pública a `/health/ready` devolvió HTTP 200 con `status=ok`.
 
-GitHub Actions registra el respaldo manual `47032965802` como exitoso en `main`. El job completó volcado, copia de Storage, huellas y carga a R2 con `_SUCCESS`. El horario de Actions corresponde a la ejecución del respaldo. Para acreditar el orden con marcas de tiempo, falta la hora de activación. El corte requiere un respaldo del SHA candidato posterior a la suspensión de escrituras. [Job de respaldo](https://github.com/brayan11-ga/Acadex/actions/runs/47032965802/job/144002080631) · [Requisitos del respaldo de corte](cd-coordinado.md#operar-una-candidata-autorizada)
+El operador confirmó que el respaldo manual `47032965802` se ejecutó después de activar SSL Enforcement. GitHub Actions registra que terminó con éxito a las 23:08 COL del 02/12/2026 en `main`. El job completó el volcado, la copia de Storage, las huellas y el paso de carga a R2 que publica `_SUCCESS`. El corte requiere un respaldo del SHA candidato posterior a la suspensión de escrituras. [Job de respaldo](https://github.com/brayan11-ga/Acadex/actions/runs/47032965802/job/144002080631) · [Requisitos del respaldo de corte](cd-coordinado.md#operar-una-candidata-autorizada)
 
 ## Evidencia histórica de la copia aislada
 
