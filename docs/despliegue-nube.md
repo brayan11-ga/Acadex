@@ -152,7 +152,7 @@ Se mantuvo PostgreSQL 17.11 en `20261115_01` y coincidieron las huellas de esque
 
 ### Monitoreo
 
-UptimeRobot monitoriza Pages, `/health/live` y `/health/ready`. GET devuelve el cuerpo de estado y HEAD responde sin cuerpo. En Render, el operador confirma la ruta efectiva de su propia sonda. Para medir estabilidad durante las dos horas posteriores a la reapertura, registra el total de peticiones y los errores HTTP inesperados según el alcance, las respuestas esperadas y las fuentes acordadas. La disponibilidad mínima del 99 % se evalúa con el historial del periodo que defina el equipo. [Criterios de cierre](plan-implantacion.md#6-criterios-de-aceptación-y-cierre-de-la-implantación)
+Cloudflare Pages y UptimeRobot aportan comprobaciones independientes. En Pages, verifica la interfaz y la respuesta de `/_service/status` tras la reapertura. UptimeRobot vigila la interfaz, `/health/live` y `/health/ready`. GET devuelve el cuerpo de estado y HEAD responde sin cuerpo. En Render, el operador confirma la ruta efectiva de su propia sonda. Para evaluar la disponibilidad mínima del 99 %, usa el historial de UptimeRobot del periodo acordado. [Criterios de cierre](plan-implantacion.md#6-criterios-de-aceptación-y-cierre-de-la-implantación)
 
 El 02/12 el operador informó los tres monitores `Up` con intervalo de 5 minutos. Informó 100 % y 433 ms para Frontend, 43,149 % y 76 ms para Backend, y 43,775 % y 466 ms para Readiness, sin especificar el periodo de esas cifras. Las capturas conservan otras ventanas de medición. Los incidentes de Backend (8 h 24 min 19 s) y Readiness (8 h 23 min 44 s) registraron HTTP 405 con HEAD y aparecen resueltos tras los PR [#113](https://github.com/brayan11-ga/Acadex/pull/113) y [#114](https://github.com/brayan11-ga/Acadex/pull/114). El 405 acredita el rechazo del método durante el incidente. Para evaluar la disponibilidad real y [RNF-009](RNF/RNF-009.md), recupera el historial del periodo acordado. Falta el detalle de latencia e incidentes de Frontend. Las capturas y sus ventanas están indexadas en `INDICE-EVIDENCIAS.md`, sección **Monitoreo de UptimeRobot**.
 
@@ -161,6 +161,16 @@ El 02/12 el operador informó los tres monitores `Up` con intervalo de 5 minutos
 | Salud externa | HTTPS de Pages, `/health/live` y `/health/ready` de API | Registra línea base, umbral, canal y evidencia de una alerta de prueba. |
 | Operación | Errores de aplicación, latencia y fallo de build | Correlaciona versión y hora con logs de proveedor sin volcar secretos. |
 | Recuperación | Antigüedad de la última copia verificable y resultado del ensayo | Abre incidente si se supera el RPO aprobado o se pierde la capacidad de restaurar. |
+
+### Medición de errores HTTP
+
+DevOps registra la hora real de reapertura al tráfico público como T0. En el servicio de producción de la API en Render, abre **Metrics**, busca **Network Metrics** y selecciona **Total Requests** con **Group by Status code**. Usa el intervalo desde T0 hasta justo antes de T0 + 2 h. El total incluye todas las peticiones de la API pública registradas en ese intervalo. Cloudflare Pages y UptimeRobot conservan sus resultados por separado. [Métricas HTTP de Render](https://render.com/docs/service-metrics#request-volume)
+
+Suma al numerador todos los `5xx` y los `4xx` que los logs y el comportamiento esperado de la ruta confirmen como fallos. Un `401` por falta de credenciales cuenta en el total de peticiones. Un `405` en un HEAD que la sonda debe admitir cuenta también como error. Calcula `100 × errores inesperados / total de peticiones`. El criterio exige menos del 1 %. Si el total es cero o la ventana está incompleta, deja el criterio pendiente.
+
+Registra el servicio, el SHA y el ID del despliegue, los límites de la ventana con zona horaria, el conteo por código, el total, los errores inesperados y el porcentaje. Adjunta la captura de la gráfica con el rango visible y la evidencia depurada que justifique la clasificación de los `4xx` inesperados.
+
+El operador confirmó **595 peticiones en 12 horas** y **65 respuestas HTTP 200 en la última hora**, sin errores observados en esa última ventana. Es evidencia preliminar del panel. La aceptación queda pendiente de medir las dos horas completas desde el T0 de la candidata.
 
 ### Calendario propuesto
 
