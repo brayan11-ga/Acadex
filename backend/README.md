@@ -8,6 +8,12 @@ Para preparar Python, variables, base y migraciones, sigue [Inicio manual](../do
 
 Ejecuta los comandos Python desde `backend/`: [settings.py](app/config/settings.py) busca `.env` en el directorio de trabajo. API y Alembic comparten la conexión de [app/db/session.py](app/db/session.py). FastAPI no aplica migraciones al iniciar.
 
+## Sondas de salud
+
+Configura el monitor HTTP de UptimeRobot con `/health/live`. Esa sonda devuelve HTTP 200 si el proceso responde. Usa `/health/ready` para comprobar PostgreSQL, el esquema requerido y, cuando aplica, el almacenamiento de adjuntos. Readiness devuelve HTTP 503 si falla alguna de esas comprobaciones y vuelve a HTTP 200 al recuperarse.
+
+Ambas sondas aceptan GET y HEAD con los mismos códigos. GET devuelve JSON y HEAD responde sin cuerpo. Comprueba HEAD en un entorno local o de ensayo con `curl -I http://127.0.0.1:8000/health/live` y repite con `/health/ready`. Durante el modo de mantenimiento, el proxy público de Render responde HTTP 503. Consulta la salud interna según la [guía de mantenimiento](../docs/modo-mantenimiento.md).
+
 ## Configuración e integraciones
 
 Parte de [.env.example](.env.example); los campos de base de datos y autenticación son obligatorios. Las guías de inicio explican los valores locales.

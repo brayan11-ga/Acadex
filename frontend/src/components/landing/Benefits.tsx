@@ -1,55 +1,26 @@
-export const Benefits = () => {
-  return (
-    <section id="beneficios" className="section benefits">
-            <div className="container">
+import { BenefitsScene } from './benefits/BenefitsScene';
+import '../../styles/landing-benefits.css';
 
-                <div className="section-header" data-reveal>
-                    <span className="eyebrow">Ventajas</span>
-                    <h2>¿Por qué utilizar Acadex?</h2>
-                    <p>
-                        Más que una lista de tareas, Acadex te ayuda a trabajar con estructura y enfoque.
-                    </p>
-                </div>
+export const Benefits = () => (
+  <section id="beneficios" className="landing-benefits" tabIndex={-1} aria-labelledby="benefits-title">
+    <div className="landing-benefits__approach">
+      <svg className="landing-benefits__inlet" viewBox="0 0 1000 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path className="landing-benefits__inlet-wide" d="M500 0v6l19 5h358l26 7v66l-30 9H531l-31 6v1" vectorEffect="non-scaling-stroke" />
+        <path className="landing-benefits__inlet-compact" d="M500 0v6l21 5h425l28 6v69l-21 7H530l-30 6v1" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="landing-benefits__intro">
+        <p className="landing-benefits__chapter">05 / LA TRANSFORMACIÓN</p>
+        <h2 id="benefits-title">Todo conectado. <span>Todo avanza</span></h2>
+        <p className="landing-benefits__description">Menos dispersión. Más claridad para avanzar</p>
+      </div>
+    </div>
 
-                <div className="plain-grid">
+    <BenefitsScene />
 
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-diagram-3 plain-icon"></i>
-                        <h3>Mayor organización</h3>
-                        <p>
-                            Mantén todas tus actividades y proyectos centralizados en un solo lugar.
-                        </p>
-                    </article>
-
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-people plain-icon"></i>
-                        <h3>Trabajo colaborativo</h3>
-                        <p>
-                            Coordina tareas y responsabilidades con tus compañeros de forma sencilla.
-                        </p>
-                    </article>
-
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-graph-up plain-icon"></i>
-                        <h3>Control del progreso</h3>
-                        <p>
-                            Visualiza avances y detecta fácilmente qué tareas necesitan atención.
-                        </p>
-                    </article>
-
-                    <article className="plain-item" data-reveal>
-                        <i className="bi bi-clock-history plain-icon"></i>
-                        <h3>Mejor gestión del tiempo</h3>
-                        <p>
-                            Identifica prioridades y organiza tus actividades con más eficiencia.
-                        </p>
-                    </article>
-
-                </div>
-
-            </div>
-        </section>
-    );
-};
+    <svg className="landing-benefits__outlet" width="82" height="54" viewBox="0 0 82 54" fill="none" aria-hidden="true">
+      <path d="M41 0v15L30 21v12l11 6v15M31 48h-9v6M51 48h9v6" />
+    </svg>
+  </section>
+);
 
 export default Benefits;

@@ -31,7 +31,7 @@
   --tareas-grupo-error: var(--pixel-nivel-5);
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 24px 16px 64px;
+  padding: 24px 0 64px;
   background: linear-gradient(160deg, var(--pixel-bg-start), var(--pixel-bg-end));
   color: var(--pixel-ink);
   font-family: var(--pixel-font-body);
@@ -249,26 +249,6 @@
   min-width: 0;
 }
 
-.tareas-grupo-volver {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  color: var(--pixel-accent-soft);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 4px;
-}
-
-.tareas-grupo-volver:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.tareas-grupo-volver:active {
-  color: var(--pixel-accent);
-}
-
 .tareas-grupo-titulo {
   font-family: var(--pixel-font-display);
   font-size: clamp(18px, 5vw, 28px);
@@ -305,7 +285,7 @@
 
 @media (min-width: 768px) {
   .tareas-grupo-pagina {
-    padding: 32px 32px 80px;
+    padding-block: 32px 80px;
   }
 
   .tareas-grupo-encabezado {
@@ -316,7 +296,7 @@
 
   .tareas-grupo-acciones {
     flex-direction: row;
-    flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .tareas-grupo-acciones .tareas-grupo-boton {
@@ -628,7 +608,7 @@
 
 .tareas-grupo-asignados-lista {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 8px;
 }
 
@@ -758,12 +738,6 @@
 /* ---------- Modal ---------- */
 
 .tareas-grupo-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 8px;
   background: color-mix(in srgb, var(--pixel-bg-end) 82%, transparent);
   backdrop-filter: blur(2px);
@@ -1239,4 +1213,21 @@
 .tareas-grupo-asignar-vacio {
   color: var(--pixel-ink-faint);
   font-size: 14px;
+}
+
+.tareas-grupo-modal-cabecera {
+  flex-wrap: wrap;
+}
+
+@media (any-pointer: coarse) {
+  .tareas-grupo-modal :is(input:not([type="checkbox"]), select, textarea) {
+    font-size: 1rem;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .tareas-grupo-pagina :is(.tareas-grupo-boton, .tareas-grupo-boton-icono, .tareas-grupo-volver),
+  .tareas-grupo-modal .tareas-grupo-boton {
+    min-height: var(--touch-target);
+  }
 }

@@ -1,0 +1,315 @@
+.landing-workflow {
+  --workflow-ink: #f5f0ff;
+  --workflow-muted: #c4c2db;
+  --workflow-violet: #b8a3ff;
+  --workflow-blue: #91cfff;
+  --workflow-green: #85e3ba;
+  --workflow-forest: #4bb393;
+  --workflow-track: #404c6e;
+  --workflow-edge: #7568a0;
+  --workflow-plate: #2b3151;
+  --workflow-base: #192139;
+  --workflow-surface: #111a2d;
+  --workflow-terrain: #262649;
+  --workflow-panel: #172139;
+  --workflow-glow: #292552;
+  position: relative;
+  color: var(--workflow-ink);
+  scroll-margin-top: 97px;
+  background:
+    radial-gradient(ellipse at 47% 48%, var(--workflow-glow), transparent 67%),
+    linear-gradient(transparent, var(--workflow-surface) 27% 79%, transparent);
+}
+
+html.light-mode .landing-workflow {
+  --workflow-ink: #271d42;
+  --workflow-muted: #554964;
+  --workflow-violet: #58369e;
+  --workflow-blue: #285a87;
+  --workflow-green: #17634e;
+  --workflow-forest: #2b7c66;
+  --workflow-track: #a59ac0;
+  --workflow-edge: #816ca5;
+  --workflow-plate: #d2c6eb;
+  --workflow-base: #a593c5;
+  --workflow-surface: #ebe3f7;
+  --workflow-terrain: #e4d8f3;
+  --workflow-panel: #f5eefb;
+  --workflow-glow: #e3d7f2;
+}
+
+.landing-workflow__intro,
+.landing-workflow__outro {
+  position: relative;
+  isolation: isolate;
+}
+
+.landing-workflow__inlet,
+.landing-workflow__outlet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  stroke: var(--workflow-forest);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.landing-workflow__outlet { opacity: 0.7; }
+.landing-workflow__inlet-compact { display: none; }
+
+.landing-workflow__intro-content {
+  width: min(90%, 1160px);
+  margin-inline: auto;
+  padding: clamp(64px, 7vw, 96px) 0 clamp(35px, 5vw, 66px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 9%;
+}
+
+.landing-workflow__chapter {
+  margin-bottom: 17px;
+  color: var(--workflow-green);
+  font: 0.625rem/1.7 var(--font-display);
+}
+
+.landing-workflow h2 {
+  margin: 0 0 14px;
+  color: var(--workflow-ink);
+  font-size: clamp(1.4rem, 3.25vw, 2.8rem);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.05em;
+}
+
+.landing-workflow h2 span { display: block; color: var(--workflow-violet); }
+.landing-workflow__description { color: var(--workflow-muted); font-size: 1rem; }
+
+.landing-workflow__project {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 8px 14px;
+  border-inline-start: 2px solid var(--workflow-track);
+}
+
+.landing-workflow__project svg { flex-shrink: 0; color: var(--workflow-blue); }
+.landing-workflow__project span { display: block; color: var(--workflow-muted); font-size: 0.75rem; }
+.landing-workflow__project strong { color: var(--workflow-ink); font-size: 0.9375rem; font-weight: 600; }
+
+.workflow-route {
+  position: relative;
+  isolation: isolate;
+  width: min(90%, 1160px);
+  margin-inline: auto;
+}
+
+.workflow-route__map {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.workflow-route__terrain { fill: var(--workflow-terrain); opacity: 0.82; }
+.workflow-route__pixels { fill: var(--workflow-blue); opacity: 0.46; }
+.workflow-route__track {
+  stroke: var(--workflow-track);
+  stroke-width: 6;
+  stroke-linejoin: bevel;
+}
+.workflow-route__signal {
+  stroke: var(--workflow-green);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.workflow-route__compact { display: none; }
+
+.workflow-route__stops {
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workflow-checkpoint {
+  --checkpoint-charge: 1;
+  --checkpoint-x: var(--checkpoint-wide-x);
+  --checkpoint-accent: var(--workflow-violet);
+  --checkpoint-offset: clamp(28px, 5.5vw, 84px);
+  position: relative;
+  display: grid;
+  grid-template: 'art copy' 1fr / var(--checkpoint-x) minmax(0, 1fr);
+  align-items: center;
+  min-height: 179px;
+  padding-block: 12px;
+}
+
+.workflow-checkpoint:nth-child(even) { grid-template-areas: 'copy art'; }
+.workflow-checkpoint[data-workflow-checkpoint='organize'] { --checkpoint-accent: var(--workflow-blue); }
+.workflow-checkpoint[data-workflow-checkpoint='advance'] { --checkpoint-accent: var(--workflow-green); }
+
+.workflow-checkpoint::before {
+  content: '';
+  position: absolute;
+  inset: 50% calc(100% - var(--checkpoint-x)) auto auto;
+  width: var(--checkpoint-offset);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--workflow-green) 0 4px, transparent 4px 8px);
+  opacity: calc(0.22 + var(--checkpoint-charge) * 0.66);
+}
+
+.workflow-checkpoint:nth-child(even)::before { right: auto; left: var(--checkpoint-x); }
+
+.workflow-checkpoint__beacon {
+  position: absolute;
+  top: 50%;
+  left: var(--checkpoint-x);
+  width: 23px;
+  height: 23px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: var(--workflow-base);
+  border: 2px solid var(--workflow-track);
+}
+
+.workflow-checkpoint__beacon::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--workflow-green);
+  opacity: var(--checkpoint-charge);
+}
+
+.workflow-checkpoint__art {
+  grid-area: art;
+  justify-self: end;
+  margin-inline-end: var(--checkpoint-offset);
+  width: clamp(94px, 14vw, 173px);
+  height: auto;
+}
+
+.workflow-checkpoint__detail {
+  grid-area: copy;
+  width: min(calc(100% - var(--checkpoint-offset)), 340px);
+  justify-self: start;
+  margin-inline-start: var(--checkpoint-offset);
+}
+
+.workflow-checkpoint:nth-child(even) .workflow-checkpoint__art {
+  justify-self: start;
+  margin-inline: var(--checkpoint-offset) 0;
+}
+
+.workflow-checkpoint:nth-child(even) .workflow-checkpoint__detail {
+  justify-self: end;
+  text-align: right;
+  margin-inline: 0 var(--checkpoint-offset);
+}
+
+.workflow-checkpoint__index {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--checkpoint-accent);
+  font: 0.59rem/1.5 var(--font-display);
+}
+
+.workflow-checkpoint h3 {
+  margin: 0 0 7px;
+  color: var(--workflow-ink);
+  font-size: clamp(0.92rem, 1.6vw, 1.28rem);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.workflow-checkpoint p { color: var(--workflow-muted); font-size: 0.9375rem; line-height: 1.55; }
+.workflow-checkpoint .workflow-checkpoint__example { margin-top: 8px; color: var(--checkpoint-accent); font-size: 0.8125rem; font-weight: 600; }
+
+.workflow-art__shadow { fill: var(--workflow-base); opacity: 0.68; }
+.workflow-art__base { fill: var(--workflow-base); stroke: var(--workflow-edge); stroke-width: 1.3; }
+.workflow-art__platform { fill: var(--workflow-plate); stroke: var(--workflow-edge); stroke-width: 1.3; }
+.workflow-art__rail { stroke: var(--workflow-forest); stroke-width: 1.8; opacity: calc(0.25 + var(--checkpoint-charge) * 0.75); }
+.workflow-art__face { fill: var(--workflow-panel); stroke: var(--checkpoint-accent); stroke-width: 2; }
+.workflow-art__shade { fill: var(--workflow-base); stroke: var(--workflow-edge); stroke-width: 1.6; }
+.workflow-art__line { stroke: var(--checkpoint-accent); stroke-width: 2; }
+.workflow-art__accent { fill: var(--checkpoint-accent); }
+.workflow-art__accent-ink { stroke: var(--workflow-panel); stroke-width: 2; }
+
+.landing-workflow__outro {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 124px;
+}
+
+.landing-workflow__exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding-inline: 14px;
+  background: var(--workflow-surface);
+  color: var(--workflow-ink);
+  font-weight: 600;
+}
+
+.landing-workflow__exit span { color: var(--workflow-green); }
+.landing-workflow__exit:hover { text-decoration: underline; text-underline-offset: 5px; }
+.landing-workflow__exit:focus-visible { outline: 2px solid var(--workflow-blue); outline-offset: 4px; }
+
+@media (max-width: 700px) {
+  .landing-workflow__inlet-wide,
+  .workflow-route__wide { display: none; }
+
+  .landing-workflow__inlet-compact,
+  .workflow-route__compact { display: inline; }
+
+  .landing-workflow__intro-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+    padding: 60px 0 25px clamp(40px, 10vw, 66px);
+  }
+
+  .landing-workflow__project { justify-self: start; padding-block: 2px; }
+  .landing-workflow__project svg { width: 28px; height: auto; }
+
+  .workflow-route__terrain,
+  .workflow-route__pixels { opacity: 0.48; }
+
+  .workflow-checkpoint,
+  .workflow-checkpoint:nth-child(even) {
+    --checkpoint-x: 5%;
+    grid-template: '. copy art' 1fr / 5% minmax(0, 1fr) clamp(64px, 22vw, 120px);
+    gap: clamp(14px, 4vw, 24px);
+    min-height: 133px;
+    padding-block: 9px;
+  }
+
+  .workflow-checkpoint::before { display: none; }
+  .workflow-checkpoint__beacon { width: 17px; height: 17px; }
+
+  .workflow-checkpoint .workflow-checkpoint__art,
+  .workflow-checkpoint:nth-child(even) .workflow-checkpoint__art {
+    width: 100%;
+    margin: 0;
+  }
+
+  .workflow-checkpoint .workflow-checkpoint__detail,
+  .workflow-checkpoint:nth-child(even) .workflow-checkpoint__detail {
+    width: 100%;
+    justify-self: start;
+    margin: 0;
+    text-align: left;
+  }
+
+  .workflow-checkpoint__example { overflow-wrap: anywhere; }
+  .landing-workflow__outro { min-height: 108px; }
+}

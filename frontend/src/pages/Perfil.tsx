@@ -27,7 +27,6 @@ function Perfil() {
   const [limiteSeg, setLimiteSeg] = useState<number | "">("");
 
   useEffect(() => {
-    setCargando(true);
     obtenerMiPerfil()
       .then((datos) => {
         setPerfil(datos);
@@ -86,7 +85,7 @@ function Perfil() {
   }
 
   return (
-    <main className="pixel-perfil-main">
+    <section className="pixel-perfil-main">
       <header className="pixel-perfil-header">
         <div>
           <h1 className="pixel-perfil-title">Perfil</h1>
@@ -111,18 +110,20 @@ function Perfil() {
 
         <div className="pixel-perfil-grid">
           <div className="pixel-perfil-campo">
-            <label className="pixel-perfil-label">Nombre de usuario</label>
+            <label className="pixel-perfil-label" htmlFor="perfil-nombre">Nombre de usuario</label>
             <input
               type="text"
+              id="perfil-nombre"
               value={nombreUsuario}
               onChange={(e) => setNombreUsuario(e.target.value)}
               className="pixel-perfil-input"
             />
           </div>
           <div className="pixel-perfil-campo">
-            <label className="pixel-perfil-label">Teléfono</label>
+            <label className="pixel-perfil-label" htmlFor="perfil-telefono">Teléfono</label>
             <input
               type="text"
+              id="perfil-telefono"
               value={telefono}
               placeholder="opcional"
               onChange={(e) => setTelefono(e.target.value)}
@@ -132,9 +133,10 @@ function Perfil() {
         </div>
 
         <div className="pixel-perfil-campo">
-          <label className="pixel-perfil-label">Descripción personal</label>
+          <label className="pixel-perfil-label" htmlFor="perfil-descripcion">Descripción personal</label>
           <textarea
             rows={2}
+            id="perfil-descripcion"
             value={descripcion}
             placeholder="Cuéntanos algo sobre ti..."
             onChange={(e) => setDescripcion(e.target.value)}
@@ -154,6 +156,7 @@ function Perfil() {
           <label className="pixel-switch">
             <input
               type="checkbox"
+              aria-label="Notificaciones de priorización"
               checked={notifActivas}
               onChange={(e) => setNotifActivas(e.target.checked)}
             />
@@ -220,7 +223,7 @@ function Perfil() {
           {guardando ? "Guardando..." : "Guardar cambios"}
         </button>
       </div>
-    </main>
+    </section>
   );
 }
 

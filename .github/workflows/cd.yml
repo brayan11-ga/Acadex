@@ -1,0 +1,128 @@
+name: CD coordinado de producción
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA completo de la punta protegida de main
+        required: true
+        type: string
+      tag:
+        description: Tag Git candidato, por ejemplo v0.1.0-rc.1
+        required: true
+        type: string
+      change_issue:
+        description: Número de issue con el registro de la intervención
+        required: true
+        type: string
+      backup_run:
+        description: ID del respaldo de corte manual y exitoso
+        required: true
+        type: string
+      writes_suspended_at:
+        description: Fecha y hora ISO 8601 con zona que confirmó el DBA
+        required: true
+        type: string
+      rollback_deadline:
+        description: Fecha y hora límite ISO 8601 con zona aprobada para esta ventana
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: acadex-production-cd
+  cancel-in-progress: false
+
+jobs:
+  production:
+    if: github.repository == 'brayan11-ga/Acadex' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: production-cd
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+    env:
+      CD_SHA: ${{ inputs.sha }}
+      CD_TAG: ${{ inputs.tag }}
+      CD_CHANGE_ISSUE: ${{ inputs.change_issue }}
+      CD_BACKUP_RUN: ${{ inputs.backup_run }}
+      CD_WRITES_SUSPENDED_AT: ${{ inputs.writes_suspended_at }}
+      CD_ROLLBACK_DEADLINE: ${{ inputs.rollback_deadline }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+    steps:
+      - name: Comprobar habilitación y SHA seleccionado
+        env:
+          CD_ENABLED: ${{ vars.ACADEX_CD_ENABLED }}
+        run: |
+          test "$CD_ENABLED" = true
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$CD_SHA" = "$GITHUB_SHA"
+          printf 'CD_EVIDENCE_DIR=%s/acadex-cd\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Descargar solo la revisión autorizada
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Preparar Python 3.14
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.14'
+
+      - name: Compilar frontend y preparar Wrangler sin credenciales
+        working-directory: frontend
+        env:
+          VITE_API_URL: https://acadex-b3ff.onrender.com
+          VITE_ATTACHMENTS_ENABLED: 'true'
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.11.2 --activate
+          pnpm install --frozen-lockfile
+          pnpm build
+          npm install --prefix "$RUNNER_TEMP/cd-wrangler" --engine-strict --no-audit --no-fund wrangler@4.170.0
+
+      - name: Verificar controles y publicar Render y Pages
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CD_SMOKE_CONFIGURED: ${{ secrets.ACADEX_SMOKE_BEARER_TOKEN != '' }}
+        run: python -B -m cd.production deploy
+
+      - name: Conservar el registro previo a la reapertura
+        if: always() && steps.deploy.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cd-publicacion-${{ github.run_id }}
+          path: ${{ runner.temp }}/acadex-cd/despliegue.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Esperar reapertura manual y ejecutar Smoke de lectura
+        if: success() && steps.deploy.outcome == 'success'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACADEX_SMOKE_BEARER_TOKEN: ${{ secrets.ACADEX_SMOKE_BEARER_TOKEN }}
+        run: python -B -m cd.production smoke
+
+      - name: Conservar evidencia final incluso ante fallos
+        if: always() && steps.deploy.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cd-evidencias-${{ github.run_id }}
+          path: ${{ runner.temp }}/acadex-cd/
+          if-no-files-found: error
+          retention-days: 30

@@ -369,6 +369,35 @@ def actualizar_tarea(db: Session, id_tarea: int, datos: TareaUpdate, id_usuario:
                     commit=False,
                 )
 
+        # C9: si la fecha de entrega cambió de verdad, avisa a los asignados
+        # (menos al líder) en la misma transacción del PUT. Solo grupales.
+        if _cambio_fecha_entrega(tarea_actualizada, cambios, fecha_anterior):
+            nombre_cambio = _recortar_nombre_tarea(tarea_actualizada.nombre)
+            fecha_vieja_txt = _formatear_fecha_corta(fecha_anterior)
+            fecha_nueva_txt = _formatear_fecha_corta(
+                tarea_actualizada.fecha_entrega
+            )
+            asignados_cambio = (
+                asignacion_tarea_repository.obtener_usuarios_asignados(
+                    db, tarea_actualizada.id_tarea
+                )
+            )
+            for asignado in asignados_cambio:
+                if asignado.id_usuario == id_usuario:
+                    continue
+                notificacion_repository.crear_notificacion(
+                    db,
+                    titulo="Cambió la fecha de entrega",
+                    detalles=(
+                        f"«{nombre_cambio}»: de {fecha_vieja_txt} "
+                        f"a {fecha_nueva_txt}."
+                    )[:100],
+                    tipo="tarea_fecha_cambiada",
+                    id_usuario=asignado.id_usuario,
+                    id_tarea=tarea_actualizada.id_tarea,
+                    commit=False,
+                )
+
         # Reabrir conserva el historial como evidencia de una finalización
         # anterior. Si vuelve a completarse se agrega un nuevo registro.
         if db is not None:

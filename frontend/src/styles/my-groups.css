@@ -1,9 +1,8 @@
 /* frontend/src/styles/my-groups.css */
 .groups-view {
   width: 100%;
-  padding: 2rem 3rem;
-  box-sizing: border-box;
-  color: #e5e7eb;
+  color: var(--pixel-ink);
+  padding: clamp(20px, 4vw, 32px) 0;
 }
 
 .groups-header {
@@ -12,72 +11,72 @@
   justify-content: space-between;
   gap: 1.5rem;
   flex-wrap: wrap;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 .groups-title {
   margin: 0;
   font-family: "Press Start 2P", "Courier New", monospace;
-  font-size: 1.9rem;
+  font-size: clamp(1.25rem, 3vw, 1.9rem);
   line-height: 1.3;
   letter-spacing: 1px;
-  color: #f5f3ff;
+  color: var(--pixel-ink);
 }
 .groups-subtitle {
   margin: 0.85rem 0 0;
   font-size: 0.95rem;
-  color: #9b9bb3;
+  color: var(--pixel-ink-soft);
 }
 .groups-header-actions {
   display: flex;
   gap: 0.7rem;
-  flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .groups-btn {
-  padding: 0.7rem 1.2rem;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: transform 0.1s ease, background 0.15s ease;
+  border-radius: var(--pixel-radius);
+  padding: 0.5rem 1.0rem;
+  border-radius: var(--pixel-radius);
+  font-size: 1rem;
 }
 
 .groups-btn:active {
   transform: translateY(1px);
 }
+
 .groups-btn-primary {
-  background: #8b5cf6;
+  background: var(--pixel-accent);
   color: #fff;
-  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+  border: none;
+  border-radius: var(--pixel-radius);
+  font-family: var(--pixel-font-body);
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.2s ease;
 }
+
 .groups-btn-primary:hover {
-  background: #7c48f0;
+  background: var(--pixel-accent-strong);
 }
+
 .groups-btn-ghost {
   background: transparent;
-  color: #c7c7d9;
-  border-color: rgba(139, 92, 246, 0.25);
+  color: var(--pixel-ink);
+  border: 1px solid var(--pixel-border-strong);
+  border-radius: var(--pixel-radius);
+  font-family: var(--pixel-font-body);
+  font-weight: 600;
 }
+
 .groups-btn-ghost:hover {
-  background: rgba(139, 92, 246, 0.12);
+  border-color: var(--pixel-accent-soft);
+  background: color-mix(in srgb, var(--pixel-accent) 10%, transparent);
 }
 
 @media (max-width: 640px) {
-  .groups-title {
-    font-size: 1.4rem;
-  }
   .groups-header-actions {
     width: 100%;
   }
   .groups-header-actions .groups-btn {
     flex: 1;
   }
-}
-
-.groups-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
 }

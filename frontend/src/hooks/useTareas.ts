@@ -16,7 +16,8 @@ import { useModoVista } from "./useModoVista";
 export const useTareas = (refreshKey: number) => {
   const [tareas, setTareas] = useState<TareaBackend[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [cargando, setCargando] = useState(true);
+  const [carga, setCarga] = useState({ clave: refreshKey, pendiente: true });
+  const cargando = carga.pendiente;
   const [error, setError] = useState<string | null>(null);
   const [tareaDetalle, setTareaDetalle] = useState<TareaBackend | null>(null);
   const [tareaAEliminar, setTareaAEliminar] = useState<number | null>(null);
@@ -27,34 +28,53 @@ export const useTareas = (refreshKey: number) => {
   const [filtroActivo, setFiltroActivo] = useState<string>("todas");
   const [modoVista, setModoVista] = useModoVista("acadex:vista-tareas");
   const [paginaActual, setPaginaActual] = useState<number>(1);
+  const [paginacionAnterior, setPaginacionAnterior] = useState({
+    filtro: filtroActivo,
+    cantidad: tareas.length,
+    modo: modoVista,
+  });
   const categoriasPorPagina = modoVista === "cuadricula" ? 6 : 3;
 
-  useEffect(() => {
-    setPaginaActual(1);
-  }, [filtroActivo, tareas.length, modoVista]);
+  if (!Object.is(carga.clave, refreshKey)) {
+    setCarga({ clave: refreshKey, pendiente: true });
+  }
 
   // Carga inicial de datos
   useEffect(() => {
-    setCargando(true);
+    let activo = true;
     Promise.all([
-  listarTareas(),
-  listarCategorias(),
-  obtenerEstadisticas().catch(() => null), // si falla, las tarjetas quedan "Sin clasificar"
-])
-  .then(([datosTareas, datosCategorias, datosEstadisticas]) => {
-    setTareas(datosTareas);
-    setCategorias(datosCategorias);
-    setRendimiento(datosEstadisticas?.categorias ?? []);
-    setError(null);
-  })
-      .catch(() => setError("No se pudieron cargar las tareas"))
-      .finally(() => setCargando(false));
-  }, [refreshKey]);
+      listarTareas(),
+      listarCategorias(),
+      obtenerEstadisticas().catch(() => null),
+    ])
+      .then(([datosTareas, datosCategorias, datosEstadisticas]) => {
+        if (!activo) return;
+        setTareas(datosTareas);
+        setCategorias(datosCategorias);
+        setRendimiento(datosEstadisticas?.categorias ?? []);
+        setError(null);
+      })
+      .catch(() => {
+        if (activo) setError("No se pudieron cargar las tareas");
+      })
+      .finally(() => {
+        if (activo) setCarga({ clave: refreshKey, pendiente: false });
+      });
 
+    return () => {
+      activo = false;
+    };
+  }, [refreshKey]);
+  
   // Reiniciar paginación al cambiar filtros
-  useEffect(() => {
+  if (
+    paginacionAnterior.filtro !== filtroActivo ||
+    paginacionAnterior.cantidad !== tareas.length ||
+    paginacionAnterior.modo !== modoVista
+  ) {
+    setPaginacionAnterior({ filtro: filtroActivo, cantidad: tareas.length, modo: modoVista });
     setPaginaActual(1);
-  }, [filtroActivo, tareas.length]);
+  }
 
   // Utilidades y cálculos
   const nombreCategoria = (id: number) =>

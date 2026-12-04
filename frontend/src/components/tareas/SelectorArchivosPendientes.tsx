@@ -1,3 +1,4 @@
+import "../../styles/adjuntos-tarea.css";
 import { useRef, useState } from "react";
 import { FileImage, FileText, Paperclip, Sparkles, UploadCloud, X } from "lucide-react";
 import { claveArchivo, validarArchivoAdjunto } from "./validacionArchivosTarea";

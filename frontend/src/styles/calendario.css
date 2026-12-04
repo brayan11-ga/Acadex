@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 0;
   box-sizing: border-box;
   color: var(--pixel-ink);
   font-family: inherit;
@@ -30,6 +30,7 @@
 
 .calendario-controles {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -55,7 +56,7 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
-  min-width: 0;
+  min-width: 40rem;
 }
 
 .encabezado-dia {
@@ -125,9 +126,8 @@
   border: 0;
   font-family: inherit;
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  min-height: var(--touch-target);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   cursor: pointer;

@@ -48,8 +48,8 @@ export function MyGroups({ groups, onOpenGroup, onCreateClick, onJoinClick }: My
         />
       ) : (
         <>
-          <div className="groups-toolbar">
-            <ToggleVista valor={modoVista} onCambiar={setModoVista} />
+          <div className="tarjetas-toolbar">
+                    <ToggleVista valor={modoVista} onCambiar={setModoVista} />
           </div>
           <ul
             className={`tarjetas-lista ${modoVista === "cuadricula" ? "vista-cuadricula" : ""}`}

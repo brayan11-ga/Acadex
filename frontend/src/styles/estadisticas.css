@@ -40,12 +40,15 @@
 .stats-vacio { margin: 0; color: var(--pixel-ink-soft); }
 
 /* Meta semanal: una tira de bloques */
-.stats-meta {
+.stats-meta,
+.stats-cat-tarea,
+.stats-cat-resumen {
   padding: 1.25rem;
   border: 1px solid var(--pixel-border);
   border-radius: var(--pixel-radius);
   background: var(--pixel-panel);
 }
+
 .stats-meta-titulo { margin: 0 0 1rem; font-size: 1.1rem; }
 .stats-tira { display: flex; gap: 4px; }
 .stats-bloque {

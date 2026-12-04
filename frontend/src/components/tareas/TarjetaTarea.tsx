@@ -1,6 +1,6 @@
 // src/components/tareas/TarjetaTarea.tsx
+import { useState, useRef, useEffect, useId } from "react";
 import type { ReactNode } from "react";
-import { useState, useRef, useEffect } from "react";
 import type { TareaBackend } from "../../services/tareas";
 import { Check, Undo2, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { ETIQUETAS_PRIORIDAD, mapearPrioridad } from "../../utils/prioridad";
@@ -42,7 +42,9 @@ export const TarjetaTarea = ({
 
   const [menuAbierto, setMenuAbierto] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [tituloRef, tituloDesborda] = useDesbordado<HTMLHeadingElement>(
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+    const [tituloRef, tituloDesborda] = useDesbordado<HTMLHeadingElement>(
     tarea.nombre,
   );
   const [descRef, descDesborda] = useDesbordado<HTMLParagraphElement>(
@@ -59,8 +61,13 @@ export const TarjetaTarea = ({
     return () => document.removeEventListener("mousedown", manejarClicFuera);
   }, []);
 
-  const ejecutarAccion = (accion: () => void) => {
+  const cerrarMenu = () => {
     setMenuAbierto(false);
+    menuButton.current?.focus();
+  };
+
+  const ejecutarAccion = (accion: () => void) => {
+    cerrarMenu();
     accion();
   };
 
@@ -164,22 +171,27 @@ export const TarjetaTarea = ({
         )}
 
         {onEditar && onEliminar && (
-          <div className="pixel-menu-kebab-container">
+          <div
+            className="pixel-menu-kebab-container"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menuAbierto) cerrarMenu();
+            }}
+          >
             <button
+              ref={menuButton}
               type="button"
               className="pixel-btn-kebab"
+              aria-label="Más opciones"
+              aria-expanded={menuAbierto}
+              aria-controls={menuId}
               onClick={() => setMenuAbierto(!menuAbierto)}
-              title="Más opciones"
             >
               <MoreVertical size={18} />
             </button>
 
             {menuAbierto && (
-              <div className="pixel-dropdown-menu">
-                <button
-                  type="button"
-                  onClick={() => ejecutarAccion(() => onEditar?.(tarea))}
-                >
+              <div className="pixel-dropdown-menu" id={menuId}>
+                <button type="button" onClick={() => ejecutarAccion(() => onEditar(tarea))}>
                   <Pencil size={16} /> Editar Tarea
                 </button>
                 <div className="pixel-dropdown-divisor"></div>
