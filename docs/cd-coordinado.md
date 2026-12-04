@@ -1,8 +1,10 @@
 # CD coordinado de Acadex
 
-El [plan de implantación](plan-implantacion.md) define quién autoriza el corte, la recuperación y la reapertura. El CD está integrado en `develop` desde el [PR #126](https://github.com/brayan11-ga/Acadex/pull/126). El operador confirmó `ACADEX_CD_ENABLED=false`. Habilitar el flujo requiere autorización aparte.
+El [plan de implantación](plan-implantacion.md) define quién autoriza el corte, la recuperación y la reapertura. El CD se integró en `develop` mediante el [PR #126](https://github.com/brayan11-ga/Acadex/pull/126) y se ejecutó para la candidata `v0.1.0-rc.1` el 03/12/2026. [Registro de ejecución](#ejecución-de-v010)
 
 ## Auditoría de partida
+
+Este registro describe la configuración comprobada antes de la intervención.
 
 | Componente | Comprobación |
 | --- | --- |
@@ -16,7 +18,7 @@ El [plan de implantación](plan-implantacion.md) define quién autoriza el corte
 
 Los workflows versionados ejecutan CI en PR a `develop` o `main` y en push a `main`, respaldos manuales o programados a R2 y Smoke manual en laboratorio. Solo `cd.yml` publica la aplicación. Requiere despacho manual desde `main`, la aprobación de `production-cd` y `ACADEX_CD_ENABLED=true`.
 
-El operador comprobó que GitHub carece de webhooks de repositorio y tiene instaladas las apps Codex, Cloudflare y Render. Confirmó que Pages carece de Deploy Hooks y que los despliegues automáticos de producción están desactivados en ambos proveedores. `ACADEX_CD_ENABLED` sigue en `false`.
+En la auditoría previa, el operador comprobó que GitHub carecía de webhooks de repositorio y tenía instaladas las apps Codex, Cloudflare y Render. Confirmó que Pages carecía de Deploy Hooks, que los despliegues automáticos de producción estaban desactivados en ambos proveedores y que `ACADEX_CD_ENABLED` estaba en `false`.
 
 El operador regeneró el Deploy Hook de Render tras quedar expuesta la URL anterior. Declaró que no conoce consumidores externos. La URL del hook queda fuera del registro.
 
@@ -48,21 +50,19 @@ El operador confirmó que verificó las credenciales nuevas de Render y Pages po
 
 ## Operar una candidata autorizada
 
-La propuesta de primera versión de desarrollo es `v0.1.0`, de alcance limitado y pendiente de ratificación. Registra la fecha y las autorizaciones en la [issue #128](https://github.com/brayan11-ga/Acadex/issues/128).
-
-1. Registra en una issue abierta la intervención, aprobaciones, SHA, tag, ventana y hora límite de rollback. Marca la punta protegida de `main` con el tag Git candidato `v0.1.0-rc.1` y comprueba la CI de `push` del mismo SHA. Se aceptan tags ligeros y anotados con formato `vX.Y.Z-rc.N`. No se requiere una GitHub Release. El CD vuelve a verificar el tag y `main` antes de publicar en cada proveedor.
+1. Registra en una issue abierta la intervención, aprobaciones, SHA, tag, ventana y hora límite de rollback. Marca la punta protegida de `main` con el tag Git candidato y comprueba la CI de `push` del mismo SHA. Se aceptan tags ligeros y anotados con formato `vX.Y.Z-rc.N`. No se requiere una GitHub Release. El CD vuelve a verificar el tag y `main` antes de publicar en cada proveedor.
 2. Activa manualmente Maintenance Mode en Render. Verifica el aviso en Pages. El DBA confirma y registra el instante en que terminaron y quedaron suspendidas las escrituras operativas en PostgreSQL y Storage, incluidas las privadas. Solo entonces ejecuta **Respaldo diario Acadex** manualmente desde `main`. Verifica el paquete completo en R2, `_SUCCESS`, huellas y prueba de recuperación según el plan. Registra el ID de ejecución y el prefijo del paquete en la issue.
-3. En **CD coordinado de producción**, selecciona `main` e indica SHA completo, tag candidato, número de issue, ID del respaldo, hora de suspensión y hora límite en ISO 8601 con zona. Un revisor distinto del despachador comprueba los datos y aprueba `production-cd`. Usa la fecha y hora límite de rollback ratificadas en #128. El respaldo debe acreditar que el intento exitoso empezó después de la suspensión, corresponde al SHA candidato y publicó el paquete y `_SUCCESS` en R2.
+3. En **CD coordinado de producción**, selecciona `main` e indica SHA completo, tag candidato, número de issue, ID del respaldo, hora de suspensión y hora límite en ISO 8601 con zona. Un revisor distinto del despachador comprueba los datos y aprueba `production-cd`. Usa la fecha y hora límite de rollback registradas para la intervención. El respaldo debe acreditar que el intento exitoso empezó después de la suspensión, corresponde al SHA candidato y publicó el paquete y `_SUCCESS` en R2.
 4. El coordinador verifica CI, tag candidato, protecciones, respaldo posterior a la suspensión y mantenimiento. Bloquea publicación previa del SHA, proveedores ocupados y automatismos competidores. Render recibe el `commitId` y ejecuta el Pre-Deploy configurado. Tras confirmar el ID y SHA del despliegue `live`, el CD publica en Pages el build del checkout exacto. Comprueba el despliegue canónico de producción y conserva ambos IDs y el punto de retorno. [Render API](https://api-docs.render.com/reference/create-deploy) · [Proyecto Pages](https://developers.cloudflare.com/api/resources/pages/subresources/projects/methods/get/)
 5. Mantén las escrituras operativas suspendidas hasta la reapertura autorizada. Espera el artefacto `cd-publicacion-<id>` con `publicacion_verificada_mantenimiento_activo`. DBA y QA verifican revisión Alembic y salud **internas** y registran la autorización. DevOps quita manualmente Maintenance Mode. Registra el T0 real. El CD vuelve a leer los IDs y SHA, verifica el marcador servido por Pages, ejecuta Smoke de lectura y comprueba que ambos despliegues siguen activos.
 6. Conserva `cd-evidencias-<id>` con el registro y los resultados de Smoke. Completa los [criterios de aceptación del plan](plan-implantacion.md#6-criterios-de-aceptación-y-cierre-de-la-implantación): 100 % de Smoke crítico, menos del 1 % de errores HTTP inesperados de la API pública en las dos horas desde T0, RNF-001 de menos de 2 s, RNF-009 de al menos 99 % en el periodo acordado y las firmas. El Smoke HTTP del CD cubre los casos de lectura.
-7. Después de aprobar todos los criterios, registra el tag `v0.1.0` y publica la GitHub Release como preliminar sobre el **mismo SHA** aceptado. El CD recibe tags candidatos. Si cambia el SHA, usa una nueva RC y repite las comprobaciones. `v1.0.0` se reserva para una futura versión estable.
+7. Después de aprobar los criterios y registrar la decisión de aceptación, registra el tag de la versión y publica la GitHub Release sobre el **mismo SHA** de la candidata. La autorización expresa de #128 permitió publicar `v0.1.0` como preliminar con las limitaciones documentadas para esa intervención. El CD recibe tags candidatos. Si cambia el SHA, usa una nueva RC y repite las comprobaciones.
 
 ## Fallos y concurrencia
 
 - GitHub mantiene una sola ejecución activa de CD. Una nueva solicitud puede reemplazar una pendiente. Evita en paralelo publicaciones manuales o hooks con credenciales ajenas al workflow.
 - Si falla el corte o vence el límite, conserva el bloqueo mientras sea necesario. Antes de repetir, revisa ambos historiales y la evidencia, aunque falle una respuesta. El CD ejecuta Wrangler una vez. Wrangler puede reintentar internamente ciertos errores de Pages, por lo que el coordinador exige un único ID del SHA y un despliegue canónico coincidente antes y después del Smoke. Un SHA ya intentado requiere reconciliación manual. Los proveedores pueden seguir procesando una solicitud aceptada.
-- Si el Smoke falla tras reabrir, abre la incidencia, protege las escrituras y restablece el mantenimiento según el plan. Quien dirige el corte decide el rollback a más tardar en el límite ratificado en #128 si persiste un fallo crítico, o antes si se cumplen 45 minutos de caída completa no planificada. La ampliación del mantenimiento y la recuperación de datos se autorizan por separado. El CD no ejecuta rollback ni cambia la configuración de los proveedores.
+- Si el Smoke falla tras reabrir, abre la incidencia, protege las escrituras y restablece el mantenimiento según el plan. Quien dirige el corte decide el rollback a más tardar en el límite registrado para la intervención si persiste un fallo crítico, o antes si se cumplen 45 minutos de caída completa no planificada. La ampliación del mantenimiento y la recuperación de datos se autorizan por separado. El CD no ejecuta rollback ni cambia la configuración de los proveedores.
 
 ## Validar sin desplegar
 
@@ -75,4 +75,10 @@ El operador aprobó la auditoría por GET de las API reales a las `2026-12-03T04
 | Render Live | `dep-dc86l1k0916s73aqq6t0` | Off | 20 | 0 |
 | Pages Production | `9640e0e2-47a0-4525-897b-c5fc81996761` | Off | 21 | 0 |
 
-La comprobación acredita acceso de lectura con las credenciales probadas y el estado observado en esos historiales. Quedan fuera de ese resultado la lectura de secretos por el runner y los permisos efectivos de publicación. La ejecución completa del CD, con aprobación, respaldo de corte, despliegue, reapertura y Smoke, queda pendiente de la ventana autorizada. [Procedimiento del corte](#operar-una-candidata-autorizada)
+La comprobación por GET acreditó el acceso de lectura con las credenciales probadas y el estado observado en esos historiales. Los permisos de publicación se comprobaron durante la ejecución del CD.
+
+## Ejecución de v0.1.0
+
+El [CD 47172468522](https://github.com/brayan11-ga/Acadex/actions/runs/47172468522) publicó `a34067c1b45c471c4ec2e28bd080e2102fc1dbe1` en Render (`dep-dc8r6h3rjlhs73faucl0`) y Cloudflare Pages (`ff8bf53c-8917-440a-8b12-18b69f233780`) el 03/12/2026. El run registra la aprobación independiente de `production-cd` y conserva los artefactos `cd-publicacion-47172468522` y `cd-evidencias-47172468522`. El respaldo de corte fue [47171924375](https://github.com/brayan11-ga/Acadex/actions/runs/47171924375). El servicio reabrió a las 13:30:24 COL y el Smoke de lectura aprobó. [Registro en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7388327903)
+
+La release preliminar se publicó a las 15:43:19 COL sobre el mismo SHA de la candidata. El plan conserva el resultado de la observación y las limitaciones de aceptación. [Release v0.1.0](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0) · [Resultados de aceptación](plan-implantacion.md#resultados-de-aceptación)
