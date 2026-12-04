@@ -3,6 +3,7 @@ import type { GrupoConRol, Integrante } from "../../types/grupo";
 import "../../styles/group-detail.css";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "../ui/EmptyState";
+import "../../styles/tarjetas.css";
 
 interface GroupDetailProps {
   group: GrupoConRol;

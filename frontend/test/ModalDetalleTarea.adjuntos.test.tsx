@@ -63,6 +63,7 @@ const tarea: TareaBackend = {
   id_grupo: null,
   max_archivos: 3,
   total_archivos: 0,
+  vencida: false,
   cronometro_activo: false,
   tiempo_acumulado: 0,
 };
@@ -117,7 +118,7 @@ async function completarDatosDeTarea() {
   fireEvent.change(screen.getByLabelText(/Fecha de entrega/), {
     target: { value: "2026-10-20T12:00" },
   });
-  fireEvent.change(screen.getByPlaceholderText("120"), { target: { value: "60" } });
+  fireEvent.change(screen.getByLabelText("Horas"), { target: { value: "1" } });
 }
 
 describe("adjuntos de tareas", () => {

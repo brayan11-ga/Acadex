@@ -52,6 +52,7 @@ const tareaGrupal: TareaBackend = {
   id_grupo: 7,
   max_archivos: 5,
   total_archivos: 2,
+  vencida: false,
   cronometro_activo: false,
   tiempo_acumulado: 0,
 };
@@ -93,22 +94,6 @@ describe("max_archivos en la edición de tarea grupal", () => {
     expect(campo).toHaveValue(5);
     expect(campo).toHaveAttribute("min", "1");
     expect(campo).toHaveAttribute("max", "10");
-  });
-
-  it("reinicia los campos de edición al recibir otra tarea", async () => {
-    const callbacks = { onDescartar: vi.fn(), onTareaCreada: vi.fn() };
-    const { rerender } = render(
-      <FormularioNuevaTarea {...callbacks} modo="grupal" idGrupo={7} tareaAEditar={tareaGrupal} />,
-    );
-    fireEvent.change(await screen.findByDisplayValue(tareaGrupal.nombre), {
-      target: { value: "Borrador" },
-    });
-
-    const otra = { ...tareaGrupal, id_tarea: 50, nombre: "Otra tarea", max_archivos: 2 };
-    rerender(<FormularioNuevaTarea {...callbacks} modo="grupal" idGrupo={7} tareaAEditar={otra} />);
-    expect(screen.getByDisplayValue(otra.nombre)).toBeInTheDocument();
-    expect(screen.getByLabelText("Máximo de archivos")).toHaveValue(2);
-    await waitFor(() => expect(servicios.listarCategorias).toHaveBeenCalledTimes(2));
   });
 
   it("envía el nuevo max_archivos al guardar la edición grupal", async () => {

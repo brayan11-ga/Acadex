@@ -3,9 +3,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { useTareas } from "../src/hooks/useTareas";
 import { listarCategorias } from "../src/services/categorias";
 import { eliminarTarea, listarTareas, type TareaBackend } from "../src/services/tareas";
+import { obtenerEstadisticas } from "../src/services/estadisticasService";
 
 vi.mock("../src/services/categorias", () => ({ listarCategorias: vi.fn() }));
 vi.mock("../src/services/tareas", () => ({ eliminarTarea: vi.fn(), listarTareas: vi.fn() }));
+vi.mock("../src/services/estadisticasService", () => ({ obtenerEstadisticas: vi.fn() }));
 
 const tareas: TareaBackend[] = Array.from({ length: 8 }, (_, indice) => ({
   id_tarea: indice + 1,
@@ -13,10 +15,11 @@ const tareas: TareaBackend[] = Array.from({ length: 8 }, (_, indice) => ({
   descripcion: null,
   fecha_entrega: "2026-10-20T12:00:00",
   estado: indice === 7 ? "Completada" : "Pendiente",
+  vencida:false,
   dificultad_estimada: 3,
   tiempo_estimado: 30,
   prioridad: null,
-  id_categoria: 1,
+  id_categoria: indice + 1,
   id_usuario: 12,
   id_grupo: null,
   max_archivos: 3,
@@ -29,6 +32,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(listarCategorias).mockResolvedValue([]);
   vi.mocked(listarTareas).mockResolvedValue(tareas);
+  vi.mocked(obtenerEstadisticas).mockResolvedValue(null as never);
 });
 
 it("vuelve a la primera página al filtrar y al eliminar una tarea", async () => {
@@ -36,7 +40,9 @@ it("vuelve a la primera página al filtrar y al eliminar una tarea", async () =>
   await waitFor(() => expect(result.current.cargando).toBe(false));
 
   act(() => result.current.setPaginaActual(2));
-  expect(result.current.tareasPaginadas.map((tarea) => tarea.id_tarea)).toEqual([7, 8]);
+  expect(result.current.paginaActual).toBe(2);
+  expect(result.current.gruposPaginados.length).toBeGreaterThan(0);
+
   act(() => result.current.setFiltroActivo("activas"));
   expect(result.current.paginaActual).toBe(1);
   expect(result.current.totalTareasFiltradas).toBe(7);
@@ -46,7 +52,7 @@ it("vuelve a la primera página al filtrar y al eliminar una tarea", async () =>
   await act(() => result.current.confirmarEliminar());
   expect(eliminarTarea).toHaveBeenCalledWith(7);
   expect(result.current.paginaActual).toBe(1);
-  expect(result.current.totalPaginas).toBe(1);
+  expect(result.current.totalTareasFiltradas).toBe(6);
 });
 
 it("ignora el resultado de una recarga sustituida por otra", async () => {

@@ -2,9 +2,11 @@
 import sys
 import unittest
 from datetime import UTC, date, datetime, timedelta
+from unittest.mock import MagicMock, patch
+from datetime import date, datetime, timedelta
 from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock, patch
-
+from unittest.mock import patch
 from fastapi import HTTPException
 from fastapi.dependencies import utils as fastapi_dependency_utils
 from fastapi.security import HTTPAuthorizationCredentials
@@ -226,16 +228,20 @@ class AutorizacionServiciosTests(unittest.TestCase):
         self.assertEqual(error.exception.status_code, 403)
 
     def test_listado_de_grupo_exige_pertenencia(self):
+        db=MagicMock()
         tarea = SimpleNamespace(id_tarea=4, id_grupo=7)
         with (
             patch.object(tarea_service.grupo_repository, "obtener_integrante", side_effect=[SimpleNamespace(rol="miembro"), None]),
             patch.object(tarea_service.tarea_repository, "obtener_tareas_por_grupo", return_value=[tarea]) as listar,
+            patch.object(tarea_service.prioridad_service, "recalcular_visibles"),
+            patch.object(tarea_service, "_adjuntar_total_archivos", side_effect=lambda _db, tareas: tareas),
         ):
-            self.assertEqual(tarea_service.listar_tareas_de_grupo(None, 7, 12), [tarea])
+            self.assertEqual(tarea_service.listar_tareas_de_grupo(db, 7, 12), [tarea])
             with self.assertRaises(HTTPException) as error:
-                tarea_service.listar_tareas_de_grupo(None, 7, 13)
+                tarea_service.listar_tareas_de_grupo(db, 7, 13)
         self.assertEqual(error.exception.status_code, 403)
-        listar.assert_called_once_with(None, 7)
+        self.assertEqual(listar.call_count, 2)
+        listar.assert_called_with(db, 7)
 
     def test_calendario_no_acepta_id_de_otro_usuario(self):
         with patch.object(tarea_service.tarea_repository, "obtener_tareas_por_rango") as consultar:
@@ -255,10 +261,14 @@ class AutorizacionServiciosTests(unittest.TestCase):
             id_categoria=1,
             id_usuario=13,
         )
+        db=Mock()
         actor = SimpleNamespace(id_usuario=12, es_admin=False)
         creada = SimpleNamespace(id_usuario=12)
-        with patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=creada) as crear:
-            self.assertIs(tarea_service.crear_tarea(None, datos, actor), creada)
+        with (
+            patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=creada) as crear,
+            patch.object(tarea_service.prioridad_service, "asignar_prioridad_inicial"),
+        ):
+            self.assertIs(tarea_service.crear_tarea(db, datos, actor), creada)
         self.assertEqual(crear.call_args.args[1].id_usuario, 12)
 
     def test_usuario_no_lider_no_crea_tarea_en_grupo_por_ruta_general(self):
@@ -465,10 +475,21 @@ class AutorizacionPerfilYSesionTests(unittest.TestCase):
     def test_propietario_puede_finalizar_y_listar_sus_sesiones(self):
         ahora = datetime.now(UTC).replace(tzinfo=None)
         inicio = ahora - timedelta(minutes=5)
-        sesion = SimpleNamespace(id_usuario=12, fecha_inicio=inicio, fecha_fin=None)
-        finalizada = SimpleNamespace(id_usuario=12, fecha_inicio=inicio, fecha_fin=ahora)
+        sesion = SimpleNamespace(
+            id_usuario=12, id_tarea=5, fecha_inicio=inicio, fecha_fin=None,
+            fecha_aviso=None, fecha_confirmacion=None,
+        )
+        finalizada = SimpleNamespace(
+            id_usuario=12, id_tarea=5, fecha_inicio=inicio, fecha_fin=ahora,
+        )
+        tarea = SimpleNamespace(
+            id_tarea=5, id_usuario=None, id_grupo=3, nombre="Tarea",
+            tiempo_acumulado=0, cronometro_activo=True, ultima_pausa=None,
+        )
         with (
             patch.object(sesion_cronometro_service.repo, "get_sesion_by_id", return_value=sesion),
+            patch.object(sesion_cronometro_service.tarea_repository, "obtener_tarea_por_id", return_value=tarea),
+            patch.object(sesion_cronometro_service.perfil_repository, "get_perfil_by_usuario", return_value=None),
             patch.object(sesion_cronometro_service.repo, "update_sesion", return_value=finalizada) as actualizar,
             patch.object(sesion_cronometro_service.repo, "get_sesiones_by_usuario", return_value=[finalizada]) as listar,
         ):
@@ -476,7 +497,6 @@ class AutorizacionPerfilYSesionTests(unittest.TestCase):
             self.assertEqual(sesion_cronometro_service.listar_sesiones_usuario(None, 12, 12), [finalizada])
         actualizar.assert_called_once()
         listar.assert_called_once_with(None, 12)
-
 
 class ConsultasTareaAisladasTests(unittest.TestCase):
     def test_listado_y_calendario_filtran_a_tareas_del_usuario_y_sus_grupos(self):

@@ -17,7 +17,12 @@ from app.services import sesion_cronometro_service, tarea_service
 
 
 def _tarea_grupal(id_tarea=4, id_grupo=3):
-    return SimpleNamespace(id_tarea=id_tarea, id_usuario=None, id_grupo=id_grupo)
+    return SimpleNamespace(
+        id_tarea=id_tarea,
+        id_usuario=None,
+        id_grupo=id_grupo,
+        tiempo_acumulado=0, cronometro_activo=False, ultima_pausa=None,
+        )
 
 
 class ReiniciarSesionesServiceTests(unittest.TestCase):
@@ -93,6 +98,10 @@ class ReiniciarSesionesServiceTests(unittest.TestCase):
             ),
             patch.object(
                 sesion_cronometro_service.repo,
+                "sumar_duracion_cerrada", return_value=0.0
+            ),
+            patch.object(
+                sesion_cronometro_service.repo,
                 "reiniciar_sesiones_usuario_tarea",
             ) as borrar,
         ):
@@ -136,7 +145,7 @@ class ReiniciarSesionesIntegracionTests(unittest.TestCase):
         )
         self.db.commit()
 
-        with patch.object(tarea_service, "verificar_permiso_tarea"):
+        with patch.object(tarea_service, "verificar_permiso_tarea", return_value=_tarea_grupal()):
             sesion_cronometro_service.reiniciar_sesiones_tarea(self.db, 8, 4)
 
         restantes = self.db.query(SesionCronometro).all()
@@ -160,7 +169,7 @@ class ReiniciarSesionesIntegracionTests(unittest.TestCase):
         )
         self.db.commit()
 
-        with patch.object(tarea_service, "verificar_permiso_tarea"):
+        with patch.object(tarea_service, "verificar_permiso_tarea", return_value=_tarea_grupal()):
             with self.assertRaises(HTTPException) as error:
                 sesion_cronometro_service.reiniciar_sesiones_tarea(self.db, 8, 4)
             self.assertEqual(error.exception.status_code, 409)
