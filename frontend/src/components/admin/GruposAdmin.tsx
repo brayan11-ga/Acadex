@@ -44,13 +44,11 @@ export const GruposAdmin=()=>{
     const [seleccionandoId, setSeleccionandoId]=useState<number | null>(null);
 
     const cargar= useCallback(async()=>{
-        setCargando(true);
-        setError(null);
-        const [g,i]=await Promise.all([
+        const[g, i]=await Promise.all([
             adminApi.listar<Grupo>('grupos'),
             adminApi.listar<Integrante>('integrantes'),
         ]);
-        if (g === null || i === null){
+        if(g===null || i ===null){
             setError('No se pudo cargar la informacion');
         }else{
             setGrupos(g);
@@ -58,9 +56,16 @@ export const GruposAdmin=()=>{
         }
         setCargando(false);
     },[]);
+
+    const reintentar=()=>{
+        setCargando(true);
+        setError(null);
+        void cargar();
+    };
+
     useEffect(()=>{
         void cargar();
-    },[cargar]);
+    },[cargar])
 
     const miembrosPorGrupo=useMemo(()=>{
         const mapa=new Map<number, Integrante[]>();
@@ -89,7 +94,7 @@ export const GruposAdmin=()=>{
         return(
             <div className="error-msg" role="alert">
                 <p>{error}</p>
-                <button type="button" className="btn btn-secundario" onClick={()=>void cargar()}>
+                <button type="button" className="btn btn-secundario" onClick={reintentar}>
                     Reintentar
                 </button>
             </div>
@@ -138,7 +143,7 @@ export const GruposAdmin=()=>{
                     <aside className="grupo-resumen" aria-label="Datos del grupo">
                         <dl>
                             <dt>Codigo de acceso</dt>
-                            <dd><BotonCopiar texto={grupo.codigo_acceso}/></dd>
+                            <BotonCopiar texto={grupo.codigo_acceso}/>
                             <dt>Lider</dt>
                             <dd>{lider?.correo_electronico??'Sin lider asignado'}</dd>
                             <dt>Integrantes</dt>

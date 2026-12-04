@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import React, {Fragment, useId, useMemo, useState} from "react";
 import type { MejoraTiempo, RecomendacionDificultad, RendimientoCategoria } from "../../types/estadisticas";
+import { formatearDuracion } from "../../utils/formatearDuracion";
 
 const MIN_TAREAS=3
 const BLOQUES=10;
@@ -16,14 +17,6 @@ const TEXTO_RECOMENDACION:Record<RecomendacionDificultad, string>={
     mantener:'Manetener',
     bajar:'Bajar dificultad',
     sin_datos:'Sin datos',
-};
-
-export const formatearDuracion=(minutos:number): string=>{
-    const total =Math.round(minutos);
-    const h = Math.floor(total/60);
-    const m=total %60;
-    if (h===0) return `${m} min`;
-    return m===0 ? `${h} h`: `${h} h ${m} min`;
 };
 
 export const BarraBloques:React.FC<{valor:number; maximo:number; clase?:string}>= ({valor, maximo, clase='',})=>{

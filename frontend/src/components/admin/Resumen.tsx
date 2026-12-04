@@ -1,4 +1,4 @@
-import { useCallback ,useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ListChecks, Tag, UserCog, Users, UsersRound } from 'lucide-react';
 import { adminApi } from '../../services/adminapi';
@@ -96,8 +96,6 @@ export const Resumen=({onIrA}:Props)=>{
   const {perfil}=usePerfilActual();
 
   const cargar=useCallback(async()=>{
-    setCargando(true);
-    setError(false);
     const [r,u,g,i]=await Promise.all([
       adminApi.resumen<ResumenAdminData>(),
       adminApi.listar<Usuarios>('usuarios'),
@@ -109,6 +107,12 @@ export const Resumen=({onIrA}:Props)=>{
     setListas(u && g && i ? {usuarios:u, grupos:g, integrantes:i}:null);
     setCargando(false);
   },[]);
+
+  const reintentar=()=>{
+    setCargando(true);
+    setError(false);
+    void cargar();
+  };
 
   useEffect(()=>{
     void cargar();
@@ -155,7 +159,7 @@ export const Resumen=({onIrA}:Props)=>{
       {error ?(
         <div className="error-msg" role='alert'>
           <p>No se pudo cargar el resumen</p>
-          <button type='button' className='btn btn-secundario' onClick={()=>void cargar()}>
+          <button type='button' className='btn btn-secundario' onClick={reintentar}>
             Reintentar
           </button>
         </div>

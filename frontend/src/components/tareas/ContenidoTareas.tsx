@@ -1,5 +1,5 @@
 // src/components/tareas/ContenidoTareas.tsx
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TarjetaTarea } from "./TarjetaTarea";
 import "../../styles/contenido-tareas.css";
 import type { TareaBackend } from "../../services/tareas";
@@ -58,13 +58,10 @@ function ContenidoTareas({
   const [categoriaAbierta, setCategoriaAbierta] = useState<number | null>(null);
   const grupoAbierto =
     gruposFiltrados.find((g) => g.idCategoria === categoriaAbierta) ?? null;
-  const [paginaTareas, setPaginaTareas] = useState(1);
   const TAREAS_POR_PAGINA = modoVista === "cuadricula" ? 12 : 6;
-
-  useEffect(() => {
-    setPaginaTareas(1);
-  }, [categoriaAbierta, filtroActivo, modoVista]);
-
+  const claveContexto =`${categoriaAbierta}|${filtroActivo}|${modoVista}`;
+  const [pagina, setPagina]=useState({clave:claveContexto, valor:1});
+  const paginaTareas =pagina.clave===claveContexto ? pagina.valor :1;
   const totalPaginasTareas = Math.max(
     1,
     Math.ceil((grupoAbierto?.tareas.length ?? 0) / TAREAS_POR_PAGINA),
@@ -149,7 +146,7 @@ function ContenidoTareas({
                 <Paginacion
                   paginaActual={paginaSegura}
                   totalPaginas={totalPaginasTareas}
-                  onCambiarPagina={setPaginaTareas}
+                  onCambiarPagina={(p)=>setPagina({clave:claveContexto, valor:p})}
                 />
               </section>
             ) : (

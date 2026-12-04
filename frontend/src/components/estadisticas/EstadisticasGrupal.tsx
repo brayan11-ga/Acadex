@@ -8,11 +8,14 @@ import { ProgresoGrupoTira } from "./ProgresoGrupoTira";
 export const EstadisticasGrupal: React.FC = () => {
     const [grupos, setGrupos] = useState<GrupoConRol[]>([]);
     const [idGrupo, setIdGrupo] = useState<number | null>(null);
-    const [progreso, setProgreso] = useState<ProgresoGrupo | null>(null);
-    const [integrantes, setIntegrantes] = useState<Integrante[]>([]);
     const [cargandoGrupos, setCargandoGrupos] = useState(true);
-    const [cargando, setCargando] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [resultado, setResultado]=useState<{
+        id:Number;
+        progreso:ProgresoGrupo | null;
+        integrantes:Integrante[];
+        error:Boolean;
+    }| null>(null);
 
     useEffect(() => {
     let activo = true;
@@ -36,25 +39,24 @@ export const EstadisticasGrupal: React.FC = () => {
     useEffect(() => {
         if (idGrupo === null) return;
         let activo = true;
-        setCargando(true);
-        setError(null);
-        setProgreso(null);
         Promise.all([obtenerProgresoGrupo(idGrupo), obtenerIntegrantes(idGrupo)])
-        .then(([p, i]) => {
-        if (!activo) return;
-        setProgreso(p);
-        setIntegrantes(i);
-        })
-        .catch(() => {
-        if (activo) setError("No se pudo cargar el progreso del grupo.");
-        })
-        .finally(() => {
-        if (activo) setCargando(false);
-        });
-    return () => {
-        activo = false;
-    };
-    }, [idGrupo]);
+            .then(([p, i])=>{
+                if (activo) setResultado({id:idGrupo,progreso:p, integrantes: i, error:false});
+            })
+            .catch(()=>{
+                if(activo)setResultado({id: idGrupo, progreso:null, integrantes:[], error:true});
+            });
+        return()=>{
+            activo=false;
+        };
+    },[idGrupo]);
+
+    const actual = resultado?.id === idGrupo ? resultado : null;
+    const cargando = idGrupo !== null && actual === null;
+    const progreso = actual?.progreso ?? null;
+    const integrantes = actual?.integrantes ?? [];
+    const errorProgreso = actual?.error ? "No se pudo cargar el progreso del grupo." : null;
+
 
     if (cargandoGrupos) return <p className="stats-vacio">Cargando grupos...</p>;
     if (grupos.length === 0) {
@@ -76,7 +78,7 @@ export const EstadisticasGrupal: React.FC = () => {
         </label>
         )}
 
-        {error && <p className="stats-error-text">{error}</p>}
+        {(error ?? errorProgreso) && <p className="stats-error-text">{error ?? errorProgreso}</p>}
         {cargando && <p className="stats-vacio">Cargando progreso...</p>}
         {progreso && grupo && (
         <ProgresoGrupoTira nombreGrupo={grupo.nombre_grupo} progreso={progreso} integrantes={integrantes} />
