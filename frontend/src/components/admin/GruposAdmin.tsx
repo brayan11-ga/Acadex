@@ -1,5 +1,5 @@
 // GruposAdmin
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type{ MouseEvent } from "react";
 import { ArrowLeft, Check, Copy, Search } from "lucide-react";
 import { adminApi } from "../../services/adminapi";
@@ -13,6 +13,12 @@ const formatearFecha=(f:string)=>
         month:'short',
         year:'numeric',
     });
+
+    const pedirDatos=()=>
+        Promise.all([
+            adminApi.listar<Grupo>('grupos'),
+            adminApi.listar<Integrante>('integrantes'),
+        ]);
 
     const BotonCopiar=({texto}:{texto:string})=>{
         const [copiado,setCopiado]=useState(false);
@@ -43,30 +49,31 @@ export const GruposAdmin=()=>{
     const [busqueda, setBusqueda]=useState('');
     const [seleccionandoId, setSeleccionandoId]=useState<number | null>(null);
 
-    const cargar= useCallback(async()=>{
-        const[g, i]=await Promise.all([
-            adminApi.listar<Grupo>('grupos'),
-            adminApi.listar<Integrante>('integrantes'),
-        ]);
-        if(g===null || i ===null){
+    const [intento, setIntento] = useState(0);
+
+useEffect(() => {
+    let activo = true;
+    pedirDatos().then(([g, i]) => {
+        if (!activo) return;
+        if (g === null || i === null) {
             setError('No se pudo cargar la informacion');
-        }else{
+        } else {
             setGrupos(g);
             setIntegrantes(i);
         }
         setCargando(false);
-    },[]);
-
-    const reintentar=()=>{
-        setCargando(true);
-        setError(null);
-        void cargar();
+    });
+    return () => {
+        activo = false;
     };
+}, [intento]);
 
-    useEffect(()=>{
-        void cargar();
-    },[cargar])
-
+const reintentar = () => {
+    setCargando(true);
+    setError(null);
+    setIntento((n) => n + 1);
+};
+    
     const miembrosPorGrupo=useMemo(()=>{
         const mapa=new Map<number, Integrante[]>();
         integrantes.forEach((m)=>{

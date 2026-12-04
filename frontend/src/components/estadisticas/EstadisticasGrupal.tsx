@@ -11,10 +11,10 @@ export const EstadisticasGrupal: React.FC = () => {
     const [cargandoGrupos, setCargandoGrupos] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [resultado, setResultado]=useState<{
-        id:Number;
+        id:number;
         progreso:ProgresoGrupo | null;
         integrantes:Integrante[];
-        error:Boolean;
+        error:boolean;
     }| null>(null);
 
     useEffect(() => {

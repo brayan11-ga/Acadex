@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ListChecks, Tag, UserCog, Users, UsersRound } from 'lucide-react';
 import { adminApi } from '../../services/adminapi';
@@ -24,6 +24,14 @@ interface Segmentos{
   valor:number;
   clase:'principal'|'neutro'|'alerta'
 }
+
+const pedirDatos = () =>
+  Promise.all([
+    adminApi.resumen<ResumenAdminData>(),
+    adminApi.listar<Usuarios>('usuarios'),
+    adminApi.listar<Grupo>('grupos'),
+    adminApi.listar<Integrante>('integrantes'),
+  ]);
 
 interface Props{
   onIrA:(clave:string)=>void;
@@ -95,28 +103,27 @@ export const Resumen=({onIrA}:Props)=>{
   const [error, setError]=useState(false);
   const {perfil}=usePerfilActual();
 
-  const cargar=useCallback(async()=>{
-    const [r,u,g,i]=await Promise.all([
-      adminApi.resumen<ResumenAdminData>(),
-      adminApi.listar<Usuarios>('usuarios'),
-      adminApi.listar<Grupo>('grupos'),
-      adminApi.listar<Integrante>('integrantes'),
-    ]);
-    if (r) setDatos(r);
-    else setError(true);
-    setListas(u && g && i ? {usuarios:u, grupos:g, integrantes:i}:null);
-    setCargando(false);
-  },[]);
+  const [intento, setIntento] = useState(0);
 
-  const reintentar=()=>{
+  useEffect(() => {
+    let activo = true;
+    pedirDatos().then(([r, u, g, i]) => {
+      if (!activo) return;
+      if (r) setDatos(r);
+      else setError(true);
+      setListas(u && g && i ? { usuarios: u, grupos: g, integrantes: i } : null);
+      setCargando(false);
+    });
+    return () => {
+      activo = false;
+    };
+  }, [intento]);
+
+  const reintentar = () => {
     setCargando(true);
     setError(false);
-    void cargar();
+    setIntento((n) => n + 1);
   };
-
-  useEffect(()=>{
-    void cargar();
-  },[cargar]);
 
   const estadisticas=useMemo(()=>{
     if (!listas) return null;
