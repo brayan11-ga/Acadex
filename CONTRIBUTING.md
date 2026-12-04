@@ -75,7 +75,7 @@ Las plantillas de issues ya existen como formularios YAML en [.github/ISSUE_TEMP
 | Rama | Para qué se usa | Qué PR recibe |
 | --- | --- | --- |
 | `develop` | Integración del trabajo del equipo | Funcionalidades, correcciones, pruebas y documentación |
-| `main` | Entregas; es la rama predeterminada | PR de liberación desde `develop` |
+| `main` | Entregas; es la rama predeterminada | PR de integración desde `develop` y PR de Release Please |
 
 Este flujo coincide con los PR consultados: por ejemplo, el #54 se integró en `develop` y el #52 llevó `develop` a `main`. No hagas commits directamente en `main` ni en `develop`.
 
@@ -162,7 +162,7 @@ Antes de integrar, comprueba los criterios de aceptación, CI, la aprobación de
 
 ## 8. Integra y comprueba el cierre
 
-Para los PR habituales, la guía del equipo indica **Squash and merge**. Úsalo cuando esté disponible y conserva la referencia a la issue en el mensaje final. La liberación `develop` a `main` debe coordinarse con el responsable; confirma su método de fusión y no elimines ninguna de esas dos ramas.
+Usa **Create a merge commit** en todos los PR, incluidas las integraciones entre `develop` y `main`. Conserva los commits originales y sus referencias a issues. Si GitHub ofrece auto-merge, puedes habilitarlo cuando el PR esté listo; la integración espera las revisiones y checks requeridos. No elimina conflictos. Tras una release, sincroniza `main` hacia `develop` mediante PR con merge commit. No elimines ninguna de las ramas permanentes.
 
 La consulta pública del 21 de octubre de 2026 marca `main` y `develop` como protegidas. No permitió leer el detalle de las protecciones. **Pendiente de confirmar con quien administra GitHub:** aprobaciones exigidas, checks obligatorios, descarte de aprobaciones tras nuevos commits, restricciones de force push/borrado, métodos de fusión habilitados y automatizaciones del Project. No intentes saltar una protección si GitHub bloquea la integración.
 
@@ -184,4 +184,4 @@ git fetch --prune origin
 git branch -d docs/123-inicio-local
 ```
 
-Tras un squash, `git branch -d` puede rechazar el borrado porque no encuentra los commits originales en `develop`. Comprueba que el PR esté fusionado, que su contenido esté integrado y que la rama no tenga trabajo pendiente antes de usar `git branch -D` con el nombre exacto. No lo uses como limpieza automática.
+Si `git branch -d` rechaza el borrado, comprueba que el PR esté integrado y que no haya trabajo pendiente. No fuerces el borrado como limpieza automática.

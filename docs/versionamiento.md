@@ -12,9 +12,9 @@ Release Please prepara un PR hacia main con la siguiente versión y el historial
 
 ## Uso cotidiano
 
-Mantener issues y PR hacia develop. En los squash merges a main conservar un título Conventional Commits que represente los cambios reales (fix: para correcciones, feat: para funcionalidades; feat!: o BREAKING CHANGE: para incompatibilidades). Si se agrupan varios tipos en un PR de integración, incluir los cambios relevantes en el mensaje del commit con trailers compatibles o separar entregas; el historial squash no conserva automáticamente los commits individuales para Release Please.
+Mantener issues y PR hacia develop. Usar **Create a merge commit** en todos los PR. Escribir mensajes Conventional Commits en los commits individuales (fix: para correcciones, feat: para funcionalidades; feat!: o BREAKING CHANGE: para incompatibilidades). Evitar repetir el mismo cambio como commit convencional adicional en el mensaje de merge.
 
-Durante la fase 0.x, los cambios incompatibles aumentan la versión menor. El manifest y version.txt son gestionados por Release Please. No editar manualmente los tags ni modificar la release histórica. El PR de liberación requiere los checks y la revisión normal; la app no puede saltar esas reglas. Tras cada release, sincronizar main con develop mediante un PR de retorno para conservar el manifest y changelog. Si solo hay documentación o mantenimiento sin cambios publicables, puede no generarse PR.
+Durante la fase 0.x, los cambios incompatibles aumentan la versión menor. El manifest y version.txt son gestionados por Release Please. No editar manualmente los tags ni modificar la release histórica. El PR de liberación requiere los checks y la revisión normal; la app no puede saltar esas reglas. Tras cada release, sincronizar main con develop mediante un PR de retorno con merge commit para conservar el manifest y changelog. Si solo hay documentación o mantenimiento sin cambios publicables, puede no generarse PR.
 
 La publicación rutinaria usa los automatismos nativos de Render y Cloudflare Pages reactivados por el operador. Mantener ACADEX_CD_ENABLED=false en production-cd. Para una implantación especial desactivar primero los automatismos nativos y seguir el [CD coordinado](cd-coordinado.md). Los respaldos diarios, monitoreo y CI se conservan.
 
