@@ -22,9 +22,15 @@ class SesionCronometroOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class SesionCronometroEstado(BaseModel):
+    estado:Literal["activa","aviso","pausada_automaticamente", "cerrada"]
+    limite_segundos:int
+    segundos_gracia_restantes:Optional[int]=None
+    sesion:SesionCronometroOut
+
 class CronometroTareaOut(BaseModel):
     segundos_acumulados:int
     segundos_sesion_actual:int =0
+    segundos_ventana:int=0
     limite_segundos:int
     sesion:Optional[SesionCronometroOut]=None
-

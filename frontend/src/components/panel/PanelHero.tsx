@@ -1,6 +1,6 @@
 // PanelHero
 import type { TareaPanel } from '../../types/panel';
-import { Cronometro } from '../../components/cronometro/Cronometro';
+import { Cronometro } from '../Cronometro/Cronometro';
 import { PanelResumen, type ResumenTareas } from './PanelResumen';
 
 interface PanelHeroProps {

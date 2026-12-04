@@ -531,6 +531,21 @@ function FormularioNuevaTarea({
         </label>
       )}
 
+      {esGrupal && tareaAEditar && (
+        <label className="pixel-field">
+          <span className="pixel-field-label">Máximo de archivos</span>
+          <input
+            type="number"
+            min="1"
+            max={MAX_ARCHIVOS_SISTEMA}
+            className="pixel-input"
+            value={maxArchivos}
+            disabled={idTareaCreada !== null}
+            onChange={(e) => setMaxArchivos(e.target.value)}
+          />
+        </label>
+      )}
+
       <label className="pixel-field pixel-field-grow">
         <span className="pixel-field-label">Descripción</span>
         <textarea
