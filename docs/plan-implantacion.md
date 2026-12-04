@@ -164,13 +164,13 @@ El [informe final](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment
 
 ### Firmas de conformidad
 
-| Rol | Nombre | Firma y fecha |
-| --- | --- | --- |
-| Líder de Proyecto | Brayan David García Vera | |
-| Líder Técnico | Brayan David García Vera | |
-| Responsable QA | Santiago Patiño | |
+| Rol | Nombre | Conformidad | Fecha de registro |
+| --- | --- | --- | --- |
+| Líder de Proyecto | Brayan David García Vera | Aceptado con limitaciones | 03/12/2026 |
+| Líder Técnico | Brayan David García Vera | Aceptado con limitaciones | 03/12/2026 |
+| Responsable QA | Santiago Patiño | Aceptado con limitaciones | 03/12/2026 |
 
-Las firmas y fechas de conformidad quedan pendientes de diligenciamiento por los responsables.
+Registro nominal de conformidad con limitaciones, según la autorización del líder en [#128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732) y la confirmación de aceptación de QA comunicada por el líder. No corresponde a firmas manuscritas ni certifica el cumplimiento total de los criterios de aceptación.
 
 ### Índice de anexos y evidencias
 
