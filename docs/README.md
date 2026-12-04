@@ -26,6 +26,7 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Respaldo y restauración](respaldo-y-restauracion.md) | Copia manual y programada, R2, verificación por huellas, restauración aislada y traslado de datos |
 | [Laboratorio de implantación](laboratorio-implantacion.md) | Práctica en tres computadores y fichas de red y estrés |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Requisitos del ensayo, clon limpio, humo, entorno aislado de PostgreSQL y alcance de CI |
+| [Aseguramiento de calidad](calidad/README.md) | Plan de QA, criterios de aceptación, métricas y guías de verificación |
 | [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
 | [Smoke de aceptación](smoke-aceptacion.md) | Verificación posterior al despliegue, evidencias y revisión visual |
 | [Diseño frontend](diseno-frontend.md) | Tokens, estilos y convenciones de interfaz existentes |
