@@ -2,25 +2,26 @@
 
 **Servicio Nacional de Aprendizaje (SENA) — Análisis y Desarrollo de Software**
 
-Acadex es una aplicación web para organizar tareas académicas individuales y grupales. Este plan establece cómo publicar una nueva versión, proteger la información de los usuarios, verificar el funcionamiento del sistema y recuperar el servicio si se presenta un fallo.
+Acadex es una aplicación web para organizar tareas académicas individuales y grupales. El 03/12/2026 finalizó la implantación de la primera liberación preliminar de desarrollo, `v0.1.0`. El cierre de #128 registró una aceptación con limitaciones. [Cierre de #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7396609647) · [Release v0.1.0](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0)
 
-**v0.1.0** se publicó el 3 de diciembre de 2026 como primera liberación preliminar de desarrollo, con alcance limitado. La versión v1.0.0 se reserva para una futura entrega estable. [Release v0.1.0](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0)
+[Planificación original](#parte-i-planificación-de-la-implantación) · [Informe de ejecución](#parte-ii-informe-de-ejecución-de-acadex-v010) · [Anexos](#anexos)
 
-## 1. Información general del proyecto
+## Parte I. Planificación de la implantación
+
+Esta parte conserva las actividades, los horarios y los criterios de la planificación original. Las horas se expresan en hora de Colombia (COL, UTC−5).
+
+### 1. Información general del proyecto
 
 | Campo | Descripción |
 | --- | --- |
 | Nombre del sistema | Acadex — Gestión de tareas académicas |
 | Implantación inicial | 12 de octubre de 2026 |
-| Nueva implantación | 3 de diciembre de 2026 |
+| Fecha prevista de la nueva implantación | 3 de diciembre de 2026, como referencia de planificación |
 | Ventana de referencia del plan | 14:00–17:00 COL (UTC−5) |
-| Ventana programada para el segundo intento | 13:15–16:15 COL |
 | Líder de implantación | Brayan David García Vera |
-| Versión / build | `v0.1.0-rc.1` desplegada y `v0.1.0` publicada sobre `a34067c1b45c471c4ec2e28bd080e2102fc1dbe1` |
+| Versión prevista | `v0.1.0-rc.1` para el despliegue y `v0.1.0` para la liberación preliminar tras la aceptación |
 
-La [secuencia planificada](#4-secuencia-de-actividades-de-despliegue) conserva el horario de referencia. El [registro de ejecución](#ejecución-del-03122026) recoge la reprogramación y las horas registradas en #128.
-
-### Infraestructura
+#### Infraestructura
 
 | Componente | Servicio |
 | --- | --- |
@@ -31,9 +32,9 @@ La [secuencia planificada](#4-secuencia-de-actividades-de-despliegue) conserva e
 | Almacenamiento de respaldos | Cloudflare R2 |
 | Monitoreo de disponibilidad | UptimeRobot |
 
-La aplicación ya está en producción. Se han realizado ensayos de recuperación de datos, reversión de software, pruebas de humo y rendimiento, además de verificaciones de conectividad, certificados y seguridad. Estas evidencias respaldan la preparación de la implantación, pero no sustituyen la aceptación de la nueva versión.
+Antes del corte, el equipo contaba con ensayos de recuperación de datos, reversión de software, pruebas de humo y rendimiento, y verificaciones de conectividad, certificados y seguridad.
 
-## 2. Roles y responsables
+### 2. Roles y responsables
 
 | Rol | Responsable | Funciones | Canal de contacto |
 | --- | --- | --- | --- |
@@ -44,9 +45,9 @@ La aplicación ya está en producción. Se han realizado ensayos de recuperació
 | Control de Calidad (QA) | Santiago Patiño | Ejecutar las pruebas de aceptación y registrar resultados. | Canal del equipo |
 | Soporte / Nivel 1-2 | Samuel Molina | Comunicar el mantenimiento, atender incidencias y vigilar disponibilidad. | Canal del equipo |
 
-El canal de trabajo es la comunicación interna del equipo y el [repositorio del proyecto](https://github.com/brayan11-ga/Acadex). Los contactos directos se gestionan internamente. El líder de proyecto coordina el inicio y la reapertura; la ejecución automatizada de producción requiere además la aprobación de un revisor distinto de quien la inicia.
+El equipo usa su comunicación interna y el [repositorio del proyecto](https://github.com/brayan11-ga/Acadex). El líder de proyecto coordina el inicio y la reapertura. La ejecución automatizada de producción requiere además la aprobación de un revisor distinto de quien la inicia.
 
-## 3. Prerrequisitos y checklist previo
+### 3. Prerrequisitos y checklist previo
 
 | ID | Actividad | Responsable | Estado al preparar el plan |
 | --- | --- | --- | --- |
@@ -57,15 +58,15 @@ El canal de trabajo es la comunicación interna del equipo y el [repositorio del
 | PR-05 | Verificar configuración de producción, permisos de publicación, credenciales de prueba, conexión cifrada, almacenamiento privado y compatibilidad del esquema de datos. | DevOps / DBA / Desarrollo | Configuración y lectura verificadas el 02/12; controles de candidata al corte |
 | PR-06 | Informar a los usuarios sobre el horario, el impacto del mantenimiento y el canal de soporte. | Soporte | Pendiente de ejecución |
 
-Los identificadores PR-01 a PR-06 corresponden a los prerrequisitos del plan, no a solicitudes de cambios del repositorio. Los controles se marcan como OK cuando se comprueba su cumplimiento para la entrega. No se inicia el corte si falta una autorización obligatoria o un control de seguridad.
+Los identificadores PR-01 a PR-06 corresponden a los prerrequisitos. El plan exige verificar los controles y tener registradas las autorizaciones obligatorias antes de iniciar el corte.
 
-## 4. Secuencia de actividades de despliegue
+### 4. Secuencia de actividades de despliegue
 
-El cronograma conserva las horas estimadas y los estados previos al corte para la ventana de referencia de 14:00 a 17:00 COL. Cada actividad depende del resultado de la anterior.
+La ventana de referencia va de 14:00 a 17:00 COL. Cada actividad depende del resultado de la anterior.
 
 **T0** es el momento real en que se restablece el acceso público. La observación de estabilidad dura dos horas completas desde T0.
 
-### Fase 1. Pre-despliegue (preparación)
+#### Fase 1. Pre-despliegue (preparación)
 
 | N.º | Hora estimada (COL) | Actividad | Responsable | Criterio de éxito | Estado |
 | --- | --- | --- | --- | --- | --- |
@@ -75,7 +76,7 @@ El cronograma conserva las horas estimadas y los estados previos al corte para l
 
 La suspensión de escrituras se realiza antes del respaldo para mantener un punto de recuperación coherente.
 
-### Fase 2. Ejecución del despliegue
+#### Fase 2. Ejecución del despliegue
 
 | N.º | Hora estimada (COL) | Actividad | Responsable | Criterio de éxito | Estado |
 | --- | --- | --- | --- | --- | --- |
@@ -86,7 +87,7 @@ La suspensión de escrituras se realiza antes del respaldo para mantener un punt
 
 Las actividades 2.1 a 2.3 forman parte del despliegue automatizado. Sus tiempos son referencias, no duraciones garantizadas. Las escrituras permanecen suspendidas hasta autorizar la reapertura.
 
-### Fase 3. Post-despliegue y verificación
+#### Fase 3. Post-despliegue y verificación
 
 | N.º | Hora estimada (COL) | Actividad | Responsable | Criterio de éxito | Estado |
 | --- | --- | --- | --- | --- | --- |
@@ -97,22 +98,7 @@ Las actividades 2.1 a 2.3 forman parte del despliegue automatizado. Sus tiempos 
 
 Se reserva hasta las 15:50 para decidir la reversión ante fallos críticos inmediatos. La observación puede continuar después de la ventana de mantenimiento. Si la reapertura prevista se retrasa, no se omiten controles ni se acorta el periodo de observación.
 
-### Ejecución del 03/12/2026
-
-El [primer horario registrado](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7383317834) preveía una ventana de 10:45–13:45 COL. Según #128, el [primer intento](https://github.com/brayan11-ga/Acadex/actions/runs/47142047017) se canceló por vencimiento de la ventana de intervención antes de iniciar la publicación. Para el segundo intento se programó la ventana de 13:15–16:15 COL, con reapertura estimada a las 14:00 y límite de decisión de rollback a las 14:50. [Reprogramación en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387848118)
-
-| Hito | Resultado registrado (COL) |
-| --- | --- |
-| Integración y candidata | [PR #130](https://github.com/brayan11-ga/Acadex/pull/130) integrado en `main`. Los cuatro jobs de la [CI de push 47138016933](https://github.com/brayan11-ga/Acadex/actions/runs/47138016933) aprobaron para el SHA de `v0.1.0-rc.1`. |
-| Suspensión de escrituras | Registrada a las 13:15:33 antes del respaldo. [Registro del segundo corte](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387925813) |
-| Respaldo de corte | [Run 47171924375](https://github.com/brayan11-ga/Acadex/actions/runs/47171924375), de 13:16:31 a 13:17:06, sobre el SHA de la candidata. El operador registró nueve adjuntos, cero diferencias y diez archivos verificados mediante SHA-256. El workflow guardó el paquete y `_SUCCESS` bajo el prefijo R2 `backups/acadex_2026-12-03_181657_47171924375_1/`. |
-| CD y publicación en proveedores | [Run 47172468522](https://github.com/brayan11-ga/Acadex/actions/runs/47172468522) exitoso, con aprobación independiente de `production-cd`. Render publicó `dep-dc8r6h3rjlhs73faucl0` y Pages publicó `ff8bf53c-8917-440a-8b12-18b69f233780`, ambos sobre el SHA de la candidata. [Registro del despliegue](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7388327903) |
-| Reapertura y observación | T0 a las 13:30:24 según el operador. El Smoke automático de lectura aprobó. La observación terminó a las 15:30:24 y no se ejecutó rollback. [Informe final en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391461916) |
-| Liberación preliminar | GitHub publicó `v0.1.0` a las 15:43:19, sobre el mismo commit de `v0.1.0-rc.1`. [Release publicada](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0) |
-
-La aprobación independiente del CD consta en su ejecución y la autorización de publicación preliminar, en [la decisión del líder](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732). Los comentarios de #128 registran la programación, la suspensión y el T0. Falta allí el registro específico del aviso a usuarios y de las autorizaciones formales del corte y la reapertura.
-
-## 5. Plan de marcha atrás (rollback)
+### 5. Plan de marcha atrás (rollback)
 
 La reversión consiste en recuperar una versión anterior que funcione correctamente y sea compatible con los datos disponibles.
 
@@ -128,41 +114,122 @@ Se activa ante pérdida o inconsistencia de datos, una migración fallida o ines
 
 Se reserva el tiempo restante hasta las 17:00 para contingencias. Estas horas corresponden a una reversión de software con datos íntegros. Si se necesita recuperar datos o extender la ventana, el líder registra la nueva estimación y soporte comunica la extensión. No se reabre hasta comprobar la integridad y el funcionamiento.
 
-La restauración de la base de datos no es automática ni necesaria en todos los rollbacks: se utiliza cuando hay pérdida o corrupción de datos y después de evaluar las escrituras realizadas. No se sustituye la base de producción por una copia antigua sin conciliación.
+El rollback de software recupera el backend y el frontend anteriores con los datos existentes, previa comprobación de compatibilidad. La recuperación de datos requiere una decisión separada ante pérdida o corrupción. Antes de sustituir datos, el DBA evalúa las escrituras posteriores al respaldo y concilia registros y adjuntos.
 
-**Objetivos de recuperación:** RPO de 24 horas (pérdida máxima de datos prevista) y RTO de 4 horas (tiempo objetivo de restablecimiento verificado). Los ensayos anteriores aportan evidencia de recuperación, no una garantía de esos tiempos ante cualquier incidente.
+El plan fijó un RPO de 24 horas para la pérdida máxima de datos medida en tiempo y un RTO de 4 horas para restablecer el servicio y verificar su funcionamiento.
 
-## 6. Criterios de aceptación y cierre de la implantación
+### 6. Criterios de aceptación y cierre de la implantación
 
-### Casos de aceptación
+#### Casos de aceptación
 
-| Criterio | Resultado requerido | Evidencia |
-| --- | --- | --- |
-| Pruebas de humo | 100 % de los flujos críticos aprobados, sin omisiones. | Registro, inicio y cierre de sesión, navegación, API y base de datos, tareas personales y grupales, permisos y adjuntos. Verificación de CORS y GET/HEAD de ambas sondas. |
-| Estabilidad | Menos del 1 % de errores HTTP inesperados en las dos primeras horas desde T0. | Total de solicitudes a la API pública, errores 5xx y 4xx inesperados confirmados, porcentaje e intervalo medido. |
-| Rendimiento | Menos de 2 segundos al crear una tarea, unirse a un grupo y subir un archivo. | Medición por operación, ambiente, carga y muestra registrados por QA. |
-| Disponibilidad | Al menos 99 % durante el intervalo inicial de dos horas desde T0. | Historial de la interfaz y las sondas de la API con resolución suficiente para comprobar el umbral. No acredita disponibilidad mensual. |
-| Integridad y versión | Datos consistentes y frontend y backend correspondientes a la misma revisión de código. | Registro de publicaciones, revisión de base de datos y verificación de adjuntos. |
+| ID | Criterio | Resultado requerido | Evidencia |
+| --- | --- | --- | --- |
+| AC-01 | Pruebas de humo | 100 % de los flujos críticos aprobados, sin omisiones. | Registro, inicio y cierre de sesión, navegación, API y base de datos, tareas personales y grupales, permisos y adjuntos. Verificación de CORS y GET/HEAD de ambas sondas. |
+| AC-02 | Estabilidad | Menos del 1 % de errores HTTP inesperados en las dos primeras horas desde T0. | Total de solicitudes a la API pública, errores 5xx y 4xx inesperados confirmados, porcentaje e intervalo medido. |
+| AC-03 | Rendimiento ([RNF-001](RNF/RNF-001.md)) | Menos de 2 segundos al crear una tarea, unirse a un grupo y subir un archivo. | Medición por operación, ambiente, carga y muestra registrados por QA. |
+| AC-04 | Disponibilidad ([RNF-009](RNF/RNF-009.md)) | Al menos 99 % durante el intervalo inicial de dos horas desde T0. | Historial de la interfaz y las sondas de la API con resolución suficiente para comprobar el umbral. El resultado se limita al periodo observado. |
+| AC-05 | Integridad y versión | Datos consistentes y frontend y backend correspondientes a la misma revisión de código. | Registro de publicaciones, revisión de base de datos y verificación de adjuntos. |
 
-La aceptación se realiza sobre la versión definitiva. Las pruebas de lectura automatizadas se complementan con los casos funcionales de escritura autorizados. Una medición insuficiente no se registra como aprobada. Las brechas de alcance y cobertura deben conservarse y resolverse formalmente cuando afecten a los criterios de entrega; la versión preliminar no elimina esos controles.
+La aceptación se planificó sobre la versión definitiva, con pruebas automatizadas de lectura y casos funcionales de escritura autorizados. Las brechas de alcance y cobertura se registran como condiciones complementarias de la entrega. El cierre previsto incluía las firmas, la publicación sobre el mismo commit y el aviso a usuarios, sujetos al cumplimiento de los criterios.
 
-### Resultados de aceptación
+## Parte II. Informe de ejecución de Acadex v0.1.0
 
-Brayan David García Vera autorizó mantener el servicio operativo y publicar `v0.1.0` como liberación preliminar de alcance limitado. La implantación técnica terminó con éxito y la aceptación quedó limitada por los resultados siguientes. [Decisión de liberación en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732)
+### 1. Alcance funcional de la versión publicada
 
-| Criterio | Resultado del 03/12/2026 |
+La versión publicada incluye gestión de cuentas, tareas personales y trabajo en grupos. La [matriz de alcance](matriz-alcance-v0.1.0.md) evaluó el commit `2d962f631df57543a1374b45d123f1b15fe19950`. El código de la interfaz y de la API coincide con el publicado. Se conserva el contexto de cada prueba, ya sea de laboratorio, revisión de código o verificación operativa.
+
+| Estado según la matriz | Funciones y límites |
 | --- | --- |
-| CI, respaldo y CD | Los tres finalizaron con éxito. Render y Pages publicaron el mismo SHA. |
-| Pruebas de humo y funcionales | El Smoke automático de lectura aprobó. El operador informó pruebas funcionales satisfactorias. El informe final carece del desglose necesario para acreditar el 100 % de los casos críticos sin omisiones. |
-| Estabilidad HTTP | Observación favorable. Render registró 587 solicitudes en una consulta de cuatro horas que incluyó mantenimiento. Falta el conteo exacto de solicitudes y errores inesperados en las dos horas desde T0 para acreditar el umbral de menos del 1 %. |
-| Disponibilidad | Los tres monitores de UptimeRobot terminaron operativos y no detectaron nuevos incidentes en la observación. El intervalo de sondeo de cinco minutos no permite comprobar el 99 % en dos horas, cuyo margen de indisponibilidad es de 72 segundos. |
-| Rendimiento ([RNF-001](RNF/RNF-001.md)) | Cumplimiento parcial. Crear una tarea sin adjunto tomó 339 ms y unirse a un grupo, 274 ms. Crear una tarea con PDF tomó 6,90 s, 16,25 s y 18,27 s (media de 13,81 s). Quedó pendiente medir la subida aislada. [#131](https://github.com/brayan11-ga/Acadex/issues/131) |
-| Cobertura de módulos críticos | La medición de líneas sobre `2d962f6` registró 78,38 % global en backend y 51,72 % en frontend. Algunos módulos críticos quedaron por debajo del 60 %. [Informe de cobertura](cobertura-v0.1.0.md) · [#36](https://github.com/brayan11-ga/Acadex/issues/36) |
-| Alcance funcional | La liberación conserva el alcance limitado acordado en #128. La definición completa del alcance y sus exclusiones sigue en [#32](https://github.com/brayan11-ga/Acadex/issues/32). |
+| Verificadas | Registro e inicio de sesión, gestión de tareas personales, generación de códigos y entrada a grupos, creación y asignación de tareas grupales, consulta de asignaciones. Se verificaron funciones básicas del cronómetro existente, entre ellas el avance, inicio y pausa del contador. |
+| Parcialmente implementadas | Subida y descarga de adjuntos, con la unidad del límite de tamaño por ratificar. Creación de grupos, con la descripción opcional en el código. Registro del tiempo y configuración del cronómetro, con límites en su aplicación al historial personal y en las pausas o ajustes globales. |
+| Pendientes | Prioridad automática, entrega de avisos de prioridad y vencimiento, y estadísticas grupales por integrante y categoría. |
 
-El [informe final](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391461916) documenta la observación entre las 13:30:24 y las 15:30:24 COL. Las issues #32, #36 y #131 siguen abiertas.
+Los cambios de estadísticas del [PR #105](https://github.com/brayan11-ga/Acadex/pull/105) y de cronómetro del [PR #59](https://github.com/brayan11-ga/Acadex/pull/59) se aplazaron y quedaron fuera de `v0.1.0`. La versión incluye el cronómetro básico y el resumen individual de estadísticas que ya existían.
 
-### Firmas de conformidad
+### 2. Cronograma real de ejecución
+
+#### Ejecución del 03/12/2026
+
+GitHub Actions registra los estados y horas de las ejecuciones. El operador dejó constancia de la suspensión de escrituras, la reapertura y el periodo observado en #128. Las horas de la tabla están en COL.
+
+| Hora | Hito y resultado |
+| --- | --- |
+| 10:23:42–10:24:33 | Arrancó y terminó la [CI 47138016933](https://github.com/brayan11-ga/Acadex/actions/runs/47138016933) del commit integrado en `main` mediante el [PR #130](https://github.com/brayan11-ga/Acadex/pull/130). Aprobaron sus cuatro trabajos. |
+| 10:36:06 | El operador registró la primera suspensión de escrituras. El [respaldo 47141100857](https://github.com/brayan11-ga/Acadex/actions/runs/47141100857) terminó con éxito a las 10:39:40. [Registro del primer respaldo](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7383557432) |
+| 10:43:49–13:02:01 | El [primer intento de CD 47142047017](https://github.com/brayan11-ga/Acadex/actions/runs/47142047017) terminó cancelado. El operador registró que se canceló por vencimiento de la ventana de intervención antes de iniciar la publicación. [Reprogramación en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387848118) |
+| 13:15:33 | El operador registró la suspensión de escrituras del segundo intento. [Registro del segundo corte](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387925813) |
+| 13:16:31–13:17:06 | El [respaldo de corte 47171924375](https://github.com/brayan11-ga/Acadex/actions/runs/47171924375) terminó con éxito. El workflow guardó el paquete y `_SUCCESS` en R2 bajo `backups/acadex_2026-12-03_181657_47171924375_1/`. El operador registró nueve adjuntos, cero diferencias y diez archivos verificados mediante SHA-256. |
+| 13:19:24–13:30:24 | El [CD 47172468522](https://github.com/brayan11-ga/Acadex/actions/runs/47172468522) publicó en Render (`dep-dc8r6h3rjlhs73faucl0`) y Cloudflare Pages (`ff8bf53c-8917-440a-8b12-18b69f233780`). Ambos despliegues usaron `a34067c1b45c471c4ec2e28bd080e2102fc1dbe1`. El Smoke automático de lectura aprobó. [Registro de publicación](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7388327903) |
+| 13:30:24–15:30:24 | El operador registró la reapertura a las 13:30:24 (T0) y el fin de la observación dos horas después. La intervención terminó sin rollback. [Informe final en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391461916) |
+| 15:43:19 | GitHub publicó la liberación preliminar. Los tags `v0.1.0` y `v0.1.0-rc.1` apuntan al commit desplegado. [Release v0.1.0](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0) |
+
+Samuel Molina (`Samu432`) aprobó de forma independiente el CD 47172468522 en el entorno `production-cd`. Dejó el comentario «Despliegue revisado y autorizado». Brayan David García Vera autorizó posteriormente conservar el servicio operativo y publicar la liberación preliminar con limitaciones. [Historial de aprobación del CD](https://api.github.com/repos/brayan11-ga/Acadex/actions/runs/47172468522/approvals) · [Decisión de liberación](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732)
+
+<a name="resultados-de-aceptación"></a>
+
+### 3. Resultados de aceptación
+
+Los identificadores AC-01 a AC-05 corresponden a los [criterios originales](#casos-de-aceptación). «Cumple» indica que la evidencia respalda el requisito en el alcance indicado. «No cumple» identifica un resultado fuera del umbral. «No acreditado» indica que la evidencia es insuficiente para emitir un juicio.
+
+| ID | Criterio | Estado | Resultado y alcance de la evidencia |
+| --- | --- | --- | --- |
+| AC-01 | Pruebas de humo | No acreditado | El Smoke automático de lectura aprobó. El operador informó verificaciones funcionales satisfactorias. Falta el registro caso por caso para acreditar que aprobó el 100 % de los flujos críticos sin omisiones, incluidas las comprobaciones de CORS y GET/HEAD exigidas. |
+| AC-02 | Estabilidad HTTP | No acreditado | El operador informó una observación favorable. Render registró 587 solicitudes en una consulta de cuatro horas que incluía mantenimiento. Faltan los conteos de solicitudes y de errores inesperados entre las 13:30:24 y las 15:30:24 para calcular si la tasa fue inferior al 1 %. |
+| AC-03 | Rendimiento | No cumple | La creación de una tarea con PDF superó los 2 segundos en las tres muestras. Crear una tarea sin adjunto y unirse a un grupo cumplieron en las muestras registradas. La subida aislada quedó sin acreditar. |
+| AC-04 | Disponibilidad | No acreditado | Los tres monitores de UptimeRobot terminaron operativos y el operador no reportó nuevos incidentes en la observación. El margen de indisponibilidad del 1 % en dos horas es de 72 segundos. Un sondeo cada cinco minutos deja 300 segundos entre muestras y puede ocultar cortes que excedan ese margen. |
+| AC-05 | Integridad y versión | No acreditado | La versión coincide en ambos proveedores. La revisión Alembic de referencia era `20261115_01` y la entrega conservó las migraciones. El respaldo acreditó la integridad del paquete. Falta un registro de conciliación de datos y adjuntos tras la reapertura para acreditar todo el criterio. |
+
+#### Mediciones de AC-03
+
+| Operación | Tiempo observado | Estado |
+| --- | --- | --- |
+| Crear una tarea sin adjunto | 339 ms | Cumple en la muestra |
+| Unirse a un grupo | 274 ms | Cumple en la muestra |
+| Crear una tarea con PDF | 6,90 s, 16,25 s y 18,27 s. Media de 13,81 s. | No cumple |
+| Subir un archivo como operación aislada | Sin medición acreditada | No acreditado |
+
+El operador midió las peticiones en la pestaña Network de Chrome DevTools. Las tres peticiones con PDF devolvieron HTTP 201 y midieron la creación de la tarea junto con el adjunto. No se registraron el tamaño de los PDF ni la carga concurrente. Las pruebas de Locust corresponden a un laboratorio aislado con datos sintéticos. [Mediciones de #131](https://github.com/brayan11-ga/Acadex/issues/131) · [Laboratorio de rendimiento](rendimiento.md)
+
+#### Condiciones complementarias de la entrega
+
+| Condición | Resultado |
+| --- | --- |
+| Alcance funcional | La liberación preliminar se autorizó para un alcance limitado. La definición completa de los requisitos incluidos y las exclusiones sigue pendiente en #32. |
+| Cobertura de módulos críticos | No cumple el objetivo del 60 % por módulo crítico en la medición histórica de líneas sobre `2d962f6`. Los valores globales fueron 78,38 % en backend y 51,72 % en frontend. En backend, estadísticas y prioridad obtuvo 58,00 %. En frontend, disponibilidad y configuración fue el único módulo crítico que alcanzó el umbral. [Informe de cobertura](cobertura-v0.1.0.md) |
+
+### 4. Desviaciones respecto al plan original
+
+| Punto del plan | Desviación registrada |
+| --- | --- |
+| Ventana y reapertura | El plan de referencia preveía 14:00–17:00, T0 a las 15:35 y decisión de rollback hasta las 15:50. La primera programación operativa en #128 fue 10:45–13:45, con T0 estimado a las 11:55 y decisión de rollback hasta las 12:15. La segunda fue 13:15–16:15, con T0 estimado a las 14:00 y decisión de rollback hasta las 14:50. T0 se registró a las 13:30:24 y se mantuvieron las dos horas de observación. [Primera programación](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7383317834) · [Reprogramación](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387848118) |
+| Primer intento del CD | Se canceló antes de publicar en los proveedores. El segundo intento usó un nuevo respaldo, posterior a su propia suspensión de escrituras. |
+| Autorizaciones y comunicación | La aprobación técnica del CD y la decisión de publicar la versión preliminar quedaron registradas. Las autorizaciones formales del corte y de la reapertura, y el envío de avisos a usuarios, carecen de evidencia específica en el expediente consultado. Los registros horarios acreditan la secuencia de hitos. |
+| Verificación posterior | Las mediciones no bastaron para acreditar los umbrales exactos de estabilidad HTTP y disponibilidad. El rendimiento con PDF incumplió el umbral en las muestras registradas. |
+| Cierre de la entrega | El líder autorizó la liberación preliminar y la continuidad operativa con las limitaciones documentadas. La decisión se registró sin declarar conformidad total. |
+
+### 5. Limitaciones y mejoras pendientes
+
+| Seguimiento | Pendiente | Responsable asignado |
+| --- | --- | --- |
+| [#32](https://github.com/brayan11-ga/Acadex/issues/32) | Completar y justificar el alcance funcional, sus exclusiones y la evidencia por requisito. | `brayan11-ga` |
+| [#36](https://github.com/brayan11-ga/Acadex/issues/36) | Verificar y mejorar la cobertura de líneas en los módulos críticos por debajo del 60 %. | `brayan11-ga` |
+| [#131](https://github.com/brayan11-ga/Acadex/issues/131) | Diagnosticar y optimizar la creación de tareas con PDF. Medir la subida aislada, tamaños de archivo y concurrencia en condiciones reproducibles. | `brayan11-ga` |
+
+Las tres issues siguen abiertas y sin fecha de resolución documentada en este informe.
+
+#### Respaldo, recuperación y referencia de retorno
+
+- El respaldo diario se programó para las 02:00 COL. El respaldo de corte `47171924375` se ejecutó manualmente después de suspender las escrituras del segundo intento. Ambos cubren el esquema `public` de PostgreSQL y los adjuntos de Supabase Storage. Los roles, privilegios, propietarios y ajustes globales requieren un inventario y un tratamiento separados. [Alcance del respaldo](respaldo-y-restauracion.md#alcance-y-configuración-vigente)
+- El ensayo local restauró un paquete real previo, `46811126827`, y verificó las 19 tablas, los nueve adjuntos y una descarga autenticada. La duración de unos 7 min 9 s partió del paquete ya descargado. La recuperación completa de producción sigue sin acreditarse, incluidos el traslado desde R2 y el restablecimiento del servicio público dentro del RTO de 4 horas. El RPO de 24 horas se evalúa con la antigüedad del punto recuperable cuando ocurre un incidente. [Ensayo local](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2)
+- La intervención dejó previsto el retorno a `843925cc8864de0f3ada7dd4b31508aed67cdf1a` (Render `dep-dc86l1k0916s73aqq6t0`, Pages `9640e0e2-47a0-4525-897b-c5fc81996761`). Para futuras implantaciones, `v0.1.0` y los despliegues registrados en el cronograma sirven como referencia para preparar el retorno. Antes de adoptarlos como destino, deben revalidarse el SHA, la disponibilidad de los artefactos, la compatibilidad del esquema y las sondas. La decisión de recuperar datos depende además de su integridad y de las escrituras posteriores al respaldo. [Verificación previa del retorno](despliegue-nube.md#verificación-previa-del-retorno)
+
+### 6. Lecciones aprendidas
+
+- Registrar por separado las decisiones de integración, corte, aprobación técnica, reapertura y liberación. Cada registro debe identificar al responsable, la hora y la evidencia vinculada. Si se cancela un intento, dejar constancia de si hubo publicaciones y asociar un nuevo respaldo a la siguiente suspensión de escrituras.
+- Para una futura implantación, proponer sondeos externos de la interfaz y las dos sondas de la API cada 10 segundos desde una estación autorizada, durante las dos horas desde T0. Guardar marcas de tiempo, respuestas, inicio y fin de fallos, y huecos de medición. Contrastar el historial con los registros del servicio y cuantificar la incertidumbre antes de acreditar el margen de 72 segundos. La propuesta usa los endpoints existentes y no requiere cambios en la infraestructura actual.
+- Exportar del mismo intervalo el total de solicitudes y los errores inesperados para AC-02. Registrar el resultado de cada caso de humo y la conciliación tras reabrir. Para rendimiento, medir por separado la creación de tareas con y sin PDF y la subida aislada, con tamaños y carga documentados.
+
+### 7. Registro de conformidad
 
 | Rol | Nombre | Conformidad | Fecha de registro |
 | --- | --- | --- | --- |
@@ -170,20 +237,57 @@ El [informe final](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment
 | Líder Técnico | Brayan David García Vera | Aceptado con limitaciones | 03/12/2026 |
 | Responsable QA | Santiago Patiño | Aceptado con limitaciones | 03/12/2026 |
 
-Registro nominal de conformidad con limitaciones, según la autorización del líder en [#128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732) y la confirmación de aceptación de QA comunicada por el líder. No corresponde a firmas manuscritas ni certifica el cumplimiento total de los criterios de aceptación.
+El [PR #141](https://github.com/brayan11-ga/Acadex/pull/141) dejó constancia nominal de la aceptación con limitaciones. El registro se basa en la autorización del líder y en la aceptación de QA comunicada por él. Las fechas corresponden al registro nominal. No se aportaron firmas manuscritas. El cierre de #128 se registró tras integrar los PR #140 y #141. [Autorización en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732) · [Cierre de la intervención](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7396609647)
 
-### Índice de anexos y evidencias
+## Anexos
 
-Los anexos enlazan los procedimientos de operación y las evidencias de preparación, ejecución y seguimiento.
+### A. Matriz breve de riesgos
 
-| Anexo | Documentación |
+| Riesgo | Control previsto o propuesto | Evidencia o estado |
+| --- | --- | --- |
+| Inconsistencia entre PostgreSQL y los adjuntos | Suspender escrituras antes de copiar y conciliar registros y objetos antes de una recuperación. | El respaldo de corte publicó el paquete y verificó sus archivos. La restauración completa en producción queda sin acreditar. |
+| Publicación de versiones distintas o despliegues competidores | Verificar el SHA de ambos proveedores y comprobar los automatismos antes del corte. | El CD registró un solo SHA para Render y Pages. |
+| Reapertura con fallos críticos | Verificar sondas y flujos críticos. Mantener disponible un destino compatible de rollback. | El Smoke de lectura aprobó. Sigue faltando el detalle de todos los casos de AC-01. |
+| Fallos breves o errores HTTP sin medir | Conservar registros del intervalo exacto y aumentar la resolución de la observación en futuras implantaciones. | AC-02 y AC-04 quedaron sin acreditar. |
+| Demora al crear tareas con PDF | Medir la petición combinada y la subida aislada con tamaños y carga registrados. | Las tres muestras con PDF superaron los 2 segundos. Seguimiento en #131. |
+
+### B. Plan de comunicación
+
+El plan original contemplaba el canal interno del equipo, el registro en el repositorio y la página de mantenimiento. Para los avisos directos a usuarios, el registro del canal y del envío queda por documentar.
+
+| Momento | Responsable y destinatario | Mensaje previsto | Evidencia del 03/12/2026 |
+| --- | --- | --- | --- |
+| Antes del corte | Soporte a usuarios. Líder de Proyecto al equipo. | Horario, impacto del mantenimiento y canal de soporte. | #128 conserva la programación interna. Falta constancia específica del envío a usuarios. |
+| Durante la intervención | DevOps y DBA al equipo. Soporte a usuarios. | Suspensión de escrituras, respaldo, estado del CD y aviso durante el mantenimiento. | La suspensión, el respaldo y el CD constan en #128 y en Actions. La guía documenta la página de mantenimiento. Falta evidencia específica de la comunicación a usuarios durante el corte. |
+| Reapertura y cierre | Líder de Proyecto y DevOps al equipo. Soporte a usuarios. | Hora de reapertura, estado del servicio, resultado y limitaciones de la versión. | El operador registró T0 en #128. La release y el cierre son públicos. Falta constancia de un aviso directo de reapertura o cierre a usuarios. |
+
+### C. Glosario técnico
+
+| Término | Significado en este plan |
 | --- | --- |
-| A. Arquitectura e implantación histórica | [Arquitectura](arquitectura.md) · [Servicios y registro de despliegues](despliegue-nube.md#registro-de-despliegues) · [Historial de la implantación inicial](https://github.com/brayan11-ga/Acadex/commits/main/?since=2026-10-12&until=2026-10-13) |
-| B. Mantenimiento y despliegue | [Modo de mantenimiento](modo-mantenimiento.md) · [CD coordinado](cd-coordinado.md) · [Validación de proveedores](cd-coordinado.md#validar-sin-desplegar) |
-| C. Datos y recuperación | [Migraciones y TLS](DESPLIEGUE_ALEMBIC.md) · [Respaldo y restauración real](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
-| D. Reversión de software | [Ensayo de rollback](despliegue-nube.md#rollback-de-software) · [Identificación y verificación de versiones de retorno](despliegue-nube.md#verificación-previa-del-retorno) |
-| E. Calidad y monitoreo | [Pruebas y evidencias](calidad-y-pruebas.md#evidencias-transferidas) · [Rendimiento](rendimiento.md) · [Monitoreo y medición HTTP](despliegue-nube.md#monitoreo) |
-| F. Alcance y calidad pendiente | [Matriz de requisitos](matriz-alcance-v0.1.0.md) · [Informe de cobertura](cobertura-v0.1.0.md) · [Registro de alcance](https://github.com/brayan11-ga/Acadex/issues/32) · [Registro de cobertura](https://github.com/brayan11-ga/Acadex/issues/36) · [Revisión documental](https://github.com/brayan11-ga/Acadex/pull/129) |
-| G. Registro de intervención y conformidad | [Registro de la intervención](https://github.com/brayan11-ga/Acadex/issues/128) · [Firmas](#firmas-de-conformidad) |
+| SENA / ADSO | Servicio Nacional de Aprendizaje / Análisis y Desarrollo de Software. |
+| API / frontend / backend | Interfaz de programación que expone operaciones, interfaz web de usuario y servicio que procesa las operaciones, respectivamente. |
+| CI / CD | Integración continua y despliegue continuo. En Acadex, CI comprueba la revisión y el CD coordinado de producción se inicia manualmente. |
+| DBA / QA / DevOps | Administrador de base de datos, responsable de aseguramiento de calidad y función técnica que prepara y opera la entrega. |
+| PR / commit / SHA / tag / RC | Solicitud de integración, revisión registrada, identificador de esa revisión, etiqueta de versión y candidata a liberación. SHA-256 identifica la huella usada para verificar archivos del respaldo. |
+| RF / RNF | Requisito funcional y requisito no funcional. Un RNF fija, por ejemplo, un umbral de tiempo de respuesta o disponibilidad. |
+| COL / UTC / T0 | Hora de Colombia, tiempo universal coordinado y momento real de reapertura pública. |
+| DNS / HTTP / HTTPS | Sistema de nombres de dominio, protocolo de transferencia web y versión protegida por TLS. |
+| TLS / CORS | Protocolo de seguridad de transporte y mecanismo que regula el acceso del navegador entre orígenes. |
+| GET / HEAD y sonda | Métodos de consulta HTTP con y sin cuerpo de respuesta, respectivamente. Una sonda consulta un endpoint para medir la salud del servicio. |
+| Smoke / Alembic | Prueba de humo de flujos esenciales y herramienta que versiona el esquema de PostgreSQL. |
+| Storage / R2 / `_SUCCESS` | Almacenamiento de adjuntos de Supabase, almacenamiento de respaldos de Cloudflare y marcador de que terminó la carga del respaldo. |
+| RPO / RTO / rollback | Objetivo del punto de recuperación, objetivo del tiempo de recuperación y reversión a una versión anterior. |
+| PDF / ms | Formato de documento portátil y milisegundos. |
 
-Los resultados de laboratorio, las evidencias históricas y los registros de verificación conservan su fecha y entorno originales. El expediente de continuidad contiene las capturas e informes identificados en su índice de evidencias. El registro de intervención reúne los datos efectivos de la nueva publicación y su aceptación.
+### D. Índice de evidencias
+
+| Tema | Referencias |
+| --- | --- |
+| Arquitectura e inicio de operación | [Arquitectura](arquitectura.md) · [Servicios y registro de despliegues](despliegue-nube.md#registro-de-despliegues) · [Historial del 12/10/2026](https://github.com/brayan11-ga/Acadex/commits/main/?since=2026-10-12&until=2026-10-13) |
+| Preparación y proveedores | [Modo de mantenimiento](modo-mantenimiento.md) · [CD coordinado](cd-coordinado.md) · [Validación previa de proveedores](cd-coordinado.md#validar-sin-desplegar) |
+| Ejecución de v0.1.0 | [Issue #128](https://github.com/brayan11-ga/Acadex/issues/128) · [CI 47138016933](https://github.com/brayan11-ga/Acadex/actions/runs/47138016933) · [Respaldo 47171924375](https://github.com/brayan11-ga/Acadex/actions/runs/47171924375) · [CD 47172468522 y artefactos](https://github.com/brayan11-ga/Acadex/actions/runs/47172468522) · [Release v0.1.0](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0) |
+| Datos y retorno | [Migraciones y TLS](DESPLIEGUE_ALEMBIC.md) · [Respaldo de corte](respaldo-y-restauracion.md#respaldo-de-corte-de-v010) · [Ensayo con el paquete real de R2](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) · [Ensayo de rollback](despliegue-nube.md#rollback-de-software) |
+| Aceptación y mediciones | [Informe final del operador](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391461916) · [Pruebas y evidencias](calidad-y-pruebas.md#evidencias-transferidas) · [Monitoreo](despliegue-nube.md#monitoreo) · [RNF-001](RNF/RNF-001.md) · [RNF-009](RNF/RNF-009.md) |
+| Alcance y cobertura | [Matriz de alcance](matriz-alcance-v0.1.0.md) · [Informe de cobertura](cobertura-v0.1.0.md) · [Comparación de la candidata auditada con la publicada](https://github.com/brayan11-ga/Acadex/compare/2d962f631df57543a1374b45d123f1b15fe19950...a34067c1b45c471c4ec2e28bd080e2102fc1dbe1) · [Revisión de alcance y cobertura en #129](https://github.com/brayan11-ga/Acadex/pull/129) |
+| Cierre documental y conformidad | [PR #140](https://github.com/brayan11-ga/Acadex/pull/140) · [PR #141](https://github.com/brayan11-ga/Acadex/pull/141) · [Registro de conformidad](#7-registro-de-conformidad) |
