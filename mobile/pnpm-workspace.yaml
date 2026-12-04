@@ -1,0 +1,2 @@
+patchedDependencies:
+  metro@0.88.1: patches/metro@0.88.1.patch

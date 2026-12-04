@@ -6,6 +6,8 @@ Acadex ayuda a organizar tareas académicas individuales y grupales. Incluye cue
 
 La interfaz usa React, TypeScript, Vite y Redux Toolkit. La API usa Python, FastAPI, SQLAlchemy y Pydantic; el esquema de PostgreSQL se mantiene con Alembic. Las pruebas usan Vitest y pytest.
 
+Acadex también cuenta con un [cliente para Android y web](mobile/README.md) para registrarse, iniciar sesión y consultar el panel y el perfil.
+
 ## 1. Clona el repositorio
 
 Necesitas Git. Desde la carpeta donde guardas tus proyectos:
@@ -113,6 +115,7 @@ La suite backend anterior omite las pruebas que requieren PostgreSQL aislado. Pa
 ## Dónde seguir
 
 - [Colaborar](CONTRIBUTING.md): issue, tablero, rama, commits, PR y revisión.
+- [Acadex Mobile](mobile/README.md) — configuración, ejecución y pruebas del cliente Expo.
 - [Índice de documentación](docs/README.md): responsabilidad de cada documento.
 - [Arquitectura](docs/arquitectura.md): componentes y flujos.
 - [Base de datos](database/README.md): migraciones, administración local y archivos históricos.

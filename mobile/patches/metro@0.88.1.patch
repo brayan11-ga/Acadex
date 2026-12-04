@@ -1,0 +1,43 @@
+diff --git a/src/HmrServer.js b/src/HmrServer.js
+index a1ebc74353dd662e0a8e6cc5db190cb4874a89b5..349b035963a5a89d0f1b0e472c0418cad95957ce 100644
+--- a/src/HmrServer.js
++++ b/src/HmrServer.js
+@@ -266,18 +266,27 @@ class HmrServer {
+       }),
+     );
+     const sendFns = [...group.clients].map((client) => client.sendFn);
+-    send(sendFns, {
+-      type: "update-start",
+-      body: options,
+-    });
+     const message = await this._prepareMessage(group, options, changeEvent);
+-    send(sendFns, message);
+-    send(sendFns, {
+-      type: "update-done",
+-      body: {
+-        changeId: changeEvent?.changeId,
+-      },
+-    });
++    // File notifications can yield no changes to this client's bundle.
++    const hasUpdate =
++      options.isInitialUpdate ||
++      message.type !== "update" ||
++      message.body.added.length > 0 ||
++      message.body.modified.length > 0 ||
++      message.body.deleted.length > 0;
++    if (hasUpdate) {
++      send(sendFns, {
++        type: "update-start",
++        body: options,
++      });
++      send(sendFns, message);
++      send(sendFns, {
++        type: "update-done",
++        body: {
++          changeId: changeEvent?.changeId,
++        },
++      });
++    }
+     log({
+       ...createActionEndEntry(processingHmrChange),
+       outdated_modules:
