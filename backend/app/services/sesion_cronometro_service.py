@@ -210,7 +210,7 @@ def finalizar_sesion(db: Session, id_sesion: int, id_usuario: int) -> SesionCron
 def reiniciar_sesiones_tarea(db: Session, id_usuario: int, id_tarea: int) -> None:
     """Borra todo el tiempo guardado del usuario en la tarea (Reiniciar real)."""
     tarea=tarea_service.verificar_permiso_tarea(db, id_tarea, id_usuario, "cronometro")
-    if historial_tarea_repository.usuario_ya_completo(db, id_tarea, id_usuario):
+    if tarea.id_grupo is not None and historial_tarea_repository.usuario_ya_completo(db, id_tarea, id_usuario):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
