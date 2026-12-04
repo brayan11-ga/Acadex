@@ -244,7 +244,11 @@ El 02/12/2026 COL se ensayó el paquete de la ejecución `46811126827` en el equ
 | RTO de 4 h | El ensayo local completo tomó aproximadamente 7 min 9 s, desde las 02:48:50 hasta las 02:55:59 UTC del 03/12, incluido el reintento por el lanzador de PostgreSQL. La medición comienza con el paquete ya descargado y termina con la API aislada verificada. Quedan fuera la descarga desde R2 y la recuperación del servicio público. |
 | RPO de 24 h | El paquete tenía aproximadamente 22 h 12 min al iniciar la validación local, según la hora de preparación del prefijo. La edad se compara con el objetivo como referencia del ensayo. El RPO ante un incidente depende del punto recuperable y de la hora real de interrupción. |
 
-Al terminar se detuvo PostgreSQL y se retiraron la instancia, los objetos restaurados y el servidor local. PR-02 queda verificado para este paquete y este alcance. El respaldo de corte de la candidata requiere su propia comprobación durante la ventana. [Plan de implantación](plan-implantacion.md#3-prerrequisitos-y-checklist-previo)
+Al terminar se detuvo PostgreSQL y se retiraron la instancia, los objetos restaurados y el servidor local. El resultado de recuperación de PR-02 corresponde al paquete `46811126827`.
+
+### Respaldo de corte de v0.1.0
+
+El [respaldo manual 47171924375](https://github.com/brayan11-ga/Acadex/actions/runs/47171924375) se ejecutó después de la suspensión de escrituras del 03/12/2026 a las 13:15:33 COL. El workflow publicó el paquete y `_SUCCESS` en R2. El operador registró nueve adjuntos, cero diferencias y diez archivos verificados mediante SHA-256. El CD usó este respaldo como punto de recuperación y la intervención terminó sin rollback. [Registro del respaldo en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387925813) · [Registro de ejecución](plan-implantacion.md#ejecución-del-03122026)
 
 ## Traslado a otra instancia
 
