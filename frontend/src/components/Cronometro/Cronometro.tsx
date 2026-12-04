@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useCronometro } from '../../hooks/useCronometro';
-import { PixelHourglass } from '../cronometro/PixelHourglass';
+import { PixelHourglass } from '../../components/Cronometro/PixelHourglass';
 import '../../styles/Cronometro.css';
 
 interface CronometroProps {

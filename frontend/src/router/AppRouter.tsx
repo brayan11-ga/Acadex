@@ -13,11 +13,13 @@ import { Estadisticas } from "../pages/Estadisticas";
 import { Calendario } from "../pages/Calendario";
 import Grupos from "../pages/Grupos";
 import TareasGrupoPage from "../pages/TareasGrupoPage";
+import DetalleTareaGrupoPage from "../pages/DetalleTareaGrupoPage";
 import GrupoIntegrantesPage from "../pages/GrupoIntegrantesPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { RutaAdmin } from "./RutaAdmin";
 import LegalInformation from "../pages/LegalInformation";
 import OlvideContrasena from "../pages/OlvideContrasena";
+import { DetalleCategoriaPage } from "../pages/DetalleCategoriaPage";
 import RestablecerContrasena from "../pages/RestablecerContrasena";
 
 function AppRouter() {
@@ -40,8 +42,13 @@ function AppRouter() {
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/calendario" element={<Calendario />} />
           <Route path="/estadisticas" element={<Estadisticas />} />
+          <Route path="/estadisticas/categoria/:idCategoria" element={<DetalleCategoriaPage />} />
           <Route path="/grupos" element={<Grupos />} />
           <Route path="/grupos/:idGrupo/tareas" element={<TareasGrupoPage />} />
+          <Route
+            path="/grupos/:idGrupo/tareas/:idTarea"
+            element={<DetalleTareaGrupoPage />}
+          />
           <Route path="/grupos/:idGrupo" element={<GrupoIntegrantesPage />} />
           <Route path="/grupos/:idGrupo/lider" element={<Lider />} />
         </Route>

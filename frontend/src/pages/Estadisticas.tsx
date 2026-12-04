@@ -2,17 +2,21 @@
 import React, { useEffect, useState } from 'react';
 import { obtenerEstadisticas } from '../services/estadisticasService';
 import type { ResumenEstadisticas } from '../types/estadisticas';
-import { WeeklyGoalCard } from '../components/estadisticas/WeeklyGoalCard';
-import { RendimientoCategorias } from '../components/estadisticas/RendimientoCategorias';
+import {EstadisticasGrupal} from '../components/estadisticas/EstadisticasGrupal';
+import { MetaSemanalTira } from '../components/estadisticas/MetaSemanalTira'; 
+import { TablaCategorias } from '../components/estadisticas/TablaCategorias' 
 import { StatisticsPageLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
 
 // Importamos los estilos independientes
 import '../styles/estadisticas.css';
 
+type Vista= 'individual' | 'grupal'
+
 export const Estadisticas: React.FC = () => {
   const [data, setData] = useState<ResumenEstadisticas | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [vista, setVista]=useState<Vista>('individual');
 
   useEffect(() => {
     obtenerEstadisticas()
@@ -42,16 +46,31 @@ export const Estadisticas: React.FC = () => {
   return (
     <div className="stats-page">
       <header className="stats-header">
-        <h1>Estadísticas de Acadex</h1>
-        <p>Analítica de rendimiento para Acadex esta semana.</p>
+        <h1>Estadísticas</h1>
+        <div className="stats-tabs" role="tablist" aria-label="Tipo de estadísticas">
+          {(['individual', 'grupal'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={vista === v}
+              className={`stats-tab${vista === v ? ' stats-tab--activa' : ''}`}
+              onClick={() => setVista(v)}
+            >
+              {v === 'individual' ? 'Individual' : 'Grupal'}
+            </button>
+          ))}
+        </div>
       </header>
 
-      <div className="stats-grid-top">
-        <WeeklyGoalCard data={data.meta_semanal} />
-      </div>
-      
-      <RendimientoCategorias categorias={data.categorias}/>
-
+      {vista === 'individual' ? (
+        <>
+          <MetaSemanalTira data={data.meta_semanal} />
+          <TablaCategorias categorias={data.categorias} />
+        </>
+      ) : (
+        <EstadisticasGrupal />
+      )}
     </div>
   );
 };

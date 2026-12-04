@@ -10,6 +10,8 @@ import {
   type TareaBackend,
 } from "../services/tareas";
 import { listarCategorias, type Categoria } from "../services/categorias";
+import { useModoVista } from "./useModoVista";
+
 
 export const useTareas = (refreshKey: number) => {
   const [tareas, setTareas] = useState<TareaBackend[]>([]);
@@ -20,13 +22,14 @@ export const useTareas = (refreshKey: number) => {
   const [tareaAEliminar, setTareaAEliminar] = useState<number | null>(null);
   
   // Estados de vista y filtros
+  // Estados de vista y filtros
   const [rendimiento, setRendimiento] = useState<RendimientoCategoria[]>([]);
   const [filtroActivo, setFiltroActivo] = useState<string>("todas");
-  const [modoVista, setModoVista] = useState<"lista" | "cuadricula">("lista");
+  const [modoVista, setModoVista] = useModoVista("acadex:vista-tareas");
   const [paginaActual, setPaginaActual] = useState<number>(1);
-  const categoriasPorPagina =modoVista==="cuadricula"?6:3;
+  const categoriasPorPagina = modoVista === "cuadricula" ? 6 : 3;
 
-  useEffect(()=>{
+  useEffect(() => {
     setPaginaActual(1);
   }, [filtroActivo, tareas.length, modoVista]);
 
@@ -60,11 +63,15 @@ export const useTareas = (refreshKey: number) => {
   const formatearFecha = (iso: string) =>
     new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-  const tareasPendientes = tareas.filter((t) => t.estado !== "Completada").length;
+  const esVencida = (t:TareaBackend) => t.estado !== "Completada" && t.vencida;
+  
+  const tareasVencidas = tareas.filter(esVencida).length;
+  const tareasPendientes =tareas.filter((t)=>t.estado !=="Completada" && !t.vencida).length;
 
   const tareasFiltradas = tareas.filter((tarea) => {
     if (filtroActivo === "alta") return tarea.dificultad_estimada >= 4;
     if (filtroActivo === "activas") return tarea.estado !== "Completada";
+    if (filtroActivo === "vencidas") return esVencida(tarea);
     if (filtroActivo === "completadas") return tarea.estado === "Completada";
     return true;
   });
@@ -113,15 +120,34 @@ const cancelarEliminar = () => {
   setTareaAEliminar(null); // Solo cierra el modal
 };
 
-  const manejarCambiarEstado = async (tarea: TareaBackend) => {
-    const nuevoEstado = tarea.estado === "Completada" ? "Pendiente" : "Completada";
-    try {
-      const tareaActualizada = await actualizarTarea(tarea.id_tarea, { estado: nuevoEstado });
-      setTareas((actuales) => actuales.map((t) => (t.id_tarea === tarea.id_tarea ? tareaActualizada : t)));
-    } catch {
-      setError("No se pudo actualizar el estado de la tarea");
+  const [tareaVencidaPorCompletar, setTareaVencidaPorCompletar]=useState<TareaBackend | null>(null);
+
+  const aplicarCambioEstado =async(tarea:TareaBackend) =>{
+    const nuevoEstado= tarea.estado ==="Completada"?"Pendiente": "Completada";
+    try{
+      const tareaActualizada = await actualizarTarea(tarea.id_tarea, {estado:nuevoEstado});
+      setTareas((actuales)=> actuales.map((t)=>(t.id_tarea === tarea.id_tarea ? tareaActualizada: t)));
+    } catch{
+      setError("No se pudo actualizar el estado de la tarea")
     }
   };
+
+  const manejarCambiarEstado = async (tarea: TareaBackend) => {
+    if (esVencida(tarea)){
+      setTareaVencidaPorCompletar(tarea);
+    return; 
+    }
+    await aplicarCambioEstado(tarea);
+  };
+
+  const confirmarCompletarVencida = async()=>{
+    if (!tareaVencidaPorCompletar) return;
+    const tarea = tareaVencidaPorCompletar;
+    setTareaVencidaPorCompletar(null);
+    await aplicarCambioEstado(tarea);
+  };
+
+  const cancelarCompletarVencida =()=> setTareaVencidaPorCompletar(null);
 
   const manejarVerDetalles = async (id: number) => {
     try {
@@ -140,6 +166,7 @@ const cancelarEliminar = () => {
     totalTareas: tareas.length,
     totalTareasFiltradas: tareasFiltradas.length,
     nombreCategoria, formatearFecha, manejarCambiarEstado, manejarVerDetalles,
+    tareasVencidas, tareaVencidaPorCompletar, confirmarCompletarVencida, cancelarCompletarVencida,
     tareaAEliminar, solicitarEliminar, confirmarEliminar, cancelarEliminar
   };
 };

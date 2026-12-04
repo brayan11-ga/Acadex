@@ -1,3 +1,4 @@
+# estadistica_service.py
 from sqlalchemy.orm import Session
 from app.models.perfil import Perfil
 from app.models.estadistica_categoria import EstadisticaCategoria
@@ -52,6 +53,7 @@ def recalcular_estadistica_categoria(
         .filter(
             HistorialTarea.id_usuario == id_usuario,
             Tarea.id_categoria == id_categoria,
+            HistorialTarea.id_grupo.is_(None),
         )
         .first()
     )

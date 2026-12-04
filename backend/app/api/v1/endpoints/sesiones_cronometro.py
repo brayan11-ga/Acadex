@@ -30,6 +30,14 @@ def finalizar_sesion(
 ):
     return service.finalizar_sesion(db, id_sesion, usuario_actual.id_usuario)
 
+@router.delete("/{id_sesion}/descartar", status_code=status.HTTP_204_NO_CONTENT)
+def descartar_sesion(
+    id_sesion: int,
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(get_usuario_actual),
+):
+    service.descartar_sesion(db, id_sesion, usuario_actual.id_usuario)
+
 @router.get("/usuario/{id_usuario}", response_model=list[SesionCronometroOut])
 def listar_sesiones(
     id_usuario: int,
@@ -38,6 +46,14 @@ def listar_sesiones(
 ):
     return service.listar_sesiones_usuario(db, id_usuario, usuario_actual.id_usuario)
 
+
+@router.delete("/tarea/{id_tarea}/reiniciar", status_code=status.HTTP_204_NO_CONTENT)
+def reiniciar_sesiones_tarea(
+    id_tarea: int,
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(get_usuario_actual),
+):
+    service.reiniciar_sesiones_tarea(db, usuario_actual.id_usuario, id_tarea)
 @router.patch("/{id_sesion}/pausar", response_model=SesionCronometroOut)
 def pausar_sesion(
     id_sesion:int,

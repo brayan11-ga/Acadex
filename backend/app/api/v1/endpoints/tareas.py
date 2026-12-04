@@ -4,11 +4,14 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from app.schemas.archivo import ArchivoResponse
 from app.services import archivo_service
-from app.schemas.tarea import CompletarTareaRequest, IntegranteAsignadoResponse
+from app.schemas.tarea import (
+    CompletarTareaRequest,
+    IntegranteAsignadoResponse,
+    ReasignarAsignadosRequest,
+)
 
 from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
-
 from app.dependencies.db import get_db
 from app.dependencies.auth import get_usuario_actual
 from app.models.usuario import Usuario
@@ -120,6 +123,17 @@ def completar_parte_tarea(
 ):
     return tarea_service.completar_parte_tarea(
         db, id_tarea, datos.dificultad_real, usuario_actual.id_usuario
+    )
+
+
+@router.post("/{id_tarea}/reabrir", response_model=TareaResponse)
+def reabrir_tarea(
+    id_tarea: int,
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(get_usuario_actual),
+):
+    return tarea_service.reabrir_tarea_grupal(
+        db, id_tarea, usuario_actual.id_usuario
     )
 
 
@@ -249,3 +263,15 @@ def listar_asignados(
     usuario_actual: Usuario = Depends(get_usuario_actual),
 ):
     return tarea_service.listar_asignados_de_tarea(db, id_tarea, usuario_actual.id_usuario)
+
+
+@router.put("/{id_tarea}/asignados", response_model=TareaResponse)
+def reasignar_asignados(
+    id_tarea: int,
+    datos: ReasignarAsignadosRequest,
+    db: Session = Depends(get_db),
+    usuario_actual: Usuario = Depends(get_usuario_actual),
+):
+    return tarea_service.reasignar_asignados_tarea(
+        db, id_tarea, datos.ids_usuarios, usuario_actual.id_usuario
+    )

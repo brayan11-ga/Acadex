@@ -1,8 +1,7 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, model_validator, Field
+from pydantic import BaseModel, ConfigDict, model_validator, Field, computed_field
 from typing import List
-
 from app.config.settings import (
     MAX_ARCHIVOS_POR_TAREA,
     MAX_ARCHIVOS_POR_TAREA_DEFECTO,
@@ -12,8 +11,8 @@ class TareaBase(BaseModel):
     nombre: str
     descripcion: Optional[str] = None
     fecha_entrega: datetime
-    dificultad_estimada: int
-    tiempo_estimado: int
+    dificultad_estimada: int = Field(..., ge=1, le=5)
+    tiempo_estimado: int = Field(..., gt=0)
     prioridad: Optional[int] = None
     id_categoria: int
 
@@ -51,8 +50,8 @@ class TareaUpdate(BaseModel):
     descripcion: Optional[str] = None
     fecha_entrega: Optional[datetime] = None
     estado: Optional[str] = None
-    dificultad_estimada: Optional[int] = None
-    tiempo_estimado: Optional[int] = None
+    dificultad_estimada: Optional[int] = Field(default=None, ge=1, le=5)
+    tiempo_estimado: Optional[int] = Field(default=None, gt=0)
     prioridad: Optional[int] = None
     id_categoria: Optional[int] = None
     max_archivos: Optional[int] = Field(default=None, ge=1)
@@ -69,12 +68,19 @@ class TareaResponse(TareaBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+    @computed_field
+    @property
+    def vencida(self)-> bool:
+        if (self.estado or"").lower()=="completada":
+            return False
+        return self.fecha_entrega < datetime.now(self.fecha_entrega.tzinfo)
+
 class TareaGrupalCreate(BaseModel):
     nombre: str
     descripcion: Optional[str] = None
     fecha_entrega: datetime
-    dificultad_estimada: int
-    tiempo_estimado: int
+    dificultad_estimada: int = Field(..., ge=1, le=5)
+    tiempo_estimado: int = Field(..., gt=0)
     id_categoria: int
     ids_usuarios: List[int] = Field(default_factory=list)
     max_archivos: int = Field(
@@ -83,6 +89,11 @@ class TareaGrupalCreate(BaseModel):
 
 class CompletarTareaRequest(BaseModel):
     dificultad_real: int = Field(..., ge=1, le=5)
+
+class ReasignarAsignadosRequest(BaseModel):
+    # La lista es el conjunto completo nuevo; el service valida vacía/repetidos
+    # para devolver 400 con el mensaje de negocio, no 422.
+    ids_usuarios: List[int] = Field(default_factory=list)
 
 class IntegranteAsignadoResponse(BaseModel):
     id_usuario: int
