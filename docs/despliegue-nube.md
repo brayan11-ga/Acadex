@@ -21,7 +21,7 @@ Para reproducir el alta, registra los IDs de despliegue, la rama y los parámetr
 
 ## Preparar la entrega
 
-El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable y la revisión Alembic objetivo. Para la propuesta `v0.1.0`, registra el tag candidato `v0.1.0-rc.1` y la ventana ratificada en [#128](https://github.com/brayan11-ga/Acadex/issues/128). Confirma los accesos por rol y los [controles previos](plan-implantacion.md#3-prerrequisitos-y-checklist-previo). Para un ensayo, usa una máquina y datos sintéticos independientes. [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo)
+El responsable de entrega registra el commit aprobado para ambos servicios, el commit anterior recuperable y la revisión Alembic objetivo. El tag candidato y la ventana de la intervención de `v0.1.0` constan en [#128](https://github.com/brayan11-ga/Acadex/issues/128). Confirma los accesos por rol y los [controles previos](plan-implantacion.md#3-prerrequisitos-y-checklist-previo). Para un ensayo, usa una máquina y datos sintéticos independientes. [Requisitos del ensayo](calidad-y-pruebas.md#requisitos-y-capacidad-del-ensayo)
 
 Antes de una nueva publicación, registra el SHA (identificador del commit) y el ID de despliegue por proveedor. Confirma el artefacto anterior recuperable.
 
@@ -60,6 +60,7 @@ Pages aloja la compilación de Vite. El operador registra el commit, el disparad
 | --- | --- |
 | 22/11/2026 · E01 | `345ee08` llegó a `main` por el PR #82. Aprobaron CI de frontend, backend y PostgreSQL aislado. Render quedó `Live`. [PR #82](https://github.com/brayan11-ga/Acadex/pull/82) |
 | 02/12/2026 | El operador confirmó `843925cc8864de0f3ada7dd4b31508aed67cdf1a` en Render Live (`dep-dc86l1k0916s73aqq6t0`) y Pages Production (`9640e0e2-47a0-4525-897b-c5fc81996761`). Render registra un despliegue manual a las 13:59:18 COL, de 35,5 s. El operador informó `20261115_01` en Supabase. [PR #114](https://github.com/brayan11-ga/Acadex/pull/114) · [Registro de Supabase](DESPLIEGUE_ALEMBIC.md#estado-informado-de-supabase) |
+| 03/12/2026 | El CD publicó `a34067c1b45c471c4ec2e28bd080e2102fc1dbe1` en Render (`dep-dc8r6h3rjlhs73faucl0`) y Pages (`ff8bf53c-8917-440a-8b12-18b69f233780`). Reapertura a las 13:30:24 COL, fin de observación a las 15:30:24 COL y sin rollback. [CD coordinado](https://github.com/brayan11-ga/Acadex/actions/runs/47172468522) · [Liberación preliminar](https://github.com/brayan11-ga/Acadex/releases/tag/v0.1.0) |
 
 Las capturas de despliegue y del ensayo de mantenimiento están en `Implantacion/Despliegues/` e `Implantacion/Mantenimiento/` del expediente `Acadex-Continuidad-2026-12-02`. Se documentó el aviso en `/panel` y el retorno al panel en Brave. Para atribuir un SHA al Smoke de las 10:20:01 COL, falta cotejar qué versiones servían Pages y Render en ese momento. [Resultados de Smoke](calidad-y-pruebas.md#evidencias-transferidas)
 

@@ -1,6 +1,6 @@
-# Cobertura para la propuesta Acadex v0.1.0
+# Cobertura previa a la liberación de Acadex v0.1.0
 
-Medición del 03/12/2026 en `2d962f631df57543a1374b45d123f1b15fe19950`, rama `codex/32-36-preparacion-v1.0.0`. Seguimiento en [#36](https://github.com/brayan11-ga/Acadex/issues/36) y [#128](https://github.com/brayan11-ga/Acadex/issues/128). La propuesta `v0.1.0` queda pendiente de ratificación. La medición conserva el SHA, las suites y el umbral de #36.
+Medición del 03/12/2026 en `2d962f631df57543a1374b45d123f1b15fe19950`, rama `codex/32-36-preparacion-v1.0.0`. La cobertura quedó registrada como limitación en la autorización de la liberación preliminar de `v0.1.0`. [Decisión en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732) · [Seguimiento en #36](https://github.com/brayan11-ga/Acadex/issues/36)
 
 **El objetivo del 60 % en módulos críticos sigue sin cumplirse.** El backend llega al 78,38 % global de líneas, pero estadísticas y prioridad queda en el 58,00 %. El frontend llega al 51,72 % global. Disponibilidad es su único módulo crítico por encima del umbral.
 

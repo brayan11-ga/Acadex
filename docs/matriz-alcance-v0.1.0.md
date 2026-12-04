@@ -1,6 +1,6 @@
 # Matriz de alcance de Acadex v0.1.0
 
-Candidata auditada: `2d962f631df57543a1374b45d123f1b15fe19950`, punta de `develop`. Seguimiento en [#32](https://github.com/brayan11-ga/Acadex/issues/32) y [#128](https://github.com/brayan11-ga/Acadex/issues/128). La propuesta `v0.1.0` es una primera versión de desarrollo de alcance limitado. El alcance y las exclusiones concretas quedan pendientes de ratificación del equipo. Las clasificaciones corresponden a la candidata auditada.
+Las clasificaciones corresponden a la candidata auditada `2d962f631df57543a1374b45d123f1b15fe19950`, punta de `develop` durante la evaluación. `v0.1.0` se publicó como primera versión de desarrollo de alcance limitado. La definición completa del alcance y sus exclusiones sigue en [#32](https://github.com/brayan11-ga/Acadex/issues/32). [Decisión en #128](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7391528732) · [Resultados de aceptación](plan-implantacion.md#resultados-de-aceptación)
 
 - **Verificado**. El código y la evidencia de pruebas o de un ensayo comparable sustentan el comportamiento principal y sus límites relevantes.
 - **Implementación parcial**. Hay una parte operativa, con una condición del requisito ausente o distinta en el código revisado.
