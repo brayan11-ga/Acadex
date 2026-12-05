@@ -1,6 +1,6 @@
 # Ruta: backend/app/services/tarea_service.py
 import logging
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import List, Optional
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
@@ -20,7 +20,7 @@ from app.models.usuario import Usuario
 from app.services import archivo_service
 from app.services import prioridad_service
 from app.services import dificultad_service
-from app.services import estadistica_service
+from app.services import estadistica_service, estadisticas_service
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ def _registrar_finalizacion_individual(db: Session, tarea:Tarea, id_usuario:int)
             id_tarea=tarea.id_tarea,
             id_usuario=id_usuario,
             id_grupo=None,
-            fechahora_fin=datetime.now(),
+            fechahora_fin=datetime.now(UTC).replace(tzinfo=None),
             tiempo_real=tiempo_real_seg,
             dificultad_real=dificultad_service.calcular_dificultad_real(tarea.dificultad_estimada, tarea.tiempo_estimado, tiempo_real_seg),
         )
@@ -40,6 +40,9 @@ def _registrar_finalizacion_individual(db: Session, tarea:Tarea, id_usuario:int)
     db.flush()
     estadistica_service.recalcular_estadistica_categoria(db, id_usuario, tarea.id_categoria, commit=False)
     prioridad_service.recalcular_pendientes(db, tarea.id_categoria, tarea.id_usuario, tarea.id_grupo)
+    if tiempo_real_seg > 0:
+        db.flush()
+        estadisticas_service.avisar_cambio_dificultad(db, id_usuario, tarea.id_categoria)
 
 def finalizar_tarea_individual(db:Session, tarea:Tarea, id_usuario:int)->None:
     if (tarea.estado or "").lower()=="completada":

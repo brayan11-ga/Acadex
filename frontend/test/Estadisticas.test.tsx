@@ -8,6 +8,12 @@ import { listarMisGrupos, obtenerIntegrantes } from '../src/services/grupos';
 import type { RendimientoCategoria } from '../src/types/estadisticas';
 import type { GrupoConRol } from '../src/types/grupo';
 
+vi.mock('chart.js/auto', () => ({
+  default: class {
+    destroy() {}
+  },
+}));
+
 vi.mock('../src/services/estadisticasService', () => ({
   obtenerEstadisticas: vi.fn(),
   obtenerProgresoGrupo: vi.fn(),
@@ -40,9 +46,10 @@ const categoria: RendimientoCategoria = {
   mejora_tiempo: null,
   variacion_tiempo_pct: null,
   recomendacion: 'sin_datos',
+  completadas_con_retraso: 0,
   vencidas_sin_completar: 0,
 };
-const meta = { porcentaje: 0, completadas: 0, total: 0, tendencia: 'estable' };
+const meta = { porcentaje: null, completadas: 0, total: 0, tendencia: null };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -73,6 +80,7 @@ test('mantiene la vista individual y deshabilita la grupal al confirmar cero gru
   expect(screen.getByRole('tab', { name: 'Individual' })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByRole('status')).toHaveTextContent('Aún no perteneces a ningún grupo');
   expect(screen.getByText(/Completa tareas con el cronómetro activo/)).toBeInTheDocument();
+  expect(screen.getByText(/— · No tienes tareas con entrega esta semana/)).toBeInTheDocument();
   expect(obtenerProgresoGrupo).not.toHaveBeenCalled();
 });
 
@@ -124,10 +132,42 @@ test('muestra guiones para historial insuficiente y conserva los valores de cate
   });
   abrirEstadisticas();
   const sinHistorial = await screen.findByRole('row', { name: /Matemáticas/ });
-  expect(within(sinHistorial).getAllByText('—')).toHaveLength(4);
+  expect(within(sinHistorial).getAllByText('—')).toHaveLength(3);
+  expect(within(sinHistorial).getByText(/0 con retraso/)).toBeInTheDocument();
+  expect(within(sinHistorial).getByText(/0 vencidas/)).toBeInTheDocument();
   expect(within(sinHistorial).getByText(/Faltan 1 tarea completada/)).toBeInTheDocument();
 
   const conHistorial = screen.getByRole('row', { name: /Física/ });
   expect(within(conHistorial).getByText('13 min')).toBeInTheDocument();
   expect(within(conHistorial).getByText(/0 vencidas/)).toBeInTheDocument();
+});
+
+test('muestra tendencia semanal y la serie cronológica en el diseño actual', async () => {
+  vi.mocked(listarMisGrupos).mockResolvedValue([]);
+  vi.mocked(obtenerEstadisticas).mockResolvedValue({
+    meta_semanal: {
+      porcentaje: 50, completadas: 1, total: 2, tendencia: 'Subió frente a la semana anterior.',
+    },
+    categorias: [{
+      ...categoria,
+      estado: 'eficiente',
+      total_tareas: 3,
+      mejora_tiempo: 'mejora',
+      variacion_tiempo_pct: -3.3,
+      serie_tiempos_min: [10, 10, 9.67],
+      recomendacion: 'subir',
+      completadas_con_retraso: 2,
+      vencidas_sin_completar: 1,
+    }],
+  });
+  abrirEstadisticas();
+
+  expect(await screen.findByText(/Subió frente a la semana anterior/)).toHaveTextContent('50 %');
+  const fila = screen.getByRole('row', { name: /Matemáticas/ });
+  expect(within(fila).getByText(/Más rápido/)).toBeInTheDocument();
+  expect(within(fila).getByRole('img', { name: /Tiempo por tarea, de la más antigua a la más reciente/ }))
+    .toBeInTheDocument();
+  expect(within(fila).getByText('Subir dificultad')).toBeInTheDocument();
+  expect(within(fila).getByText(/2 con retraso/)).toBeInTheDocument();
+  expect(within(fila).getByText(/1 vencida/)).toBeInTheDocument();
 });

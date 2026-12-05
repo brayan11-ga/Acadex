@@ -34,7 +34,10 @@ export function PanelNotificaciones() {
       {/* Botón de la campanita integrado al estilo del Topbar */}
       <button 
         className="btn-notificacion" 
-        onClick={() => setPanelAbierto(!panelAbierto)}
+        onClick={() => {
+          if (!panelAbierto && !cargando) dispatch(obtenerNotificaciones());
+          setPanelAbierto(!panelAbierto);
+        }}
         aria-label="Notificaciones"
         style={{ background: 'none', border: 'none', cursor: 'pointer', position: 'relative', fontSize: '1.2rem', padding: '4px' }}
       >

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models.historial_tarea import HistorialTarea
 from app.models.tarea import Tarea
+from app.repositories.historial_tarea_repository import ultimas_finalizaciones_individuales
 
 
 def _alcance_tarea(id_usuario, id_grupo):
@@ -16,39 +17,11 @@ def obtener_historial(db: Session, id_categoria, id_usuario, id_grupo, limite: i
     if id_grupo is not None:
         return _historial_grupal(db, id_categoria, id_grupo, limite)
 
-    # Una tarea reabierta puede tener varias finalizaciones. Cuenta su última medición.
-    historial = (
-        db.query(
-            Tarea.tiempo_estimado,
-            Tarea.dificultad_estimada,
-            HistorialTarea.tiempo_real,
-            HistorialTarea.dificultad_real,
-            HistorialTarea.fechahora_fin,
-            HistorialTarea.id_historial,
-            func.row_number().over(
-                partition_by=Tarea.id_tarea,
-                order_by=(HistorialTarea.fechahora_fin.desc(), HistorialTarea.id_historial.desc()),
-            ).label("orden"),
-        )
-        .join(Tarea, Tarea.id_tarea == HistorialTarea.id_tarea)
-        .filter(
-            Tarea.id_categoria == id_categoria,
-            HistorialTarea.tiempo_real > 0,
-            HistorialTarea.id_usuario == id_usuario,
-            HistorialTarea.id_grupo.is_(None),
-            *_alcance_tarea(id_usuario, None),
-            func.lower(Tarea.estado) == "completada",
-        )
-        .subquery()
-    )
+    historial = ultimas_finalizaciones_individuales(id_usuario, id_categoria=id_categoria, con_tiempo=True)
     filas = (
-        db.query(
-            historial.c.tiempo_estimado,
-            historial.c.dificultad_estimada,
-            historial.c.tiempo_real,
-            historial.c.dificultad_real,
-        )
-        .filter(historial.c.orden == 1)
+        db.query(Tarea.tiempo_estimado, Tarea.dificultad_estimada, HistorialTarea.tiempo_real, HistorialTarea.dificultad_real)
+        .join(HistorialTarea, HistorialTarea.id_tarea == Tarea.id_tarea)
+        .join(historial, historial.c.id_historial == HistorialTarea.id_historial)
         .order_by(historial.c.fechahora_fin.desc(), historial.c.id_historial.desc())
         .limit(limite)
         .all()
