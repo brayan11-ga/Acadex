@@ -3,8 +3,6 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
-  max-width: var(--container-width, 1180px);
-  margin: 0 auto;
   padding: clamp(20px, 4vw, 28px) 0 40px;
   box-sizing: border-box;
 }

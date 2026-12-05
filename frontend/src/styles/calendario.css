@@ -1,8 +1,6 @@
 /* Contenedor principal integrado al espacio de trabajo */
 .calendario-container {
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
   padding: 24px 0;
   box-sizing: border-box;
   color: var(--pixel-ink);

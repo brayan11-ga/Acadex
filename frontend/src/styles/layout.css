@@ -1,5 +1,10 @@
 /* src/styles/layout.css */
 
+:root {
+  /* Ancho máximo del contenido privado (igual en oscuro y claro) */
+  --ancho-contenido: 1200px;
+}
+
 .pixel-app {
   display: flex;
   min-height: 100vh;
@@ -311,6 +316,23 @@ html.light-mode .pixel-logo-moon {
   overflow-wrap: anywhere;
   box-sizing: border-box;
   /* Para que el contenido respire bien con el fondo del layout */
+}
+
+/* Fase 3b: contenedor común de las páginas privadas dentro de AppLayout.
+   Solo se aplica a las raíces listadas; Admin, Legal y las páginas
+   grupales (tareas-grupo, detalle-tarea-grupo) quedan fuera. */
+.pixel-content > :is(
+  .panel-contenedor,
+  .pixel-tareas-page,
+  .stats-page,
+  .calendario-container,
+  .groups-view,
+  .detail-view,
+  .pixel-perfil-main
+) {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
 }
 
 @media (width > 1024px) {
