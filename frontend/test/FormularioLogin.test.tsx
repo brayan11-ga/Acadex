@@ -47,6 +47,34 @@ describe('CP-2 - Inicio de sesión', () => {
     expect(screen.getByLabelText('Historial')).toHaveTextContent('REPLACE null');
   });
 
+  test('muestra y vuelve a ocultar la contraseña sin enviar el formulario', async () => {
+    const user = userEvent.setup();
+    vi.mocked(iniciarSesion).mockClear();
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <FormularioLogin />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const campo = screen.getByLabelText('Contraseña');
+    const control = screen.getByRole('button', { name: 'Mostrar contraseña' });
+    await user.type(campo, 'ClaveDePrueba');
+    expect(campo).toHaveAttribute('type', 'password');
+    expect(control).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(control);
+    expect(control).toHaveAccessibleName('Ocultar contraseña');
+    expect(control).toHaveAttribute('aria-pressed', 'true');
+    expect(campo).toHaveAttribute('type', 'text');
+
+    await user.keyboard('{Enter}');
+    expect(campo).toHaveAttribute('type', 'password');
+    expect(campo).toHaveValue('ClaveDePrueba');
+    expect(iniciarSesion).not.toHaveBeenCalled();
+  });
+
   test('debe iniciar sesión correctamente y redirigir al panel', async () => {
     const user = userEvent.setup();
 
