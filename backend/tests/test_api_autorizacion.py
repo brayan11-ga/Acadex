@@ -144,6 +144,7 @@ class AutenticacionRutasTests(unittest.TestCase):
             ("/api/v1/sesiones-cronometro/tarea/{id_tarea}/reiniciar", "DELETE"),
             ("/api/v1/sesiones-cronometro/usuario/{id_usuario}", "GET"),
             ("/api/v1/grupos/{id_grupo}/regenerar-codigo", "POST"),
+            ("/api/v1/grupos/{id_grupo}/transferir-liderazgo", "POST"),
         }
 
         def dependencias_anidadas(dependencia):

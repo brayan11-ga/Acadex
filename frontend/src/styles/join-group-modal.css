@@ -1,7 +1,7 @@
 /* frontend/src/styles/join-group-modal.css */
 .join-overlay {
   padding: var(--page-gutter);
-  background: rgba(5, 4, 15, 0.72);
+  background: var(--pixel-modal-overlay-grupo);
   backdrop-filter: blur(4px);
   animation: join-fade-in 0.15s ease-out;
 }
@@ -13,10 +13,10 @@
   max-height: calc(100dvh - 2 * var(--page-gutter));
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid rgba(139, 92, 246, 0.28);
+  border: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 28%, transparent);
   border-radius: 14px;
   background: var(--pixel-panel);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 60px var(--pixel-sombra-modal);
   color: var(--pixel-ink);
   animation: join-pop-in 0.18s ease-out;
 }
@@ -38,7 +38,7 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 .join-close:hover {
-  background: rgba(139, 92, 246, 0.15);
+  background: color-mix(in srgb, var(--pixel-grupo-violeta) 15%, transparent);
   color: var(--pixel-ink);
 }
 .join-title {
@@ -73,12 +73,12 @@
 .join-field-error {
   margin: 0;
   font-size: 0.85rem;
-  color: #f87171;
+  color: var(--pixel-peligro-texto-suave);
 }
 .join-code-input {
   width: 100%;
   padding: 0.85rem 1rem;
-  border: 1px solid rgba(139, 92, 246, 0.22);
+  border: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 22%, transparent);
   border-radius: 9px;
   background: var(--pixel-bg-end);
   color: var(--pixel-accent);
@@ -95,8 +95,8 @@
   letter-spacing: 6px;
 }
 .join-code-input:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+  border-color: var(--pixel-grupo-violeta);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pixel-grupo-violeta) 18%, transparent);
 }
 .join-actions {
   display: flex;
@@ -120,8 +120,8 @@
 }
 .join-btn-primary {
   background: var(--pixel-accent);
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+  color: var(--pixel-on-accent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--pixel-grupo-violeta) 35%, transparent);
 }
 .join-btn-primary:hover {
   background: var(--pixel-accent-strong);
@@ -134,10 +134,10 @@
 .join-btn-ghost {
   background: transparent;
   color: var(--pixel-ink-soft);
-  border-color: rgba(139, 92, 246, 0.25);
+  border-color: color-mix(in srgb, var(--pixel-grupo-violeta) 25%, transparent);
 }
 .join-btn-ghost:hover {
-  background: rgba(139, 92, 246, 0.12);
+  background: color-mix(in srgb, var(--pixel-grupo-violeta) 12%, transparent);
 }
 @keyframes join-fade-in {
   from { opacity: 0; }

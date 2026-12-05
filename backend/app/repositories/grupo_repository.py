@@ -12,6 +12,16 @@ def obtener_grupo_por_id(db: Session, id_grupo: int) -> Optional[Grupo]:
     return db.query(Grupo).filter(Grupo.id_grupo == id_grupo).first()
 
 
+def obtener_grupo_para_actualizar(db: Session, id_grupo: int) -> Optional[Grupo]:
+    """Bloquea la fila del grupo (FOR UPDATE) para serializar transferencias."""
+    return (
+        db.query(Grupo)
+        .filter(Grupo.id_grupo == id_grupo)
+        .with_for_update()
+        .first()
+    )
+
+
 def obtener_grupo_por_codigo(db: Session, codigo_acceso: str) -> Optional[Grupo]:
     return db.query(Grupo).filter(Grupo.codigo_acceso == codigo_acceso).first()
 
@@ -96,6 +106,15 @@ def agregar_integrante(
 def eliminar_integrante(db: Session, integrante: Integrante) -> None:
     db.delete(integrante)
     db.commit()
+
+
+def actualizar_rol_integrante(
+    db: Session, integrante: Integrante, rol: str
+) -> Integrante:
+    """Cambia el rol sin confirmar: el commit lo decide el servicio."""
+    integrante.rol = rol
+    db.flush()
+    return integrante
 
 
 def obtener_integrantes_de_grupo(db: Session, id_grupo: int) -> List[Tuple[Integrante, Usuario]]:

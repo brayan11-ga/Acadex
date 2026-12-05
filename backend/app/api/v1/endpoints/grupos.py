@@ -11,6 +11,7 @@ from app.schemas.grupo import (
     GrupoConRolResponse,
     GrupoJoinRequest,
     IntegranteResponse,
+    TransferirLiderazgoRequest,
 )
 from app.services import grupo_service
 from app.core.request_guard import limitar_solicitudes
@@ -114,3 +115,17 @@ def regenerar_codigo_acceso(
 ):
     grupo = grupo_service.regenerar_codigo_acceso(db, id_grupo)
     return grupo_service.serializar_grupo(grupo, incluir_codigo=True)
+
+
+@router.post("/{id_grupo}/transferir-liderazgo", response_model=GrupoResponse)
+def transferir_liderazgo(
+    id_grupo: int,
+    datos: TransferirLiderazgoRequest,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(requerir_lider_de_grupo),
+):
+    grupo = grupo_service.transferir_liderazgo(db, id_grupo, datos.id_usuario, usuario)
+    # Misma regla del GET: el líder anterior ya es miembro y no ve el código;
+    # un admin sí. Por eso no se fuerza incluir_codigo=True.
+    incluir_codigo = grupo_service.puede_ver_codigo(db, id_grupo, usuario)
+    return grupo_service.serializar_grupo(grupo, incluir_codigo=incluir_codigo)

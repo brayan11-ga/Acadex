@@ -47,8 +47,8 @@ export function PanelNotificaciones() {
             position: 'absolute',
             top: '0',
             right: '0',
-            background: '#ff4d4d',
-            color: 'white',
+            background: 'var(--pixel-peligro)',
+            color: 'var(--pixel-on-accent)',
             borderRadius: '50%',
             padding: '1px 5px',
             fontSize: '0.65rem',
@@ -71,7 +71,7 @@ export function PanelNotificaciones() {
           border: '2px solid var(--pixel-border-strong, #ccc)',
           padding: '14px',
           zIndex: 1100,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+          boxShadow: '0 8px 24px var(--pixel-sombra-media)'
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', borderBottom: '1px solid var(--pixel-border, #eee)', paddingBottom: '8px' }}>
             <span style={{ fontFamily: 'var(--pixel-font-display)', fontSize: '0.8rem', fontWeight: 'bold' }}>NOTIFICACIONES</span>
@@ -91,7 +91,7 @@ export function PanelNotificaciones() {
               <li key={notif.id_notificacion} style={{ 
                 padding: '10px 8px', 
                 borderBottom: '1px solid var(--pixel-border, #f0f0f0)',
-                backgroundColor: notif.estado ? 'transparent' : 'rgba(124, 92, 255, 0.05)'
+                backgroundColor: notif.estado ? 'transparent' : 'var(--pixel-notificacion-no-leida)'
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <strong style={{ fontSize: '0.85rem', color: 'var(--pixel-ink, #222)' }}>{notif.titulo}</strong>

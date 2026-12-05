@@ -28,6 +28,10 @@ class GrupoJoinRequest(BaseModel):
     codigo_acceso: str = Field(..., max_length=20)
 
 
+class TransferirLiderazgoRequest(BaseModel):
+    id_usuario: int
+
+
 class IntegranteResponse(BaseModel):
     id_integrante: int
     id_usuario: int

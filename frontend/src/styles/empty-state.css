@@ -58,8 +58,8 @@
 .empty-state--groups {
   min-height: 12rem;
   padding: 3rem 1rem;
-  border-color: rgba(139, 92, 246, 0.25);
-  background: rgba(20, 18, 31, 0.5);
+  border-color: var(--pixel-empty-grupos-borde);
+  background: var(--pixel-empty-grupos-fondo);
 }
 
 .empty-state--panel {

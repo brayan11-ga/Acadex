@@ -8,7 +8,7 @@
 
 /* Estilos existentes del modal de detalles de tarea. */
 .pixel-modal-overlay {
-  background-color: rgba(7, 12, 23, 0.85);
+  background-color: var(--pixel-modal-overlay);
   backdrop-filter: blur(4px);
 }
 
@@ -29,7 +29,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 0;
-  background-color: rgba(7, 12, 23, 0.85); /* Tono muy oscuro del tema Pixel */
+  background-color: var(--pixel-modal-overlay); /* Tono muy oscuro del tema Pixel */
   backdrop-filter: blur(4px);
 }
 
@@ -120,7 +120,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-  box-shadow: 0 0 0 1px var(--pixel-border), 0 8px 40px rgba(124, 92, 255, 0.08);
+  box-shadow: 0 0 0 1px var(--pixel-border), 0 8px 40px var(--pixel-panel-brillo);
 }
 
 .pixel-panel-header {
@@ -264,7 +264,7 @@
 .pixel-form-adjuntos-ia-boton.disponible {
   border-color: var(--pixel-accent);
   background: var(--pixel-accent);
-  color: #fff;
+  color: var(--pixel-on-accent);
   cursor: pointer;
 }
 
@@ -655,7 +655,7 @@
 
 .pixel-btn-crear-tarea {
   background: var(--pixel-accent);
-  color: white;
+  color: var(--pixel-on-accent);
   border: none;
   border-radius: var(--pixel-radius-sm);
   padding: 12px 28px;

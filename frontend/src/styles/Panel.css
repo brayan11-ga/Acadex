@@ -3,8 +3,6 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
-  max-width: var(--container-width, 1180px);
-  margin: 0 auto;
   padding: clamp(20px, 4vw, 28px) 0 40px;
   box-sizing: border-box;
 }
@@ -131,8 +129,8 @@
 
 .pixel-btn-outline-success {
   background-color: transparent;
-  color: #45e0a8;
-  border: 2px solid #45e0a8;
+  color: var(--pixel-completado);
+  border: 2px solid var(--pixel-completado);
   padding: 8px 16px;
   border-radius: 4px;
   font-weight: bold;
@@ -144,7 +142,7 @@
 }
 
 .pixel-btn-outline-success:hover {
-  background-color: rgba(69, 224, 168, 0.1);
+  background-color: var(--pixel-completado-fondo);
 }
 
 /* La información de la tarea y el temporizador quedan balanceados en escritorio. */
@@ -405,3 +403,9 @@
 .panel-resumen-item--hoy        { --c: var(--resumen-hoy); }
 .panel-resumen-item--semana     { --c: var(--resumen-semana); }
 .panel-resumen-item--pendientes { --c: var(--resumen-pendientes); }
+
+/* Fase 5: en claro, el acento suave no tiene contraste sobre el panel crema */
+html.light-mode .panel-contenedor .pixel-chip-priority,
+html.light-mode .link-ver-todas {
+  color: var(--pixel-accent-strong);
+}
