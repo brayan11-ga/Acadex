@@ -120,7 +120,7 @@
   border-radius: 4px;
   background: var(--pixel-accent);
   box-shadow: 3px 3px 0 var(--pixel-accent-strong);
-  color: #fff;
+  color: var(--pixel-on-accent);
   cursor: pointer;
   font-family: var(--pixel-font-display);
   font-size: 0.48rem;
@@ -301,8 +301,8 @@
 }
 
 .pixel-adjunto-quitar:hover:not(:disabled) {
-  background: rgba(255, 77, 109, 0.1);
-  color: #ff4d6d;
+  background: color-mix(in srgb, var(--pixel-peligro-accion) 10%, transparent);
+  color: var(--pixel-peligro-accion);
 }
 
 .pixel-adjunto-quitar:disabled {
@@ -364,7 +364,7 @@
 
 .pixel-adjunto-vista-overlay {
   padding: 1rem;
-  background: rgba(7, 12, 23, 0.88);
+  background: var(--pixel-modal-overlay-adjuntos);
   backdrop-filter: blur(4px);
 }
 
@@ -465,7 +465,7 @@
   width: 100%;
   height: min(72dvh, 820px);
   border: 1px solid var(--pixel-border);
-  background: #fff;
+  background: var(--pixel-documento-fondo);
 }
 
 .pixel-adjunto-vista-imagen-fondo {
@@ -490,7 +490,7 @@
 }
 
 .pixel-adjunto-vista-docx {
-  color: #222;
+  color: var(--pixel-documento-texto);
 }
 
 .pixel-adjunto-vista-nota {
@@ -505,7 +505,7 @@
   padding: 0.25rem;
   border: 1px solid var(--pixel-border);
   border-radius: var(--pixel-radius-sm);
-  background: #e9e9e9;
+  background: var(--pixel-documento-fondo-suave);
 }
 
 .pixel-adjunto-docx-render .acadex-docx {

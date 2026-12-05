@@ -1,7 +1,4 @@
 /* src/styles/contenido-tareas.css */
-:root {
-  --pixel-vencida: #ef4444;
-}
 /* Contenedor principal */
 .pixel-tareas-main {
   padding: clamp(20px, 4vw, 32px) 0;
@@ -99,14 +96,14 @@
 }
 
 .pixel-btn-peligro {
-  border-color: rgba(255, 77, 109, 0.4);
-  color: #ff4d6d;
+  border-color: var(--pixel-peligro-borde);
+  color: var(--pixel-peligro-accion);
 }
 
 .pixel-btn-peligro:hover {
-  background-color: rgba(255, 77, 109, 0.12);
-  border-color: #ff4d6d;
-  color: #ff4d6d;
+  background-color: var(--pixel-peligro-hover);
+  border-color: var(--pixel-peligro-accion);
+  color: var(--pixel-peligro-accion);
 }
 
 /* =========================================
@@ -174,7 +171,7 @@
   background-color: var(--pixel-panel);
   border: 1px solid var(--pixel-border-strong);
   border-radius: var(--pixel-radius);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px var(--pixel-sombra-suave);
   min-width: 150px;
   z-index: 100;
   display: flex;
@@ -208,11 +205,11 @@
 }
 
 .pixel-dropdown-menu .pixel-btn-peligro-texto {
-  color: #ff4d6d;
+  color: var(--pixel-peligro-accion);
 }
 
 .pixel-dropdown-menu .pixel-btn-peligro-texto:hover {
-  background-color: rgba(255, 77, 109, 0.08);
+  background-color: var(--pixel-peligro-tenue);
 }
 
 .pixel-tarea-acciones,

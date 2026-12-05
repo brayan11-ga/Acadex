@@ -1,7 +1,7 @@
 /* ThemeToggle.css - Versión corregida y adaptable al modo claro/oscuro global */
 
 .toggle-cont {
-  --primary: var(--azure);
+  --primary: var(--pixel-accent, var(--azure));
   position: relative;
   z-index: 10;
   width: fit-content;
@@ -28,12 +28,12 @@
   height: 100%;
   
   /* Usamos variables dinámicas en lugar de colores fijos */
-  background-color: var(--panel);
-  border: 2px solid var(--line-strong);
+  background-color: var(--pixel-panel, var(--panel));
+  border: 2px solid var(--pixel-border-strong, var(--line-strong));
   border-radius: var(--radius-chip, 6px);
   box-sizing: content-box;
   
-  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.4);
+  box-shadow: 3px 3px 0px var(--pixel-sombra-dura, rgba(0, 0, 0, 0.4));
   
   transition: background-color 0.4s ease-in-out, border-color 0.4s ease-in-out, box-shadow 0.4s ease-in-out;
 }
@@ -55,7 +55,7 @@
   border: 2px solid var(--primary);
   border-radius: 4px;
   
-  box-shadow: inset -2px -2px 0px rgba(0, 0, 0, 0.4);
+  box-shadow: inset -2px -2px 0px var(--pixel-sombra-dura, rgba(0, 0, 0, 0.4));
   
   transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
@@ -71,15 +71,15 @@
 
 /* Estados activos (Modo Claro activado mediante el input check) */
 .toggle-cont .toggle-input:checked ~ .toggle-label {
-  background-color: var(--panel); 
+  background-color: var(--pixel-panel, var(--panel)); 
   border-color: var(--primary);
-  box-shadow: 3px 3px 0px rgba(2, 117, 255, 0.25);
+  box-shadow: 3px 3px 0px var(--pixel-sombra-acento, rgba(2, 117, 255, 0.25));
 }
 
 .toggle-cont .toggle-input:checked ~ .toggle-label .cont-icon {
-  background-color: var(--panel);
+  background-color: var(--pixel-panel, var(--panel));
   border: 2px solid var(--primary);
-  box-shadow: inset -2px -2px 0px rgba(0, 0, 0, 0.1);
+  box-shadow: inset -2px -2px 0px var(--pixel-sombra-suave, rgba(0, 0, 0, 0.1));
   
   transform: translateX(calc((var(--gap) * 2) + 100%)) rotate(360deg);
 }
@@ -89,7 +89,7 @@
 }
 
 .toggle-cont .toggle-input:focus-visible + .toggle-label {
-  outline: 2px solid var(--azure);
+  outline: 2px solid var(--pixel-accent, var(--azure));
   outline-offset: 3px;
 }
 

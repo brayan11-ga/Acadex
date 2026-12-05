@@ -3,22 +3,22 @@
   display: grid;
   place-items: center;
   padding: clamp(1rem, 5vw, 3rem);
-  background: radial-gradient(ellipse at 50% 18%, #211941, #070c17 70%);
-  color: #f1eaff;
+  background: radial-gradient(ellipse at 50% 18%, var(--pixel-service-bg), var(--pixel-bg-end) 70%);
+  color: var(--pixel-ink);
 }
 
 .service-status__panel {
   width: min(100%, 33rem);
-  border: 1px solid #544377;
-  border-top: 4px solid #a68bff;
+  border: 1px solid var(--pixel-service-borde);
+  border-top: 4px solid var(--pixel-accent-soft);
   border-radius: 10px;
-  background: #0d1526;
+  background: var(--pixel-bg-start);
   padding: clamp(1.5rem, 6vw, 3rem);
 }
 
 .service-status__brand {
   margin-bottom: 1.5rem;
-  color: #c4afff;
+  color: var(--pixel-service-acento);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -31,7 +31,7 @@
 }
 
 .service-status p:not(.service-status__brand) {
-  color: #c4bada;
+  color: var(--pixel-service-texto);
   line-height: 1.6;
 }
 
@@ -39,15 +39,15 @@
   min-height: 44px;
   margin-top: 1.5rem;
   padding: 0.5rem 0.9rem;
-  border: 1px solid #a68bff;
+  border: 1px solid var(--pixel-accent-soft);
   border-radius: 6px;
-  background: #211941;
-  color: #f1eaff;
+  background: var(--pixel-service-bg);
+  color: var(--pixel-ink);
   font: inherit;
   cursor: pointer;
 }
 
 .service-status button:focus-visible {
-  outline: 2px solid #c4afff;
+  outline: 2px solid var(--pixel-service-acento);
   outline-offset: 3px;
 }
