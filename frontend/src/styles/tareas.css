@@ -507,6 +507,55 @@
   box-sizing: border-box;
 }
 
+.pixel-tarea-grupo-campos {
+  border: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.pixel-tarea-grupo-campos > legend {
+  float: none;
+  width: auto;
+  margin: 0 0 6px;
+}
+
+.pixel-tarea-duracion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-inline-size: 16rem;
+}
+
+.pixel-tarea-duracion label {
+  display: block;
+  margin-block-end: 4px;
+}
+
+.pixel-tarea-nota,
+.pixel-tarea-error-campo,
+.pixel-tarea-marca-ia {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.pixel-tarea-nota {
+  color: var(--pixel-ink-faint);
+}
+
+.pixel-tarea-marca-ia {
+  color: var(--pixel-ink);
+  font-weight: 600;
+}
+
+.pixel-tarea-error-campo {
+  color: var(--pixel-ink);
+}
+
+.pixel-input[aria-invalid="true"] {
+  border-color: var(--pixel-danger, #b42336);
+}
+
 .pixel-input::placeholder {
   color: var(--pixel-ink-faint);
 }

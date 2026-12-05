@@ -17,31 +17,11 @@ import { obtenerIdUsuarioActual } from "../utils/jwt";
 import { TarjetaTarea } from "../components/tareas/TarjetaTarea";
 import { ToggleVista } from "../components/ui/ToggleVista";
 import { useModoVista } from "../hooks/useModoVista";
+import { formatearEntrega as formatearFecha } from "../utils/fechaEntrega";
 import "../styles/tareas-grupo.css";
 import "../styles/difuminado.css";
 
 type EstadoPantalla = "cargando" | "lista" | "vacio" | "error" | "sin-permisos";
-
-const formateadorFecha = new Intl.DateTimeFormat("es-CO", {
-  day: "numeric",
-  month: "short",
-  hour: "numeric",
-  minute: "2-digit",
-});
-
-function formatearFecha(fechaIso: string): string {
-  const fecha = new Date(fechaIso);
-  return Number.isNaN(fecha.getTime()) ? "Sin fecha" : formateadorFecha.format(fecha);
-}
-
-function normalizarEstado(estado: string): string {
-  return estado.trim().toLowerCase().replace(/\s+/g, "-");
-}
-
-function estaVencida(tarea: TareaBackend, ahora: Date): boolean {
-  return normalizarEstado(tarea.estado) !== "completada"
-    && new Date(tarea.fecha_entrega).getTime() < ahora.getTime();
-}
 
 function textoCantidadTareas(cantidad: number): string {
   return cantidad === 1 ? "1 tarea" : `${cantidad} tareas`;
@@ -69,7 +49,6 @@ function TareasGrupoPage() {
 function TareasDelGrupo({ id }: { id: number }) {
   const navigate = useNavigate();
   const idUsuarioActual = obtenerIdUsuarioActual();
-  const [ahora] = useState(() => new Date());
   const [modoVista, setModoVista] = useModoVista("acadex:vista-tareas-grupo", "lista");
   const [grupo, setGrupo] = useState<GrupoConRol | null>(null);
   const [tareas, setTareas] = useState<TareaBackend[]>([]);
@@ -330,7 +309,6 @@ function TareasDelGrupo({ id }: { id: number }) {
                     formatearFecha={formatearFecha}
                     onVerDetalles={(idTarea) => navigate(`/grupos/${id}/tareas/${idTarea}`)}
                     esTuya={idsTareasMias.has(tarea.id_tarea)}
-                    vencida={estaVencida(tarea, ahora)}
                     accionesExtra={
                       <button
                         type="button"
