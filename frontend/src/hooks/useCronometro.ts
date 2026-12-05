@@ -23,6 +23,7 @@ export function useCronometro(idTarea: number) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const avisoSonado = useRef(false);
+  const verificandoRef=useRef(false);
   const ventanaRef = useRef(0);
   const limiteRef = useRef(0);
   
@@ -35,15 +36,15 @@ export function useCronometro(idTarea: number) {
     ventanaRef.current = e.sesion ? e.segundos_ventana : 0;
     limiteRef.current = e.limite_segundos;
   }, []);
-
   
-
+  
+  
   const cargar = useCallback(async () => {
     const estado = await obtenerEstadoCronometro(idTarea);
     aplicarEstado(estado);
     return estado;
   }, [idTarea, aplicarEstado]);
-
+  
   const revisar = useCallback(
     async (id: number) => {
       const r = await verificarLimite(id);
@@ -67,7 +68,7 @@ export function useCronometro(idTarea: number) {
     },
     [cargar]
   );
-
+  
   // Carga inicial (y al cambiar de tarea). Si ya hay una sesión abierta, se revisa el límite de una vez.
   useEffect(() => {
     let vigente = true;
@@ -98,19 +99,29 @@ export function useCronometro(idTarea: number) {
       vigente = false;
     };
   }, [idTarea, cargar, revisar]);
-
   // Avance visual por segundo mientras hay una sesión abierta
+
+
   useEffect(() => {
     if (!corriendo || idSesion===null) return;
     const id = window.setInterval(() => {
       const limite=limiteRef.current;
-      if (limite>0 && ventanaRef.current >=limite) return;//congela el limite
+      if (limite>0 && ventanaRef.current >=limite){
+        // congelado reintenta cada setCargando hasta que el backend confirme la pausa
+        if (!verificandoRef.current){
+          verificandoRef.current=true;
+          revisar(idSesion)
+            .catch((e)=>setError(mensajeDe(e, "No se puede verificar el limite")))
+            .finally(()=>{verificandoRef.current=false;});
+        }
+        return;
+      }
       ventanaRef.current+=1;
       setSegundos((s) => s + 1);
       setSegundosGracia((g) => (g === null ? null : Math.max(0, g - 1)));
 
       const avisoEn=limite- Math.min(60,Math.floor(limite/2));
-      if (limite>0 && (ventanaRef.current ===avisoEn || ventanaRef.current>=limite)){
+      if (limite>0 && (ventanaRef.current ===avisoEn)){
         window.setTimeout(()=>{
           revisar(idSesion).catch((e)=>
           setError(mensajeDe(e,"no se pudo verificar el limite"))
@@ -146,6 +157,7 @@ export function useCronometro(idTarea: number) {
       setPausadoPorLimite(false);
       const sesion = await iniciarSesion(idTarea);
       setIdSesion(sesion.id_sesion);
+      await cargar();
     }, "No se pudo iniciar el cronómetro");
 
   const pausar = () =>
@@ -166,6 +178,7 @@ export function useCronometro(idTarea: number) {
       await confirmarContinuar(idSesion);
       setSegundosGracia(null);
       avisoSonado.current = false;
+      await cargar();
     }, "No se pudo confirmar");
 
   const reiniciar = () =>

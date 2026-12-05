@@ -1,3 +1,4 @@
+import { ModalOverlay } from "../ui/ModalOverlay";
 import type { TareaBackend } from "../../services/tareas";
 import { adjuntosHabilitados } from "../../config/featureFlags";
 import { SeccionAdjuntosTarea } from "./SeccionAdjuntosTarea";
@@ -16,8 +17,8 @@ export const ModalDetalleTarea = ({
   formatearFecha,
   onCerrar,
 }: ModalDetalleTareaProps) => (
-  <div className="pixel-modal-overlay" onClick={onCerrar}>
-    <div className="pixel-modal-content" onClick={(evento) => evento.stopPropagation()}>
+  <ModalOverlay className="pixel-modal-overlay" label={tarea.nombre} onDismiss={onCerrar}>
+    <div className="pixel-modal-content">
       <div className="pixel-panel">
         <div className="pixel-panel-header">
           <h2 className="pixel-panel-title">{tarea.nombre}</h2>
@@ -37,5 +38,5 @@ export const ModalDetalleTarea = ({
         )}
       </div>
     </div>
-  </div>
+  </ModalOverlay>
 );

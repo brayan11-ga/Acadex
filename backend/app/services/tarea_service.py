@@ -311,34 +311,6 @@ def actualizar_tarea(db: Session, id_tarea: int, datos: TareaUpdate, id_usuario:
             _registrar_finalizacion_individual(
                 db, tarea_actualizada, id_usuario_historial
             )
-        # C9: si la fecha de entrega cambió de verdad, avisa a los asignados
-        # (menos al líder) en la misma transacción del PUT. Solo grupales.
-        if _cambio_fecha_entrega(tarea_actualizada, cambios, fecha_anterior):
-            nombre_cambio = _recortar_nombre_tarea(tarea_actualizada.nombre)
-            fecha_vieja_txt = _formatear_fecha_corta(fecha_anterior)
-            fecha_nueva_txt = _formatear_fecha_corta(
-                tarea_actualizada.fecha_entrega
-            )
-            asignados_cambio = (
-                asignacion_tarea_repository.obtener_usuarios_asignados(
-                    db, tarea_actualizada.id_tarea
-                )
-            )
-            for asignado in asignados_cambio:
-                if asignado.id_usuario == id_usuario:
-                    continue
-                notificacion_repository.crear_notificacion(
-                    db,
-                    titulo="Cambió la fecha de entrega",
-                    detalles=(
-                        f"«{nombre_cambio}»: de {fecha_vieja_txt} "
-                        f"a {fecha_nueva_txt}."
-                    )[:100],
-                    tipo="tarea_fecha_cambiada",
-                    id_usuario=asignado.id_usuario,
-                    id_tarea=tarea_actualizada.id_tarea,
-                    commit=False,
-                )
 
         # C9: si la fecha de entrega cambió de verdad, avisa a los asignados
         # (menos al líder) en la misma transacción del PUT. Solo grupales.
@@ -766,12 +738,15 @@ def listar_tareas_calendario(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tienes permiso para consultar las tareas de este grupo.",
         )
-    return _adjuntar_total_archivos(
-        db,
-        tarea_repository.obtener_tareas_por_rango(
-            db, desde, hasta, id_usuario_actual, id_grupo
-        ),
+    tareas=tarea_repository.obtener_tareas_por_rango(
+        db, desde, hasta, id_usuario_actual, id_grupo
     )
+    prioridad_service.recalcular_visibles(db, tareas)
+    db.commit()
+    tareas= tarea_repository.obtener_tareas_por_rango(
+        db, desde, hasta, id_usuario_actual, id_grupo
+    )
+    return _adjuntar_total_archivos(db, tareas)
 
 def crear_tarea_grupal(
     db: Session, id_grupo: int, datos: TareaGrupalCreate, usuario: Usuario

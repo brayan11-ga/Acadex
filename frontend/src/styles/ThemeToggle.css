@@ -87,3 +87,19 @@
 .toggle-cont .toggle-input:checked ~ .toggle-label .cont-icon .icon {
   fill: var(--primary); 
 }
+
+.toggle-cont .toggle-input:focus-visible + .toggle-label {
+  outline: 2px solid var(--azure);
+  outline-offset: 3px;
+}
+
+@media (any-pointer: coarse) {
+  .toggle-cont {
+    height: 44px;
+  }
+
+  .toggle-cont .toggle-label {
+    box-sizing: border-box;
+    width: calc((var(--width) + var(--gap)) * 2 + 12px);
+  }
+}

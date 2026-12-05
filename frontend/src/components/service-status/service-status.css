@@ -1,0 +1,53 @@
+.service-status {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 3rem);
+  background: radial-gradient(ellipse at 50% 18%, #211941, #070c17 70%);
+  color: #f1eaff;
+}
+
+.service-status__panel {
+  width: min(100%, 33rem);
+  border: 1px solid #544377;
+  border-top: 4px solid #a68bff;
+  border-radius: 10px;
+  background: #0d1526;
+  padding: clamp(1.5rem, 6vw, 3rem);
+}
+
+.service-status__brand {
+  margin-bottom: 1.5rem;
+  color: #c4afff;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.service-status h1 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.65rem, 5vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.service-status p:not(.service-status__brand) {
+  color: #c4bada;
+  line-height: 1.6;
+}
+
+.service-status button {
+  min-height: 44px;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #a68bff;
+  border-radius: 6px;
+  background: #211941;
+  color: #f1eaff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.service-status button:focus-visible {
+  outline: 2px solid #c4afff;
+  outline-offset: 3px;
+}

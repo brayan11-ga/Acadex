@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 
 import Admin from '../src/pages/Admin';
+import { ThemeProvider } from '../src/contexts/ThemeContext';
 
 const { listarMock, eliminarMock, restablecerMock } = vi.hoisted(() => ({
   listarMock: vi.fn(),
@@ -30,7 +31,9 @@ vi.mock('../src/components/admin/Resumen', () => ({
 function renderPanel() {
   return render(
     <MemoryRouter>
-      <Admin />
+      <ThemeProvider>
+        <Admin />
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }
@@ -58,8 +61,12 @@ describe('acciones del panel administrativo', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Usuarios' }));
 
+    expect(await screen.findByRole('region', { name: 'Usuarios' })).toBeInTheDocument();
     expect(await screen.findByText('estudiante@example.test')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '+ Nuevo' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /estudiante@example\.test/ }));
+
     expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Eliminar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Restablecer contraseña' })).toBeInTheDocument();
@@ -80,6 +87,23 @@ describe('acciones del panel administrativo', () => {
     expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
   });
 
+  test('mantiene las categorías si una carga anterior de usuarios falla más tarde', async () => {
+    let resolverUsuarios!: (datos: null) => void;
+    const usuarios = new Promise<null>((resolver) => { resolverUsuarios = resolver; });
+    listarMock
+      .mockReturnValueOnce(usuarios)
+      .mockResolvedValueOnce([{ id_categoria: 3, nombre_categoria: 'Lectura' }]);
+    renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Usuarios' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Categorías' }));
+    expect(await screen.findByText('Lectura')).toBeInTheDocument();
+
+    await act(async () => resolverUsuarios(null));
+    expect(screen.getByText('Lectura')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   test('muestra solo el token temporal y su vencimiento al restablecer contraseña', async () => {
     listarMock.mockResolvedValueOnce([{
       id_usuario: 7,
@@ -91,19 +115,15 @@ describe('acciones del panel administrativo', () => {
       valor_token: 'token-sintetico-de-prueba',
       fecha_expiracion: '2026-10-17T15:00:00Z',
     });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const prompt = vi.spyOn(window, 'prompt').mockReturnValue(null);
     renderPanel();
 
     fireEvent.click(screen.getByRole('button', { name: 'Usuarios' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Restablecer contraseña' }));
+    fireEvent.click(await screen.findByRole('button', { name: /estudiante@example\.test/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restablecer contraseña' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
 
-    expect(restablecerMock).toHaveBeenCalledWith(7);
-    await waitFor(() => {
-      expect(prompt).toHaveBeenCalledWith(
-        expect.stringContaining('Envíalo solo al usuario por un canal seguro.'),
-        'token-sintetico-de-prueba',
-      );
-    });
+    await waitFor(() => expect(restablecerMock).toHaveBeenCalledWith(7));
+    expect(await screen.findByText(/token-sintetico-de-prueba/)).toBeInTheDocument();
+    expect(screen.getByText(/Envíalo solo al usuario por un canal seguro\./)).toBeInTheDocument();
   });
 });

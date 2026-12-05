@@ -1,0 +1,159 @@
+.solution-demo {
+  min-width: 0;
+  border: 1px solid var(--solution-border);
+  background: var(--solution-screen);
+  color: var(--solution-ink);
+  font-size: 0.875rem;
+}
+
+.solution-demo__heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--solution-border);
+  font-weight: 700;
+}
+
+.solution-demo__heading span,
+.solution-demo__note,
+.solution-demo__row small { color: var(--solution-muted); font-size: 0.75rem; font-weight: 400; }
+
+.solution-demo__rows { margin: 0; list-style: none; }
+
+.solution-demo__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 7px 12px;
+  min-height: 46px;
+  font-size: 0.8125rem;
+}
+
+.solution-demo__row + li { border-top: 1px solid var(--solution-border); }
+.solution-demo__row strong { font-weight: 600; }
+.solution-demo__row small { display: block; }
+
+.solution-demo__state {
+  flex: 0 0 auto;
+  font-size: 0.6875rem;
+  color: var(--solution-muted);
+}
+
+.solution-demo__state::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 5px 1px 0;
+  background: currentColor;
+}
+
+.solution-demo__state[data-tone='done'] { color: var(--solution-green); }
+.solution-demo__state[data-tone='active'] { color: var(--solution-blue); }
+
+.solution-demo__member { display: flex; align-items: center; gap: 8px; }
+
+.solution-demo__member i {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--solution-border);
+  color: var(--solution-violet);
+  font-size: 0.625rem;
+  font-style: normal;
+}
+
+.solution-demo__timer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 3vw, 24px);
+  padding: 12px 8px 10px;
+  color: var(--solution-blue);
+}
+
+.solution-demo__timer svg { width: clamp(44px, 7vw, 70px); height: auto; }
+.solution-demo__clock { fill: var(--solution-surface); stroke: currentColor; stroke-width: 2; }
+.solution-demo__timer strong { display: block; font: 1rem/1.7 var(--font-display); }
+.solution-demo__timer span { color: var(--solution-muted); font-size: 0.75rem; }
+
+.solution-demo progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--solution-platform);
+  accent-color: var(--solution-green);
+}
+
+.solution-demo progress::-webkit-progress-bar { background: var(--solution-platform); }
+.solution-demo progress::-webkit-progress-value { background: var(--solution-green); }
+.solution-demo progress::-moz-progress-bar { background: var(--solution-green); }
+.solution-demo--time progress { width: calc(100% - 24px); margin: 0 auto; }
+
+.solution-demo__note {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px 10px;
+}
+
+.solution-demo__progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 0;
+}
+
+.solution-demo__progress strong { color: var(--solution-green); font: 0.7rem/1.6 var(--font-display); }
+
+.solution-demo__chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px 12px 9px;
+  list-style: none;
+  color: var(--solution-muted);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.solution-demo__chart li {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 38px auto;
+  align-items: end;
+  gap: 4px;
+}
+
+.solution-demo__day-bars {
+  width: min(100%, 25px);
+  height: 3px;
+  background: var(--solution-border);
+}
+
+.solution-demo__day-bars[data-count='1'] { height: 18px; background: var(--solution-blue); }
+.solution-demo__day-bars[data-count='2'] {
+  height: 36px;
+  background: repeating-linear-gradient(to top, var(--solution-blue) 0 15px, transparent 15px 18px);
+}
+
+.solution-demo__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .solution-demo__row { gap: 4px; padding-inline: 8px; }
+}

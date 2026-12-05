@@ -8,22 +8,16 @@
 
 /* Estilos existentes del modal de detalles de tarea. */
 .pixel-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
   background-color: rgba(7, 12, 23, 0.85);
   backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
 }
 
 .pixel-modal-content {
   width: 100%;
   max-width: 700px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: modalFadeIn 0.3s ease-out;
   padding: 0 16px;
   box-sizing: border-box;
@@ -31,18 +25,12 @@
 
 /* Modal de creación/edición: el contenedor permite alcanzar todo el formulario en ventanas bajas. */
 .pixel-tarea-form-overlay {
-  position: fixed;
-  inset: 0;
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 0;
   background-color: rgba(7, 12, 23, 0.85); /* Tono muy oscuro del tema Pixel */
   backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
 }
 
 /* Contenedor con altura máxima para que el formulario se desplace dentro del viewport. */
@@ -87,11 +75,6 @@
     gap: 6px;
   }
 
-  .pixel-tarea-form-modal .pixel-dificultad-btn {
-    width: 40px;
-    height: 40px;
-  }
-
   .pixel-form-adjuntos {
     padding: 14px;
   }
@@ -133,7 +116,7 @@
   background: var(--pixel-panel);
   border: 1px solid var(--pixel-border);
   border-radius: var(--pixel-radius);
-  padding: 28px;
+  padding: clamp(12px, 4vw, 28px);
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -490,8 +473,8 @@
 
 /* Los campos se estiran, pero saltan de línea si miden menos de 280px */
 .pixel-field-row .pixel-field {
-  flex: 1;
-  min-width: 280px; 
+  flex: 1 1 17.5rem;
+  min-width: 0;
 }
 
 .pixel-field-label {
@@ -542,6 +525,7 @@
 /* ===== DIFICULTAD ===== */
 .pixel-dificultad-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -636,4 +620,46 @@
 .pixel-btn-crear-tarea:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
+}
+
+.pixel-modal-content .pixel-panel-header {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pixel-input {
+  min-width: 0;
+}
+
+@media (any-pointer: coarse) {
+  .pixel-panel :is(.pixel-input, button) {
+    min-height: var(--touch-target);
+  }
+
+  .pixel-panel .pixel-input {
+    font-size: 1rem;
+  }
+}
+
+.pixel-input-error {
+  border-color: var(--pixel-vencida);
+}
+
+.pixel-tiempo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pixel-tiempo-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pixel-ink-soft);
+}
+
+.pixel-input.pixel-tiempo-input {
+  width: 72px;
+  padding: 12px 8px;
+  text-align: center;
 }

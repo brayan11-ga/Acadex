@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { obtenerTareasCategoria } from "../services/estadisticasService";
 import type { TareasCategoria } from "../types/estadisticas";
-import { BarraBloques, formatearDuracion } from "../components/estadisticas/TablaCategorias";
+import { BarraBloques } from "../components/estadisticas/TablaCategorias";
+import { formatearDuracion } from "../utils/formatearDuracion";
 
 const fecha = (iso: string) =>
     new Date(iso).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });

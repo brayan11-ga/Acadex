@@ -17,30 +17,36 @@ ORDEN_ESTADO = {"deficiente": 0, "eficiente": 1, "insuficiente": 2}
 def _campo(obj, nombre):
     return obj[nombre] if isinstance(obj, dict) else getattr(obj, nombre)
 
-def obtener_progreso_grupo(db:Session, id_grupo: int, id_usuario:int)->ProgresoGrupoResponse:
-    # verifica que el usuario pertenesca a un grupo
-    tareas=tarea_service.listar_tareas_de_grupo(db, id_grupo, id_usuario)
-    progreso=[]
+def obtener_progreso_grupo(db: Session, id_grupo: int, id_usuario: int) -> ProgresoGrupoResponse:
+    tareas = tarea_service.listar_tareas_de_grupo(db, id_grupo, id_usuario)
+    ahora = datetime.now()
+    progreso = []
     for t in tareas:
-        id_tarea=_campo(t, "id_tarea")
-        asignados=tarea_service.listar_asignados_de_tarea(db, id_tarea, id_usuario)
+        id_tarea = _campo(t, "id_tarea")
+        entrega = _campo(t, "fecha_entrega")
+        asignados = tarea_service.listar_asignados_de_tarea(db, id_tarea, id_usuario)
+        integrantes = [
+            IntegranteProgresoSchema(
+                id_usuario=_campo(a, "id_usuario"),
+                completado=bool(_campo(a, "completado")),
+            )
+            for a in asignados
+        ]
+        completa = bool(integrantes) and all(i.completado for i in integrantes)
         progreso.append(TareaProgresoSchema(
             id_tarea=id_tarea,
             nombre=_campo(t, "nombre"),
-            integrantes=[
-                IntegranteProgresoSchema(
-                    id_usuario=_campo(a, "id_usuario"),
-                    completado=bool(_campo(a, "completado")),
-                )
-                for a in asignados
-            ],
+            fecha_entrega=entrega,
+            vencida=(not completa) and entrega < ahora,
+            integrantes=integrantes,
         ))
-    completadas= sum(1 for p in progreso if p.integrantes and all(i.completado for i in p.integrantes))
+    completadas = sum(1 for p in progreso if p.integrantes and all(i.completado for i in p.integrantes))
     return ProgresoGrupoResponse(
         id_grupo=id_grupo, total_tareas=len(progreso),
-        tareas_completadas=completadas, tareas=progreso,
+        tareas_completadas=completadas,
+        tareas_vencidas=sum(1 for p in progreso if p.vencida),
+        tareas=progreso,
     )
-
 
 def _promedio(valores):
     validos = [v for v in valores if v is not None]

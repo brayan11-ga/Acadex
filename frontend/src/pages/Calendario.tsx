@@ -156,11 +156,13 @@ export const Calendario: React.FC = () => {
         </div>
       </header>
 
-      <div className="calendario-grid">
-        {diasSemana.map((dia) => (
-          <div key={dia} className="encabezado-dia">{dia}</div>
-        ))}
-        {renderDias()}
+      <div className="responsive-scroll" role="region" aria-label="Calendario del mes" tabIndex={0}>
+        <div className="calendario-grid">
+          {diasSemana.map((dia) => (
+            <div key={dia} className="encabezado-dia">{dia}</div>
+          ))}
+          {renderDias()}
+        </div>
       </div>
 
       {tareaDetalle && (

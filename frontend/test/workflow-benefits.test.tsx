@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../src/contexts/ThemeContext';
 
-import Header from '../src/components/landing/Header';
+import { PublicNavbar } from '../src/components/public-navigation/PublicNavbar';
 import Workflow from '../src/components/landing/Workflow';
 import Benefits from '../src/components/landing/Benefits';
 
@@ -12,7 +12,7 @@ describe('CP-004 - Navegación hacia Cómo funciona y Beneficios', () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
-          <Header />
+          <PublicNavbar />
           <Workflow />
           <Benefits />
         </ThemeProvider>
@@ -22,7 +22,7 @@ describe('CP-004 - Navegación hacia Cómo funciona y Beneficios', () => {
     const navegacion = screen.getByRole('navigation');
 
     const enlaceComoFunciona = within(navegacion).getByRole('link', {
-      name: '¿Cómo funciona?',
+      name: 'El recorrido',
     });
 
     const enlaceBeneficios = within(navegacion).getByRole('link', {

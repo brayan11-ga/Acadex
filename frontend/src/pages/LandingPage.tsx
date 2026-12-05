@@ -1,48 +1,36 @@
-import { useEffect } from 'react';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+
+import { useRef } from 'react';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import Header from '../components/landing/Header';
+import { PublicNavbar } from '../components/public-navigation/PublicNavbar';
 import Hero from '../components/landing/Hero';
+import { Problem } from '../components/landing/Problem';
 import Features from '../components/landing/Features';
 import Workflow from '../components/landing/Workflow';
 import Benefits from '../components/landing/Benefits';
 import CtaSection from '../components/landing/CtaSection';
 import Footer from '../components/landing/Footer';
+import { BackToTopButton } from '../components/landing/BackToTopButton';
+import { useLandingNavigation } from '../components/landing/useLandingNavigation';
+import '../styles/landing.css';
 
 export const LandingPage = () => {
-  useEffect(() => {
-    AOS.init({
-      once: true,
-      offset: 80,
-    });
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('[data-reveal]').forEach((el) => {
-      observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
+  const landingRef = useRef<HTMLDivElement>(null);
+  const { activeSection, showBackToTop } =
+    useLandingNavigation(landingRef);
 
   return (
-    <div className="landing-container">
-      <Header />
+    <div className="landing-container" ref={landingRef}>
+      <PublicNavbar activeSection={activeSection} />
       <main>
         <Hero />
+        <Problem />
         <Features />
         <Workflow />
         <Benefits />
         <CtaSection />
       </main>
-      <Footer />
+      <Footer isLandingPage />
+      <BackToTopButton visible={showBackToTop} />
     </div>
   );
 };

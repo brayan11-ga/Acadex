@@ -1,26 +1,10 @@
 /* frontend/src/styles/group-detail.css */
 .detail-view {
   width: 100%;
-  color: #e5e7eb;
+  color: var(--pixel-ink);
+  padding-block: 20px;
 }
-.detail-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 1.5rem;
-  padding: 0.4rem 0.2rem;
-  border: none;
-  background: transparent;
-  color: #a78bfa;
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-.detail-back:hover {
-  color: #c4b5fd;
-}
+
 .detail-header {
   display: flex;
   align-items: flex-start;
@@ -35,48 +19,58 @@
 .detail-header-actions{
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .detail-header-info {
   min-width: 0;
 }
+
 .detail-title {
   margin: 0;
   font-family: "Press Start 2P", "Courier New", monospace;
   font-size: 1.6rem;
   line-height: 1.35;
   letter-spacing: 1px;
-  color: #f5f3ff;
+  color: var(--pixel-ink);
 }
+
 .detail-desc {
   margin: 0.9rem 0 0;
   font-size: 0.95rem;
   line-height: 1.55;
-  color: #9b9bb3;
+  color: var(--pixel-ink-soft);
   max-width: 60ch;
 }
+
 .detail-btn {
-  padding: 0.65rem 1.15rem;
-  border-radius: 10px;
-  font-size: 0.88rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--pixel-radius);
+  background: var(--pixel-accent);
+  color: #fff;
+  font-size: 1rem;
   font-weight: 600;
-  font-family: inherit;
+  font-family: var(--pixel-font-body);
   cursor: pointer;
   border: 1px solid transparent;
   flex-shrink: 0;
   transition: transform 0.1s ease, background 0.15s ease;
 }
-.detail-btn:active {
-  transform: translateY(1px);
+
+.detail-btn:hover {
+  background: var(--pixel-accent-strong);
 }
+
 .detail-btn-danger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.45);
+  background: transparent;
+  color: var(--pixel-vencida);
+  border-color: color-mix(in srgb, var(--pixel-vencida) 55%, transparent);
 }
+
 .detail-btn-danger:hover {
-  background: rgba(239, 68, 68, 0.22);
+  background: color-mix(in srgb, var(--pixel-vencida) 12%, transparent);
 }
+
 .detail-section-title {
   display: flex;
   align-items: center;
@@ -84,7 +78,7 @@
   margin: 0 0 1.1rem;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #e5e7eb;
+  color: var(--pixel-ink);
 }
 .detail-count {
   padding: 0.1rem 0.55rem;
@@ -110,12 +104,12 @@
   padding: 0.85rem 1.1rem;
   border: 1px solid rgba(139, 92, 246, 0.14);
   border-radius: 12px;
-  background: #14121f;
+  background: var(--pixel-panel);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .member-row:hover {
   border-color: rgba(139, 92, 246, 0.3);
-  background: #171528;
+  background: var(--pixel-panel-alt);
 }
 .member-info {
   display: flex;
@@ -204,4 +198,50 @@
 @media (max-width: 640px) {
   .detail-title { font-size: 1.2rem; }
   .member-row { flex-wrap: wrap; }
+}
+
+.detail-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+:is(.detail-back, .detail-btn, .member-kick) {
+  min-height: var(--touch-target);
+}
+
+.member-info {
+  max-width: 100%;
+}
+
+.light-mode :is(.detail-view, .groups-view) :is(.role-badge--leader, .member-role--leader, .detail-count) {
+  color: var(--pixel-accent);
+}
+
+.light-mode :is(.role-badge--member, .member-role--member) {
+  color: #146b51;
+}
+
+.light-mode .detail-view :is(.detail-btn-danger, .member-kick, .detail-error) {
+  color: #a61c37;
+}
+
+/* Separa el botón de volver del título */
+.detail-back {
+  margin-bottom: 1.25rem;
+}
+
+/* Botones del código de acceso: mismo estilo que los de Mis grupos, más compactos */
+.detail-btn--compacto {
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.detail-code {
+  align-items: center;
 }

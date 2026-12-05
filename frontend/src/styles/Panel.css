@@ -5,7 +5,7 @@
   width: 100%;
   max-width: var(--container-width, 1180px);
   margin: 0 auto;
-  padding: 28px 24px 40px;
+  padding: clamp(20px, 4vw, 28px) 0 40px;
   box-sizing: border-box;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .pixel-title-main {
-  font-size: 1.8rem;
+  font-size: clamp(1.05rem, 3vw, 1.8rem);
   font-weight: bold;
   color: var(--text-main, #ffffff);
   margin: 0;
@@ -89,14 +89,18 @@
 }
 
 .pixel-chip-priority {
-  background-color: rgba(2, 117, 255, 0.15);
-  color: var(--azure, #0275ff);
-  border: 1px solid var(--azure, #0275ff);
-  font-size: 0.75rem;
-  font-weight: bold;
-  padding: 4px 10px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--pixel-accent-soft);
+  border-radius: var(--pixel-radius);
+  background: color-mix(in srgb, var(--pixel-accent) 22%, transparent);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--pixel-accent) 40%, transparent);
+  color: var(--pixel-accent-soft);
+  font-family: var(--pixel-font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .prioridad-tiempo {
@@ -105,7 +109,7 @@
 }
 
 .prioridad-titulo {
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-size: clamp(1rem, 2vw, 1.5rem);
   font-weight: bold;
   color: var(--text-main, #ffffff);
   margin: 0;
@@ -147,7 +151,7 @@
 @media (min-width: 1200px) {
   .tarjeta-prioridad {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(12rem, 0.8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.9fr);
     grid-template-areas:
       "meta meta"
       "title timer"
@@ -185,7 +189,7 @@
 @media (max-width: 640px) {
   .panel-contenedor {
     gap: 22px;
-    padding: 20px 16px 32px;
+    padding-bottom: 32px;
   }
 
   .prioridad-top,
@@ -221,13 +225,6 @@
     color-mix(in srgb, var(--pixel-accent) 10%, transparent),
     transparent 45%
   );
-}
-
-.panel-contenedor .pixel-chip-priority {
-  background: color-mix(in srgb, var(--pixel-accent) 15%, transparent);
-  border-color: var(--pixel-accent);
-  color: var(--pixel-accent-soft);
-  border-radius: 999px;
 }
 
 .panel-contenedor .pixel-btn-outline-success {

@@ -76,7 +76,7 @@ def reiniciar_tarea(
     db:Session=Depends(get_db),
     usuario_actual:Usuario=Depends(get_usuario_actual),
 ):
-    service.reiniciar_tarea(db,id_tarea, usuario_actual.id_usuario)
+    service.reiniciar_sesiones_tarea(db,usuario_actual.id_usuario, id_tarea)
     return service.obtener_estado_tarea(db, id_tarea, usuario_actual.id_usuario)
 
 @router.get("/tarea/{id_tarea}/estado", response_model=CronometroTareaOut)

@@ -1,0 +1,101 @@
+x-settings: &settings
+  APP_ENV: test
+  DB_USER: acadex_perf
+  DB_PASSWORD: acadex-perf-local-only
+  DB_NAME: acadex_test
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_SSLMODE: disable
+  SECRET_KEY: acadex-perf-only-never-use-outside-test-lab
+  ALGORITHM: HS256
+  ACCESS_TOKEN_EXPIRE_MINUTES: "2880"
+  ATTACHMENTS_ENABLED: "false"
+  PASSWORD_RESET_ENABLED: "false"
+  ACADEX_PERF_LAB: disposable-compose-v1
+
+services:
+  db:
+    image: postgres:17.11
+    environment:
+      POSTGRES_USER: acadex_perf
+      POSTGRES_PASSWORD: acadex-perf-local-only
+      POSTGRES_DB: acadex_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    cpus: 0.55
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "acadex_perf", "-d", "acadex_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 25
+    networks: [isolated]
+
+  seed:
+    image: acadex-perf-api:${PERF_IMAGE_TAG:?run performance/run.py}
+    environment:
+      <<: *settings
+      PERF_FIXTURE_USERS: ${PERF_FIXTURE_USERS:?run performance/run.py}
+      ACADEX_RUN_POSTGRES_TESTS: "1"
+      ACADEX_TEST_DB_NAME: acadex_test
+      ACADEX_TEST_DB_TARGET: compose
+      ACADEX_TEST_DB_HOST: db
+      ACADEX_TEST_DB_PORT: "5432"
+      ACADEX_TEST_DB_USER: acadex_perf
+      ACADEX_TEST_DB_PASSWORD: acadex-perf-local-only
+      ACADEX_TEST_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:?run performance/run.py}
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:?run performance/run.py}
+      ACADEX_TEST_RUNNER_CONTEXT: isolated-compose
+    secrets:
+      - acadex-test-runner
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./performance/seed.py:/app/seed_perf.py:ro
+      - fixtures:/fixtures
+    command: ["sh", "-ec", "python -m alembic upgrade head && python /app/seed_perf.py"]
+    cpus: 0.85
+    mem_limit: 512m
+    networks: [isolated]
+
+  api:
+    build: ./backend
+    image: acadex-perf-api:${PERF_IMAGE_TAG:?run performance/run.py}
+    environment: *settings
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    cpus: 0.85
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+    networks: [isolated]
+
+  locust:
+    build: ./performance
+    image: acadex-perf-locust:${PERF_IMAGE_TAG:?run performance/run.py}
+    environment:
+      ACADEX_PERF_LAB: disposable-compose-v1
+    volumes:
+      - fixtures:/fixtures:ro
+      - type: bind
+        source: ${PERF_RESULTS_DIR:?run performance/run.py}
+        target: /results
+    cpus: 0.50
+    mem_limit: 384m
+    networks: [isolated]
+
+volumes:
+  fixtures:
+
+networks:
+  isolated:
+    internal: true
+
+secrets:
+  acadex-test-runner:
+    file: ./backend/tests/fixtures/acadex-test-runner.marker

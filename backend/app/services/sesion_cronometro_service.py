@@ -209,8 +209,8 @@ def finalizar_sesion(db: Session, id_sesion: int, id_usuario: int) -> SesionCron
 
 def reiniciar_sesiones_tarea(db: Session, id_usuario: int, id_tarea: int) -> None:
     """Borra todo el tiempo guardado del usuario en la tarea (Reiniciar real)."""
-    tarea_service.verificar_permiso_tarea(db, id_tarea, id_usuario, "cronometro")
-    if historial_tarea_repository.usuario_ya_completo(db, id_tarea, id_usuario):
+    tarea=tarea_service.verificar_permiso_tarea(db, id_tarea, id_usuario, "cronometro")
+    if tarea.id_grupo is not None and historial_tarea_repository.usuario_ya_completo(db, id_tarea, id_usuario):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
@@ -218,4 +218,9 @@ def reiniciar_sesiones_tarea(db: Session, id_usuario: int, id_tarea: int) -> Non
                 "el líder debe reabrir la tarea."
             ),
         )
+    # resta solo el tiempo de este usuario en grupal
+    segundos=repo.sumar_duracion_cerrada(db, id_tarea, id_usuario)
+    tarea.tiempo_acumulado=max(0,(tarea.tiempo_acumulado or 0)-segundos/60)
+    tarea.cronometro_activo=False
+    tarea.ultima_pausa=None
     repo.reiniciar_sesiones_usuario_tarea(db, id_tarea, id_usuario)

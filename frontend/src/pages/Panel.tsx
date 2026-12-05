@@ -7,6 +7,7 @@ import type { AppLayoutContext } from '../types/AppLayoutContext';
 import { listarTareas, actualizarTarea, obtenerTarea, type TareaBackend } from '../services/tareas';
 import { listarCategorias, type Categoria } from '../services/categorias';
 import { ModalConfirmacion } from '../components/layout/ModalConfirmacion';
+import { ModalDetalleTarea } from '../components/tareas/ModalDetalleTarea';
 import { PanelTareasVencidas } from '../components/panel/PanelTareasVencidas';
 import { PanelHero } from '../components/panel/PanelHero';
 import { PanelTareasRecientes } from '../components/panel/PanelTareasRecientes';
@@ -156,16 +157,22 @@ export const Panel = () => {
       onSeleccionar={setTareaVencida}
       />
       {tareaDetalle && (
+        <ModalDetalleTarea
+          tarea={tareaDetalle}
+          nombreCategoria={nombreCategoria}
+          formatearFecha={formatearFecha}
+          onCerrar={() => setTareaDetalle(null)}
+        />
+      )}
+
       <ModalConfirmacion
-      isOpen={tareaVencida !==null}
-      title="Esta tarea vencio"
-      message="La fecha de entrega ya paso. ¿Quieres marcarla como completada de todas formas? Se registrara como entregada con retraso."
-      onConfirm={confirmarCompletarVencida}
-      onCancel={()=> setTareaVencida(null)}
+        isOpen={tareaVencida !== null}
+        title="Esta tarea venció"
+        message="La fecha de entrega ya pasó. ¿Quieres marcarla como completada de todas formas? Se registrará como entregada con retraso."
+        onConfirm={confirmarCompletarVencida}
+        onCancel={() => setTareaVencida(null)}
       />
-    )}
     </div>
   );
 };
-
 export default Panel;

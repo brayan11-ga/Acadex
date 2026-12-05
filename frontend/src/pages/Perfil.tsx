@@ -12,6 +12,11 @@ const LIMITE_DEFECTO_SEG = 1800;
 const LIMITE_MINIMO_SEG = 10;
 const LIMITE_MAXIMO_SEG = 12*3600;
 
+const soloNumeros = (valor: string, largo: number, maximo: number) => {
+  const d = valor.replace(/\D/g, "").slice(0, largo);
+  return d !== "" && Number(d) > maximo ? String(maximo) : d;
+};
+
 function Perfil() {
   const [perfil, setPerfil] = useState<PerfilBackend | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -22,12 +27,11 @@ function Perfil() {
   const [telefono, setTelefono] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [notifActivas, setNotifActivas] = useState(true);
-  const [limiteHoras, setLimiteHoras] = useState<number | "">("");
-  const [limiteMin, setLimiteMin] = useState<number | "">("");
-  const [limiteSeg, setLimiteSeg] = useState<number | "">("");
-
+  const [limiteHoras, setLimiteHoras] = useState("");
+  const [limiteMin, setLimiteMin] = useState("");
+  const [limiteSeg, setLimiteSeg] = useState("");
+  
   useEffect(() => {
-    setCargando(true);
     obtenerMiPerfil()
       .then((datos) => {
         setPerfil(datos);
@@ -36,9 +40,9 @@ function Perfil() {
         setDescripcion(datos.descripcion ?? "");
         setNotifActivas(datos.notif_activas);
         const total = datos.limite_cronometro ?? LIMITE_DEFECTO_SEG;
-        setLimiteHoras(Math.floor(total /3600));
-        setLimiteMin(Math.floor((total % 3600 )/ 60));
-        setLimiteSeg(total % 60);
+        setLimiteHoras(String(Math.floor(total / 3600)));
+        setLimiteMin(String(Math.floor((total % 3600) / 60)));
+        setLimiteSeg(String(total % 60));
         setError(null);
       })
       .catch(() => setError("No se pudo cargar el perfil"))
@@ -86,7 +90,7 @@ function Perfil() {
   }
 
   return (
-    <main className="pixel-perfil-main">
+    <section className="pixel-perfil-main">
       <header className="pixel-perfil-header">
         <div>
           <h1 className="pixel-perfil-title">Perfil</h1>
@@ -111,18 +115,20 @@ function Perfil() {
 
         <div className="pixel-perfil-grid">
           <div className="pixel-perfil-campo">
-            <label className="pixel-perfil-label">Nombre de usuario</label>
+            <label className="pixel-perfil-label" htmlFor="perfil-nombre">Nombre de usuario</label>
             <input
               type="text"
+              id="perfil-nombre"
               value={nombreUsuario}
               onChange={(e) => setNombreUsuario(e.target.value)}
               className="pixel-perfil-input"
             />
           </div>
           <div className="pixel-perfil-campo">
-            <label className="pixel-perfil-label">Teléfono</label>
+            <label className="pixel-perfil-label" htmlFor="perfil-telefono">Teléfono</label>
             <input
               type="text"
+              id="perfil-telefono"
               value={telefono}
               placeholder="opcional"
               onChange={(e) => setTelefono(e.target.value)}
@@ -132,9 +138,10 @@ function Perfil() {
         </div>
 
         <div className="pixel-perfil-campo">
-          <label className="pixel-perfil-label">Descripción personal</label>
+          <label className="pixel-perfil-label" htmlFor="perfil-descripcion">Descripción personal</label>
           <textarea
             rows={2}
+            id="perfil-descripcion"
             value={descripcion}
             placeholder="Cuéntanos algo sobre ti..."
             onChange={(e) => setDescripcion(e.target.value)}
@@ -154,6 +161,7 @@ function Perfil() {
           <label className="pixel-switch">
             <input
               type="checkbox"
+              aria-label="Notificaciones de priorización"
               checked={notifActivas}
               onChange={(e) => setNotifActivas(e.target.checked)}
             />
@@ -168,44 +176,49 @@ function Perfil() {
               Tiempo máximo seguido antes de pausarse solo.
             </p>
           </div>
-          <div className="pixel-perfil-limite">
-            <input 
-            type="number" 
-            min={0} 
-            max={12} 
-            value={limiteHoras} 
-            onChange={(e)=>
-              setLimiteHoras(e.target.value === "" ?"":Number(e.target.value))
-            }
-            className="pixel-perfil-input pixel-perfil-input-corto"
-            aria-label="Horas"
-            />{" "}
-            h{" "}
-            
-            <input
-              type="number"
-              min={0}
-              max={59}
-              value={limiteMin}
-              onChange={(e) =>
-                setLimiteMin(e.target.value === "" ? "" : Number(e.target.value))
-              }
-              className="pixel-perfil-input pixel-perfil-input-corto"
-              aria-label="Minutos"
-            />{" "}
-            min{" "}
-            <input
-              type="number"
-              min={0}
-              max={59}
-              value={limiteSeg}
-              onChange={(e) =>
-                setLimiteSeg(e.target.value === "" ? "" : Number(e.target.value))
-              }
-              className="pixel-perfil-input pixel-perfil-input-corto"
-              aria-label="Segundos"
-            />{" "}
-            s
+          <div className="pixel-perfil-limite pixel-tiempo">
+            <label className="pixel-tiempo-campo">
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                placeholder="0"
+                value={limiteHoras}
+                onChange={(e) => setLimiteHoras(soloNumeros(e.target.value, 2, 12))}
+                className="pixel-perfil-input pixel-tiempo-input"
+                aria-label="Horas"
+              />
+              <span>h</span>
+            </label>
+            <label className="pixel-tiempo-campo">
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                placeholder="0"
+                value={limiteMin}
+                onChange={(e) => setLimiteMin(soloNumeros(e.target.value, 2, 59))}
+                className="pixel-perfil-input pixel-tiempo-input"
+                aria-label="Minutos"
+              />
+              <span>min</span>
+            </label>
+            <label className="pixel-tiempo-campo">
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                placeholder="0"
+                value={limiteSeg}
+                onChange={(e) => setLimiteSeg(soloNumeros(e.target.value, 2, 59))}
+                className="pixel-perfil-input pixel-tiempo-input"
+                aria-label="Segundos"
+              />
+              <span>s</span>
+            </label>
           </div>
         </div>
       </section>
@@ -220,7 +233,7 @@ function Perfil() {
           {guardando ? "Guardando..." : "Guardar cambios"}
         </button>
       </div>
-    </main>
+    </section>
   );
 }
 

@@ -1,0 +1,155 @@
+
+/* Contenedor de carga y recuperación de errores */
+
+.route-content {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-block-size: 60vh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.route-content > button {
+  min-block-size: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.route-content > button:hover {
+  border-color: var(--azure);
+}
+
+/* Texto accesible oculto visualmente */
+
+.route-content-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skeleton de carga */
+
+.route-skeleton {
+  --skeleton-fill: color-mix(
+    in srgb, var(--ink) 15%, var(--panel)
+  );
+  --skeleton-strong: color-mix(
+    in srgb, var(--ink) 23%, var(--panel)
+  );
+
+  display: grid;
+  gap: 1.25rem;
+  inline-size: min(100%, 34rem);
+  animation: route-skeleton-pulse 1.4s ease-in-out 3;
+}
+
+.route-skeleton__eyebrow {
+  inline-size: 30%;
+  block-size: 12px;
+  background: var(--skeleton-fill);
+}
+
+.route-skeleton__title {
+  inline-size: 85%;
+  block-size: 28px;
+  background: var(--skeleton-strong);
+}
+
+.route-skeleton__description {
+  display: grid;
+  gap: 8px;
+}
+
+.route-skeleton__description > div {
+  block-size: 12px;
+  background: var(--skeleton-fill);
+}
+
+.route-skeleton__description > div:last-child {
+  inline-size: 65%;
+}
+
+.route-skeleton__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.route-skeleton__actions > div {
+  inline-size: 42%;
+  block-size: 36px;
+  background: var(--skeleton-strong);
+}
+
+.route-skeleton__actions > div:last-child {
+  inline-size: 32%;
+  background: var(--skeleton-fill);
+}
+
+.route-skeleton__panel {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  block-size: 120px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.route-skeleton__panel > div {
+  background: var(--skeleton-fill);
+}
+
+.route-skeleton__panel > div:nth-child(1) { height: 25%; }
+.route-skeleton__panel > div:nth-child(2) { height: 45%; }
+.route-skeleton__panel > div:nth-child(3) { height: 35%; }
+.route-skeleton__panel > div:nth-child(4) { height: 65%; }
+.route-skeleton__panel > div:nth-child(5) { height: 50%; }
+.route-skeleton__panel > div:nth-child(6) { height: 80%; }
+.route-skeleton__panel > div:nth-child(7) { height: 70%; }
+.route-skeleton__panel > div:nth-child(8) { height: 95%; }
+
+/* Animación ligera, sin cambios de geometría */
+
+@keyframes route-skeleton-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 480px) {
+  .route-skeleton {
+    gap: 1rem;
+  }
+
+  .route-skeleton__title {
+    block-size: 22px;
+  }
+
+  .route-skeleton__panel {
+    block-size: 90px;
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-skeleton {
+    animation: none;
+  }
+}
