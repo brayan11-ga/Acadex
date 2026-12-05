@@ -1,3 +1,4 @@
+/* Ruta: frontend/src/styles/global.css */
 /* =========================
    VARIABLES (Adaptadas a Pixel Theme y Modo Global)
 ========================= */
@@ -69,32 +70,43 @@ html {
     scroll-behavior: smooth;
 }
 
-/* OVERRIDES PARA MODO CLARO GLOBAL */
+/* OVERRIDES PARA MODO CLARO GLOBAL
+   Alias de las variables de pixel-theme.css: una sola fuente de verdad. */
 html.light-mode {
-    --paper: #f4f0ff;
-    --paper-deep: #e8e2f8;
-    --paper-soft: rgba(124, 92, 255, 0.08);
-    --panel: #ffffff;       /* Tarjetas y paneles limpios en blanco */
-    --background: #f8fafc;  /* Fondo general claro unificado */
-    
-    --ink: #1a1528;
-    --ink-soft: #4a4261;
-    --ink-faint: #756a94;
-    --panel-ink: #1a1528;
-    --panel-ink-soft: #4a4261;
-    --text-main: #1e293b;   /* Texto principal oscuro para modo claro */
-    --text-muted: #64748b;  /* Texto secundario para modo claro */
+    /* superficies */
+    --paper: var(--pixel-bg-start);
+    --paper-deep: var(--pixel-bg-end);
+    --paper-soft: var(--pixel-panel);
+    --panel: var(--pixel-panel);
+    --panel-alt: var(--pixel-panel-alt);
+    --background: var(--pixel-bg-start);
 
-    --line: rgba(124, 92, 255, 0.15);
-    --line-strong: #cbd5e1; /* Bordes claros consistentes */
-    --line-panel: rgba(124, 92, 255, 0.15);
+    /* texto */
+    --ink: var(--pixel-ink);
+    --ink-soft: var(--pixel-ink-soft);
+    --ink-faint: var(--pixel-ink-faint);
+    --panel-ink: var(--pixel-ink);
+    --panel-ink-soft: var(--pixel-ink-soft);
+    --text-main: var(--pixel-ink);
+    --text-muted: var(--pixel-ink-soft);
 
-    --text-on-azure: white;
-    --header-bg: rgba(244, 240, 255, 0.85);
-    --track-bg: rgba(124, 92, 255, 0.1);
+    /* líneas */
+    --line: var(--pixel-border);
+    --line-strong: var(--pixel-border-strong);
+    --line-panel: var(--pixel-border);
 
-    --azure: #5b3df0; 
-    --azure-soft: #7c5cff;
+    /* marca & prioridades */
+    --azure: var(--pixel-accent);
+    --azure-soft: var(--pixel-accent-soft);
+    --mint: var(--pixel-completado);
+    --mint-soft: var(--pixel-nivel-2);
+    --amber: var(--pixel-nivel-4);
+    --coral: var(--pixel-alta);
+
+    /* soporte header/track */
+    --text-on-azure: var(--pixel-on-accent);
+    --header-bg: color-mix(in srgb, var(--pixel-bg-start) 85%, transparent);
+    --track-bg: var(--pixel-border);
 }
 
 html.light-mode .toggle-cont {

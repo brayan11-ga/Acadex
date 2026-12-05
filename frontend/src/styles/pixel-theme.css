@@ -37,6 +37,13 @@
   --resumen-hoy: #2452fb;
   --resumen-semana: #a78bfa;
   --resumen-pendientes: #fbbf24;
+
+  /* Texto de pendiente (hoy el panel usa el amarillo y el chip usa on-accent) */
+  --pixel-resumen-pendientes-texto: var(--resumen-pendientes);
+  --pixel-estado-pendiente-texto: var(--pixel-on-accent);
+
+  /* Overlay de modales (color actual de tareas.css) */
+  --pixel-modal-overlay: rgba(7, 12, 23, 0.85);
   
   /* Colores por nivel de dificultad */
   --pixel-nivel-1: #3ecbf0;
@@ -61,42 +68,63 @@
    MODO CLARO GLOBAL
    ========================= */
 html.light-mode {
-  --pixel-bg-start: #f4f0ff;
-  --pixel-bg-end: #e8e2f8;
+  /* Fondo de página (crema) */
+  --pixel-bg-start: #fff6dc;
+  --pixel-bg-end: #fff6dc;
 
-  --pixel-sidebar: rgba(241, 237, 254, 0.7);
-  --pixel-panel: #ffffff;
-  --pixel-panel-alt: #f1edfe;
+  /* Superficie del sidebar sobre el fondo crema */
+  --pixel-sidebar: rgba(255, 246, 220, 0.7);
 
-  --pixel-ink: #1a1528;
-  --pixel-ink-soft: #4a4261;
-  --pixel-ink-faint: #756a94;
+  /* Tarjetas más claras que el fondo; cajas hundidas vuelven al crema */
+  --pixel-panel: #fffbef;
+  --pixel-panel-alt: #fff6dc;
 
-  --pixel-border: rgba(124, 92, 255, 0.15);
-  --pixel-border-strong: #cbd5e1;
+  --pixel-ink: #2a1a4a;
+  --pixel-ink-soft: #5a4680;
+  --pixel-ink-faint: #6b6480;
 
-  --pixel-accent: #5b3df0;
-  --pixel-accent-soft: #7c5cff;
-  --pixel-accent-strong: #7c5cff;
-  --pixel-on-accent: #ffffff;
+  --pixel-border: rgba(75, 46, 131, 0.15);
+  --pixel-border-strong: #4b2e83;
 
-  /* Colores de prioridad (mismos tonos, funcionan en ambos temas) */
-  --pixel-baja: #38bdf8;
-  --pixel-completado: #45e0a8;
-  --pixel-media: #5b3df0;
-  --pixel-alta: #ff6fa5;
+  --pixel-accent: #6d3fd6;
+  /* Morado más claro que el acento, con contraste >= 4.5:1 sobre crema */
+  --pixel-accent-soft: #7a4fe0;
+  --pixel-accent-strong: #531bbc;
+  --pixel-on-accent: #fffbef;
 
-  /* Colores por nivel de dificultad (mismos tonos, funcionan en ambos temas) */
-  --pixel-nivel-1: #3ecbf0;
-  --pixel-nivel-2: #57d68d;
-  --pixel-nivel-3: #a374f2;
-  --pixel-nivel-4: #f2a33e;
-  --pixel-nivel-5: #f24e4e;
+  /* Prioridades y estados (versiones oscuras para texto sobre crema) */
+  --pixel-baja: #0e7490;
+  --pixel-media: #6d3fd6;
+  --pixel-alta: #a3185e;
+  --pixel-completado: #1d7a46;
+  --pixel-vencida: #b42340;
+
+  /* Resumen del panel */
+  --resumen-vencidas: var(--pixel-vencida);
+  --resumen-hoy: #1d4ed8;
+  --resumen-semana: #6d3fd6;
+  /* El amarillo solo se usa como relleno/franja */
+  --resumen-pendientes: #ffc93c;
+  --pixel-resumen-pendientes-texto: #2a1a4a;
+  --pixel-estado-pendiente-texto: #2a1a4a;
+
+  --pixel-modal-overlay: rgba(42, 26, 74, 0.5);
+
+  /* Chip neutro del calendario: pendiente. En oscuro su fondo y texto salen
+     del estilo por defecto del <button>, no de calendario.css, así que su
+     valor oscuro exacto no se puede fijar todavía (ver fase 4). */
+
+  /* Niveles de dificultad */
+  --pixel-nivel-1: #0e7490;
+  --pixel-nivel-2: #1d7a46;
+  --pixel-nivel-3: #6d3fd6;
+  --pixel-nivel-4: #a85a00;
+  --pixel-nivel-5: #b42340;
 
   /* Variables específicas para el Sidebar en Modo Claro */
-  --sidebar-gradient-1: rgba(244, 240, 255, 0);
-  --sidebar-gradient-2: rgba(244, 240, 255, 0.75);
-  --sidebar-gradient-3: rgba(232, 226, 248, 1);
+  --sidebar-gradient-1: rgba(255, 246, 220, 0);
+  --sidebar-gradient-2: rgba(255, 246, 220, 0.75);
+  --sidebar-gradient-3: rgba(255, 246, 220, 1);
 }
 
 .pixel-btn-primario {
