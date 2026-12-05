@@ -1,40 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { listarMisGrupos, obtenerIntegrantes } from "../../services/grupos";
+import { obtenerIntegrantes } from "../../services/grupos";
 import { obtenerProgresoGrupo } from "../../services/estadisticasService";
 import type { GrupoConRol, Integrante } from "../../types/grupo";
 import type { ProgresoGrupo } from "../../types/estadisticas";
+import '../../styles/tarjetas.css'
 import { ProgresoGrupoTira } from "./ProgresoGrupoTira";
 
-export const EstadisticasGrupal: React.FC = () => {
-    const [grupos, setGrupos] = useState<GrupoConRol[]>([]);
-    const [idGrupo, setIdGrupo] = useState<number | null>(null);
-    const [cargandoGrupos, setCargandoGrupos] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+export const EstadisticasGrupal: React.FC<{ grupos: GrupoConRol[] }> = ({ grupos }) => {
+    const [idSeleccionado, setIdSeleccionado] = useState<number | null>(null);
+    const idGrupo = idSeleccionado ?? grupos[0]?.id_grupo ?? null;
     const [resultado, setResultado]=useState<{
         id:number;
         progreso:ProgresoGrupo | null;
         integrantes:Integrante[];
         error:boolean;
     }| null>(null);
-
-    useEffect(() => {
-    let activo = true;
-    listarMisGrupos()
-        .then((g) => {
-        if (!activo) return;
-        setGrupos(g);
-        setIdGrupo(g[0]?.id_grupo ?? null);
-        })
-        .catch(() => {
-        if (activo) setError("No se pudieron cargar tus grupos.");
-        })
-        .finally(() => {
-        if (activo) setCargandoGrupos(false);
-        });
-    return () => {
-        activo = false;
-    };
-    }, []);
 
     useEffect(() => {
         if (idGrupo === null) return;
@@ -58,11 +38,6 @@ export const EstadisticasGrupal: React.FC = () => {
     const errorProgreso = actual?.error ? "No se pudo cargar el progreso del grupo." : null;
 
 
-    if (cargandoGrupos) return <p className="stats-vacio">Cargando grupos...</p>;
-    if (grupos.length === 0) {
-    return <p className="stats-vacio">Aún no perteneces a ningún grupo. Únete o crea uno en Mis Grupos.</p>;
-    }
-
     const grupo = grupos.find((g) => g.id_grupo === idGrupo);
 
     return (
@@ -70,7 +45,7 @@ export const EstadisticasGrupal: React.FC = () => {
         {grupos.length > 1 && (
         <label className="stats-grupo-selector">
             Grupo
-            <select value={idGrupo ?? ""} onChange={(e) => setIdGrupo(Number(e.target.value))}>
+            <select value={idGrupo ?? ""} onChange={(e) => setIdSeleccionado(Number(e.target.value))}>
             {grupos.map((g) => (
                 <option key={g.id_grupo} value={g.id_grupo}>{g.nombre_grupo}</option>
             ))}
@@ -78,7 +53,7 @@ export const EstadisticasGrupal: React.FC = () => {
         </label>
         )}
 
-        {(error ?? errorProgreso) && <p className="stats-error-text">{error ?? errorProgreso}</p>}
+        {errorProgreso && <p className="stats-error-text">{errorProgreso}</p>}
         {cargando && <p className="stats-vacio">Cargando progreso...</p>}
         {progreso && grupo && (
         <ProgresoGrupoTira nombreGrupo={grupo.nombre_grupo} progreso={progreso} integrantes={integrantes} />

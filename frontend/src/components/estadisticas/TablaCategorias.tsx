@@ -2,19 +2,20 @@ import { Link } from "react-router-dom";
 import React, {Fragment, useId, useMemo, useState} from "react";
 import type { MejoraTiempo, RecomendacionDificultad, RendimientoCategoria } from "../../types/estadisticas";
 import { formatearDuracion } from "../../utils/formatearDuracion";
+import { TendenciaTiempo } from "./TendenciaTiempo";
 
 const MIN_TAREAS=3
 const BLOQUES=10;
 
 const TEXTO_TENDENCIA: Record<MejoraTiempo, string>={
-    mejora:'Mas rapido',
+    mejora:'Más rápido',
     estable:'Estable',
-    empeora:'Mas lento',
+    empeora:'Más lento',
 };
 
 const TEXTO_RECOMENDACION:Record<RecomendacionDificultad, string>={
     subir:'Subir dificultad',
-    mantener:'Manetener',
+    mantener:'Mantener dificultad',
     bajar:'Bajar dificultad',
     sin_datos:'Sin datos',
 };
@@ -31,6 +32,21 @@ export const BarraBloques:React.FC<{valor:number; maximo:number; clase?:string}>
     );
 };
 
+function ConteosCategoria({ categoria }: { categoria: RendimientoCategoria }) {
+    const { completadas_con_retraso: retrasos, vencidas_sin_completar: vencidas } = categoria;
+    if (retrasos === undefined && vencidas === undefined) {
+        return <td data-label="Retrasos">—</td>;
+    }
+    return (
+        <td data-label="Retrasos">
+            {retrasos ?? '—'} con retraso
+            <span className={vencidas ? 'stats-vencidas' : 'stats-sub'}>
+                {' · '}{vencidas ?? '—'} {vencidas === 1 ? 'vencida' : 'vencidas'}
+            </span>
+        </td>
+    );
+}
+
 const FilaCategoria: React.FC<{c: RendimientoCategoria}>=({ c })=>{
     const [abierta, setAbierta]=useState(false);
     const idDetalle=useId();
@@ -42,18 +58,22 @@ const FilaCategoria: React.FC<{c: RendimientoCategoria}>=({ c })=>{
 
     if (insuficiente){
         return(
-            <tr className="stats-fila stats--insuficiente" style={estiloTono}>
+            <tr className="stats-fila stats-fila--insuficiente" style={estiloTono}>
                 <th scope="row" className="stats-celda-nombre">
                     <span className="stats-nombre">{c.categoria}</span>
+                    <span className="stats-sub">
+                        Faltan {faltan} {faltan === 1 ? 'tarea completada' : 'tareas completadas'} con tiempo registrado.
+                    </span>
                 </th>
-                <td colSpan={4} className="stats-celda-nombre">
-                    Faltan {faltan} {faltan ===1 ? 'tarea completada':'tareas completadas'} con tiempo registrado para analizar esta categoria.
-                </td>
+                <td data-label="Tiempo">—</td>
+                <td data-label="Tendencia">—</td>
+                <td data-label="Dificultad">—</td>
+                <ConteosCategoria categoria={c} />
             </tr>
         );
     }
     const eficiente= c.estado==='eficiente';
-    const vencidas =c.vencidas_sin_completar;
+    const serie = c.serie_tiempos_min;
 
     return(
         <Fragment>
@@ -94,8 +114,11 @@ const FilaCategoria: React.FC<{c: RendimientoCategoria}>=({ c })=>{
                     {c.mejora_tiempo ? (
                     <>
                         {TEXTO_TENDENCIA[c.mejora_tiempo]}
-                        {c.variacion_tiempo_pct !== null && c.mejora_tiempo !== 'estable' && (
-                        <span className="stats-sub"> {Math.abs(Math.round(c.variacion_tiempo_pct))} %</span>
+                        {c.variacion_tiempo_pct !== null && c.variacion_tiempo_pct !== 0 && (
+                        <span className="stats-sub"> {Math.abs(c.variacion_tiempo_pct).toLocaleString('es-CO')} %</span>
+                        )}
+                        {serie && serie.length > 1 && (
+                            <div><TendenciaTiempo minutos={serie} /></div>
                         )}
                     </>
                     ) : (
@@ -114,18 +137,7 @@ const FilaCategoria: React.FC<{c: RendimientoCategoria}>=({ c })=>{
                     </span>
                 </td>
                 
-                <td data-label="Retrasos">
-                    {c.completadas_con_retraso === undefined && vencidas === undefined ? (
-                    <span className="stats-sub">—</span>
-                    ) : (
-                    <>
-                        {c.completadas_con_retraso ?? 0} con retraso
-                        <span className={vencidas ? 'stats-vencidas' : 'stats-sub'}>
-                        {' · '}{vencidas ?? 0} vencidas
-                        </span>
-                    </>
-                    )}
-                </td>
+                <ConteosCategoria categoria={c} />
                 </tr>
                 {abierta && (
                 <tr className="stats-detalle" id={idDetalle} style={estiloTono}>
@@ -194,7 +206,7 @@ export const TablaCategorias: React.FC<Props> = ({ categorias }) => {
             </thead>
             <tbody>
               {visibles.map((c) => (
-                <FilaCategoria key={c.categoria} c={c} />
+                <FilaCategoria key={c.id_categoria} c={c} />
               ))}
             </tbody>
           </table>

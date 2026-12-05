@@ -1,10 +1,12 @@
 // Ruta: frontend/src/pages/Lider.tsx
 import { useEffect, useState, useCallback } from 'react';
 import { Navigate, useNavigate,useParams } from 'react-router-dom';
-import { listarMisGrupos, obtenerIntegrantes, expulsarIntegrante, eliminarGrupo, regenerarCodigoAcceso } from '../services/grupos';import type { GrupoConRol, Integrante } from '../types/grupo';
+import { listarMisGrupos, obtenerIntegrantes, expulsarIntegrante, regenerarCodigoAcceso } from '../services/grupos';import type { GrupoConRol, Integrante } from '../types/grupo';
 import { obtenerIdUsuarioActual } from '../utils/jwt';
 import { GroupMembersLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
+import { ModalConfirmacion } from '../components/layout/ModalConfirmacion';
 import '../styles/group-detail.css';
+import '../styles/tarjetas.css';
 
 function formatearTiempoRestante(segundos: number): string {
     const minutos = Math.floor(segundos / 60);
@@ -24,6 +26,7 @@ function PanelLider({ id }: { id: number }) {
     const idUsuarioActual=obtenerIdUsuarioActual();
 
     const [grupo, setGrupo]=useState<GrupoConRol | null>(null);
+    const [confirmarRegenerar, setConfirmarRegenerar] = useState(false);
     const [Integrantes, setIntegrantes] =useState<Integrante[]>([]);
     const [cargando, setCargando]= useState(true);
     const [error, setError]= useState<string | null >(null);
@@ -75,15 +78,6 @@ function PanelLider({ id }: { id: number }) {
             setError("No se logro expulsar al integrante");
         }
     };
-    const handleDelete = async () => {
-    if (!window.confirm("¿Eliminar este grupo? Esta acción no se puede deshacer.")) return;
-    try {
-        await eliminarGrupo(id);
-        navigate("/grupos");
-    } catch {
-        setError("No se logró eliminar el grupo");
-    }
-};
     const copiarCodigo = async()=>{
         if (!grupo || !grupo.codigo_acceso) return;
         await navigator.clipboard.writeText(grupo.codigo_acceso);
@@ -91,12 +85,9 @@ function PanelLider({ id }: { id: number }) {
         setTimeout(()=>setCopiado(false),2000);
     };
 
-    const handleRegenerar = async()=>{
+    const handleRegenerar = async () => {
+        setConfirmarRegenerar(false);
         if (!grupo) return;
-        const confirmado = window.confirm(
-            "¿Regenerar el código de acceso? El código anterior dejará de funcionar de inmediato y no podrás volver a usarlo."
-        );
-        if (!confirmado) return;
 
         setRegenerando(true);
         setErrorRegenerar(null);
@@ -129,8 +120,12 @@ function PanelLider({ id }: { id: number }) {
 
     return (
     <section className="detail-view">
-        <button className='detail-back' onClick={()=>navigate("/grupos")}>
-        Volver a mis grupos
+        <button
+            type="button"
+            className="detail-back"
+            onClick={() => navigate(`/grupos/${id}/tareas`)}
+        >
+            ← Volver a las tareas del grupo
         </button>
         <header className='detail-header'>
         <div className='detail-header-info'>
@@ -142,19 +137,14 @@ function PanelLider({ id }: { id: number }) {
             ? "Vencido"
             : `Vence en ${formatearTiempoRestante(segundosRestantes)}`}
         </span>
-        <button className='detail-btn' onClick={copiarCodigo} disabled={regenerando}>
+        <button className="detail-btn detail-btn--compacto" onClick={copiarCodigo} disabled={regenerando}>
         {copiado ? "¡Copiado": "Copiar"}
         </button>
-        <button className='detail-btn' onClick={handleRegenerar} disabled={regenerando}>
+        <button className="detail-btn detail-btn--compacto" onClick={() => setConfirmarRegenerar(true)} disabled={regenerando}>
         {regenerando ? "Regenerando..." : "Regenerar código"}
         </button>
         </div>
         {errorRegenerar && <p className='detail-error'>{errorRegenerar}</p>}
-        </div>
-        <div className="detail-header-actions">
-        <button className="detail-btn detail-btn-danger" onClick={handleDelete}>
-            Eliminar grupo
-        </button>
         </div>
         </header>
 
@@ -191,6 +181,14 @@ function PanelLider({ id }: { id: number }) {
         })}
         </ul>
         </div>
+        <ModalConfirmacion
+        isOpen={confirmarRegenerar}
+        title="¿Regenerar código?"
+        message="El código anterior dejará de funcionar de inmediato y no podrás volver a usarlo."
+        confirmText="Regenerar"
+        onConfirm={() => void handleRegenerar()}
+        onCancel={() => setConfirmarRegenerar(false)}
+        />
     </section>
     );
 };

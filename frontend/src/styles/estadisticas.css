@@ -31,6 +31,7 @@
   cursor: pointer;
   font: inherit;
 }
+.stats-tab:disabled { opacity: 0.55; cursor: not-allowed; }
 .stats-tab + .stats-tab { border-left: 1px solid var(--pixel-border-strong); }
 .stats-tab--activa { background: color-mix(in srgb, var(--pixel-accent) 22%, transparent); color: var(--pixel-accent-soft); }
 .stats-tab:focus-visible,
@@ -137,6 +138,7 @@
 
 .stats-celda-faltan { color: var(--pixel-ink-soft); }
 .stats-fila--insuficiente .stats-celda-nombre { opacity: 0.8; }
+.stats-fila--insuficiente .stats-sub { display: block; }
 
 /* Barras de bloques */
 .stats-barra-fila { display: grid; grid-template-columns: 4.5rem auto auto; align-items: center; gap: 0.5rem; }

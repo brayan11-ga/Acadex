@@ -77,6 +77,8 @@ export async function solicitarRestablecimiento(email: string, turnstileToken?: 
     return res.json();
 }
 
+export class EnlaceRecuperacionInvalido extends Error {}
+
 export async function restablecerContrasena(token: string, nuevaContrasena: string) {
     const res = await fetch(`${API_BASE_URL}/usuarios/reset-password`, {
         method: 'POST',
@@ -85,7 +87,9 @@ export async function restablecerContrasena(token: string, nuevaContrasena: stri
     });
 
     if (!res.ok) {
-        throw new Error(await obtenerMensajeError(res, 'No se pudo restablecer la contraseña'));
+        const mensaje = await obtenerMensajeError(res, 'No se pudo restablecer la contraseña');
+        if (res.status === 400) throw new EnlaceRecuperacionInvalido(mensaje);
+        throw new Error(mensaje);
     }
     return res.json();
 }

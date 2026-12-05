@@ -1,6 +1,5 @@
 // src/store/notificacionesSlice.ts
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import type { PayloadAction } from '@reduxjs/toolkit'; // <-- Añade 'type' aquí
 import { apiFetch } from '../services/api';
 
 export interface Notificacion {
@@ -16,12 +15,14 @@ interface NotificacionesState {
   lista: Notificacion[];
   cargando: boolean;
   error: string | null;
+  solicitudActual: string | null;
 }
 
 const initialState: NotificacionesState = {
   lista: [],
   cargando: false,
   error: null,
+  solicitudActual: null,
 };
 
 export const obtenerNotificaciones = createAsyncThunk(
@@ -38,15 +39,21 @@ export const notificacionesSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(obtenerNotificaciones.pending, (state) => {
+      .addCase(obtenerNotificaciones.pending, (state, action) => {
+        state.solicitudActual = action.meta.requestId;
+        state.lista = [];
         state.cargando = true;
         state.error = null;
       })
-      .addCase(obtenerNotificaciones.fulfilled, (state, action: PayloadAction<Notificacion[]>) => {
+      .addCase(obtenerNotificaciones.fulfilled, (state, action) => {
+        if (state.solicitudActual !== action.meta.requestId) return;
+        state.solicitudActual = null;
         state.cargando = false;
         state.lista = action.payload;
       })
       .addCase(obtenerNotificaciones.rejected, (state, action) => {
+        if (state.solicitudActual !== action.meta.requestId) return;
+        state.solicitudActual = null;
         state.cargando = false;
         state.error = action.error.message || 'Error al cargar notificaciones';
       });
