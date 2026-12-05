@@ -8,7 +8,7 @@ El corte de Acadex Web y API reúne **93 actividades**, con **61 en Done y 32 en
 
 ## Avance del proyecto
 
-![Avance de Acadex Web y API al 5 de diciembre de 2026. Actividades en Done 65,59 %, requisitos funcionales completos 63,01 % y requisitos no funcionales completos 23,53 %.](assets/avance.svg)
+![Avance de Acadex Web y API al 5 de diciembre de 2026. Actividades en Done 65,59 %, requisitos funcionales completos 64,38 % y requisitos no funcionales completos 23,53 %.](assets/avance.svg)
 
 El **65,59 %** mide el estado Done observado en el tablero. Las issues con criterios acreditados conservan su estado actual.
 
@@ -21,13 +21,13 @@ El **65,59 %** mide el estado Done observado en el tablero. Las issues con crite
 | Product Backlog | 19 |
 | **Total** | **93** |
 
-El **63,01 %** mide los requisitos funcionales completos y el **23,53 %** los no funcionales. En total, main acredita **54 de 107 (50,47 %)**. [Matriz actualizada](../calidad/matriz-cumplimiento.md) · [PR #184](https://github.com/brayan11-ga/Acadex/pull/184)
+El **64,38 %** mide los requisitos funcionales completos y el **23,53 %** los no funcionales. En total, main acredita **55 de 107 (51,40 %)**. [Matriz actualizada](../calidad/matriz-cumplimiento.md) · [PR #184](https://github.com/brayan11-ga/Acadex/pull/184)
 
 | Catálogo | Completos | Parciales | Pendientes | Por verificar | Aplicables |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Funcional | 46 | 18 | 9 | 0 | 73 |
+| Funcional | 47 | 17 | 9 | 0 | 73 |
 | No funcional | 8 | 11 | 2 | 13 | 34 |
-| **Total** | 54 | 29 | 11 | 13 | 107 |
+| **Total** | 55 | 28 | 11 | 13 | 107 |
 
 RF-033 y RNF-025 quedaron cubiertos por RF-032 y RNF-023. RNF-003 salió del alcance al retirar el acceso con Google. RF-035 quedó para una versión futura. [Actualización del catálogo](https://github.com/brayan11-ga/Acadex/pull/164)
 
@@ -71,7 +71,7 @@ El tablero conserva 32 actividades fuera de Done, incluidas las issues con crite
 
 | Actividad | Trabajo pendiente |
 | --- | --- |
-| [Recuperación de contraseña · #166](https://github.com/brayan11-ga/Acadex/issues/166) | El enlace vencido ofrece solicitar otro. Mailpit acreditó recepción, caducidad, uso único y cambio de contraseña. Falta verificarlo con el proveedor de producción y una cuenta de ensayo autorizada. |
+| [Recuperación de contraseña · #166](https://github.com/brayan11-ga/Acadex/issues/166) | Flujo confirmado en producción el 5 de diciembre a las 08:46 COL. Para el cierre queda completar el registro de la cuenta de ensayo autorizada, los tiempos por paso y la revisión exacta del backend activo. [Evidencia de correo](../despliegue-nube.md#evidencia-para-el-cierre-de-166) |
 | [Foto de perfil · #168](https://github.com/brayan11-ga/Acadex/issues/168) | **Desarrollo.** Conectar el cambio de foto y comprobar que se conserva después de recargar. |
 
 ### Tareas y calendario
@@ -147,4 +147,4 @@ El PR #184 se integró en main (`9b662d7`). Los cuatro trabajos de CI pasaron. C
 
 El Smoke público del 5 de diciembre a las 08:19 COL obtuvo **9 PASS, 0 FAIL y 2 SKIP**. Pages respondió `operational`. GET y HEAD en `/health/live` y `/health/ready` devolvieron HTTP 200. Las lecturas autenticadas de perfil y tareas se omitieron porque faltaba un JWT de ensayo autorizado. [Procedimiento Smoke](../smoke-aceptacion.md#ejecutar-en-producción)
 
-El ensayo de recuperación con Mailpit acredita la lógica del flujo. Quedan por verificar el proveedor de correo en producción y la aceptación operativa de dos horas, disponibilidad, métricas y conciliación. [Recuperación #166](https://github.com/brayan11-ga/Acadex/issues/166) · [Aceptación de implantación #162](https://github.com/brayan11-ga/Acadex/issues/162)
+El responsable confirmó la recuperación de contraseña con Gmail SMTP en producción el 5 de diciembre a las 08:46 COL. Queda completar la trazabilidad de #166. La aceptación operativa de dos horas, disponibilidad, métricas y conciliación sigue pendiente. [Recuperación #166](https://github.com/brayan11-ga/Acadex/issues/166) · [Aceptación de implantación #162](https://github.com/brayan11-ga/Acadex/issues/162)

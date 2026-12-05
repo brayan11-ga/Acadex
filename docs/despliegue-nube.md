@@ -81,13 +81,30 @@ Compose toma la interpolación de `.env` y configura los servicios. La API y Ale
 | `ATTACHMENTS_ENABLED`, `ATTACHMENTS_STORAGE_BACKEND` | No | `false` y `local` para el arranque básico | `true` y `supabase` con `APP_ENV=production` | Producción rechaza el arranque si la combinación es incorrecta. |
 | `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET` | No | Solo al probar Storage en un ambiente autorizado | Origen HTTPS del proyecto y bucket privado `acadex-adjuntos` en Render | Producción valida la forma del origen. Un bucket erróneo o público falla en readiness. |
 | `SUPABASE_SECRET_KEY` o `SUPABASE_SERVICE_ROLE_KEY` | Sí | Solo para un ensayo con Storage aislado | Solo en backend de Render | Producción requiere una de estas claves para adjuntos. |
-| `PASSWORD_RESET_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_STARTTLS`, `MAIL_FROM` | No | Mailpit en Compose. Desactiva la recuperación si el ensayo manual carece de SMTP. | Configuración de Render si se habilita recuperación | La función queda desactivada por defecto en el código. Con ella activa, producción exige host, remitente y STARTTLS. |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | Contraseña sí | Vacíos para Mailpit | Credenciales del proveedor SMTP, si se usan | Cuando se usa autenticación SMTP con recuperación activa, deben configurarse juntos. |
+| `PASSWORD_RESET_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_STARTTLS`, `MAIL_FROM` | No | Mailpit en Compose. Desactiva la recuperación si el ensayo manual carece de SMTP. | Gmail SMTP con STARTTLS en Render. [Correo de producción](#correo-de-recuperación-en-producción) | La función queda desactivada por defecto en el código. Con ella activa, producción exige host, remitente y STARTTLS. |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Contraseña sí | Vacíos para Mailpit | Autenticación de Gmail con contraseña de aplicación en Render | Cuando se usa autenticación SMTP con recuperación activa, deben configurarse juntos. |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | Sí | Vacías en el entorno básico | Secretos de Render si se usan esas integraciones | Las funciones que dependen de la clave quedan indisponibles. |
 | `GROQ_MODEL`, `GEMINI_USER_DAILY_LIMIT`, `GEMINI_GLOBAL_DAILY_LIMIT` | No | Defaults de la aplicación o valores de ensayo | Configuración de Render si se requiere ajustar la integración | Se aplican los defaults y validaciones del backend. |
 | `ACADEX_DB_PORT`, `ACADEX_API_PORT`, `ACADEX_FRONTEND_PORT`, `ACADEX_MAILPIT_UI_PORT`, `ACADEX_MAILPIT_SMTP_PORT` | No | `.env` raíz | No aplican a servicios gestionados | Compose aplica sus puertos publicados por defecto. |
 
 El workflow de copia lee `SUPABASE_DB_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY` desde GitHub Actions Secrets. Usa los nombres del workflow y conserva los valores en su almacén protegido. [Configuración del respaldo](../.github/workflows/backup.yml).
+
+## Correo de recuperación en producción
+
+El 5 de diciembre de 2026 a las **08:46 COL**, el responsable de la prueba confirmó que la recuperación de contraseña funcionó en producción después de sustituir Brevo por Gmail SMTP. El cambio se aplicó en la configuración del backend de Render, con STARTTLS y autenticación mediante contraseña de aplicación. El cambio reutilizó el servicio SMTP existente y se realizó sin cambios de código. [Seguimiento #166](https://github.com/brayan11-ga/Acadex/issues/166) · [Servicio de correo](../backend/app/services/email_service.py)
+
+Para esta modalidad, Gmail documenta el servidor `smtp.gmail.com` y el puerto `587` con STARTTLS. La configuración usa las variables SMTP existentes en Render. Mailpit sigue siendo el servidor de ensayo en Compose. [Configuración SMTP de Gmail](https://support.google.com/mail/answer/7104828) · [Correo local](inicio-docker.md)
+
+### Evidencia para el cierre de #166
+
+| Criterio | Resultado acreditado |
+| --- | --- |
+| Recepción y cambio de contraseña | El responsable confirmó que el flujo funcionó en producción a las 08:46 COL. Mailpit también acreditó recepción del enlace, cambio e inicio de sesión. |
+| Caducidad y rechazo de segundo uso | El ensayo aislado rechazó enlaces vencidos y reutilizados. La interfaz ofrece solicitar otro. |
+| Fallo de envío | La regresión simula un fallo SMTP y comprueba que el enlace se invalida y que la respuesta pública conserva el mismo mensaje. |
+| Cuenta y correo de ensayo autorizados, revisión y tiempos | La confirmación registra la hora del resultado y lo sitúa en el corte del PR #184 (`9b662d7`). Queda documentar que se usaron una cuenta y un correo de ensayo autorizados, los tiempos por paso y la revisión exacta del backend activo. |
+
+La repetición aislada de las suites de recuperación y correo aprobó 10 pruebas y 2 subpruebas. La issue sigue abierta para completar el registro operativo. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Criterios #166](https://github.com/brayan11-ga/Acadex/issues/166)
 
 ## Seguridad, usuarios y permisos
 
