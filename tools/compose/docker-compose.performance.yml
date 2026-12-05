@@ -11,6 +11,7 @@ x-settings: &settings
   ACCESS_TOKEN_EXPIRE_MINUTES: "2880"
   ATTACHMENTS_ENABLED: "false"
   PASSWORD_RESET_ENABLED: "false"
+  TURNSTILE_ENABLED: "false"
   ACADEX_PERF_LAB: disposable-compose-v1
 
 services:

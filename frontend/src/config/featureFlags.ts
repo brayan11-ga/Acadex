@@ -4,3 +4,7 @@ export function adjuntosHabilitados(): boolean {
   if (import.meta.env.PROD) return true;
   return import.meta.env.VITE_ATTACHMENTS_ENABLED === "true";
 }
+
+export function turnstileHabilitado(): boolean {
+  return import.meta.env.VITE_TURNSTILE_ENABLED === 'true';
+}

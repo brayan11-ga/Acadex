@@ -15,6 +15,7 @@ from app.services.email_service import enviar_reset
 from app.config.settings import settings
 from app.core.registration_guard import registrar_intento
 from app.core.request_guard import limitar_solicitudes
+from app.core.turnstile import verificar_turnstile
 
 router = APIRouter(prefix="/usuarios", tags=["usuarios"])
 
@@ -29,6 +30,7 @@ def crear_usuario(
     )
     if usuario.sitio_web.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No se pudo procesar el registro.")
+    verificar_turnstile(db, usuario.turnstile_token, "register")
     return service.registrar_usuario(
         db,
         usuario.correo_electronico,
@@ -53,6 +55,7 @@ def login(
         ventana_segundos=60,
         mensaje="Demasiados intentos de inicio de sesión desde esta conexión.",
     )
+    verificar_turnstile(db, credenciales.turnstile_token, "login")
     try:
         token = service.login(
             db, credenciales.correo_electronico, credenciales.contrasena
@@ -141,6 +144,7 @@ def forgot_password(
             detail="La recuperación de contraseña no está configurada.",
         )
 
+    verificar_turnstile(db, data.turnstile_token, "forgot_password")
     solicitud = service.solicitar_reset_por_correo(db, data.correo_electronico)
     if solicitud:
         token, valor_token = solicitud

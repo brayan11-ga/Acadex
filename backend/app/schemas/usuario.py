@@ -12,6 +12,7 @@ class UsuarioCreate(UsuarioBase):
     acepta_tratamiento_datos: bool
     confirma_aviso_almacenamiento: bool
     sitio_web: str = ""
+    turnstile_token: str | None = None
 
     @field_validator("nombre_usuario")
     @classmethod

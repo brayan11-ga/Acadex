@@ -93,7 +93,8 @@ describe('CP-2 - Inicio de sesión', () => {
 
     expect(iniciarSesion).toHaveBeenCalledWith(
       'prueba@acadex.com',
-      'Prueba123'
+      'Prueba123',
+      undefined,
     );
 
     expect(localStorage.getItem('access_token')).toBe(
@@ -157,7 +158,8 @@ describe('CP-2 - Inicio de sesión', () => {
 
   expect(iniciarSesion).toHaveBeenCalledWith(
     'usuario@incorrecto.com',
-    'ContraseñaIncorrecta'
+    'ContraseñaIncorrecta',
+    undefined,
   );
 
   expect(localStorage.getItem('access_token')).toBeNull();
