@@ -97,7 +97,7 @@
 }
 
 .btn-peligro:hover:not(:disabled) {
-    background: rgba(255, 111, 165, 0.12);
+    background: var(--pixel-alta-fondo-hover);
 }
 
 /* ===== Tabla ===== */
@@ -138,7 +138,7 @@
 }
 
 .tabla-admin tbody tr:hover {
-    background: rgba(124, 92, 255, 0.06);
+    background: var(--pixel-acento-fondo-fila);
 }
 
 .tabla-admin td:last-child {
@@ -148,7 +148,7 @@
 
 /* ===== Mensajes de estado ===== */
 .error-msg {
-    background: rgba(255, 111, 165, 0.1);
+    background: var(--pixel-alta-fondo);
     border: 1px solid var(--pixel-alta);
     color: var(--pixel-alta);
     padding: 0.75rem 1rem;
@@ -161,7 +161,7 @@
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(7, 12, 23, 0.7);
+    background: var(--pixel-modal-overlay-lider);
     align-items: center;
     justify-content: center;
     z-index: 1000;

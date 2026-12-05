@@ -115,7 +115,7 @@ html, body {
 
 .admin-sidebar-link:hover {
     color: var(--pixel-ink);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--pixel-superficie-hover);
 }
 
 .admin-sidebar-link.activo {
@@ -173,7 +173,7 @@ html, body {
 
 .btn-primary {
     background: var(--pixel-accent);
-    color: #ffffff;
+    color: var(--pixel-on-accent);
     box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
 }
 
@@ -192,14 +192,14 @@ html, body {
 }
 
 .btn-peligro {
-    background: rgba(255, 111, 165, 0.1);
+    background: var(--pixel-alta-fondo);
     color: var(--pixel-alta);
     border: 1px solid var(--pixel-alta);
 }
 
 .btn-peligro:hover:not(:disabled) {
     background: var(--pixel-alta);
-    color: #fff;
+    color: var(--pixel-on-accent);
 }
 
 /* ===== Tabla ===== */
@@ -244,7 +244,7 @@ html, body {
 }
 
 .tabla-admin tbody tr:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--pixel-superficie-hover-tenue);
 }
 
 /* Celda con los botones de acción */
@@ -257,9 +257,9 @@ html, body {
 
 /* ===== Mensajes de estado ===== */
 .error-msg {
-    background: rgba(255, 77, 77, 0.15);
-    border: 2px solid #ff4d4d;
-    color: #ff4d4d;
+    background: var(--pixel-peligro-fondo-medio);
+    border: 2px solid var(--pixel-peligro);
+    color: var(--pixel-peligro);
     padding: 1rem;
     border-radius: var(--pixel-radius-sm);
     margin-bottom: 1.5rem;
@@ -271,7 +271,7 @@ html, body {
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(10, 15, 25, 0.6);
+    background: var(--pixel-modal-overlay-admin);
     backdrop-filter: blur(6px);
     align-items: center;
     justify-content: center;
@@ -314,7 +314,7 @@ html, body {
 }
 
 .close-btn:hover {
-    color: #ff4d4d;
+    color: var(--pixel-peligro);
 }
 
 .form-group {
@@ -530,7 +530,7 @@ html, body {
 }
 
 .miembro-btn:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--pixel-superficie-hover-media);
 }
 
 .miembro-btn:focus-visible {

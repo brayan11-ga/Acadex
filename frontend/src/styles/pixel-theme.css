@@ -60,6 +60,37 @@
   --pixel-sombra-dura: rgba(0, 0, 0, 0.4);
   --pixel-sombra-suave: rgba(0, 0, 0, 0.1);
   --pixel-sombra-acento: rgba(2, 117, 255, 0.25);
+
+  /* Fase 4: componentes compartidos */
+  --pixel-peligro-accion: #ff4d6d;
+  --pixel-peligro-borde: rgba(255, 77, 109, 0.4);
+  --pixel-peligro-hover: rgba(255, 77, 109, 0.12);
+  --pixel-peligro-tenue: rgba(255, 77, 109, 0.08);
+  --pixel-peligro-fondo-medio: rgba(255, 77, 77, 0.15);
+  --pixel-peligro-fuerte: #cc0000;
+  --pixel-peligro-hover-fuerte: #ff3333;
+
+  --pixel-alta-fondo: rgba(255, 111, 165, 0.1);
+  --pixel-alta-fondo-hover: rgba(255, 111, 165, 0.12);
+  --pixel-completado-fondo: rgba(69, 224, 168, 0.1);
+
+  --pixel-acento-fondo-fila: rgba(124, 92, 255, 0.06);
+  --pixel-notificacion-no-leida: rgba(124, 92, 255, 0.05);
+  --pixel-panel-brillo: rgba(124, 92, 255, 0.08);
+  --pixel-skeleton-brillo: rgba(124, 92, 255, 0.24);
+
+  --pixel-empty-grupos-borde: rgba(139, 92, 246, 0.25);
+  --pixel-empty-grupos-fondo: rgba(20, 18, 31, 0.5);
+
+  --pixel-modal-overlay-admin: rgba(10, 15, 25, 0.6);
+  --pixel-modal-overlay-lider: rgba(7, 12, 23, 0.7);
+  --pixel-modal-overlay-confirmar: rgba(7, 12, 23, 0.82);
+
+  --pixel-sombra-media: rgba(0, 0, 0, 0.2);
+
+  --pixel-superficie-hover: rgba(255, 255, 255, 0.05);
+  --pixel-superficie-hover-tenue: rgba(255, 255, 255, 0.03);
+  --pixel-superficie-hover-media: rgba(255, 255, 255, 0.04);
   
   /* Colores por nivel de dificultad */
   --pixel-nivel-1: #3ecbf0;
@@ -143,9 +174,42 @@ html.light-mode {
   --pixel-sombra-suave: rgba(42, 26, 74, 0.08);
   --pixel-sombra-acento: rgba(109, 63, 214, 0.25);
 
-  /* Chip neutro del calendario: pendiente. En oscuro su fondo y texto salen
-     del estilo por defecto del <button>, no de calendario.css, así que su
-     valor oscuro exacto no se puede fijar todavía (ver fase 4). */
+  /* Fase 4: componentes compartidos */
+  --pixel-peligro-accion: #b42340;
+  --pixel-peligro-borde: rgba(180, 35, 64, 0.45);
+  --pixel-peligro-hover: rgba(180, 35, 64, 0.12);
+  --pixel-peligro-tenue: rgba(180, 35, 64, 0.08);
+  --pixel-peligro-fondo-medio: rgba(180, 35, 64, 0.12);
+  --pixel-peligro-fuerte: #8f1d32;
+  --pixel-peligro-hover-fuerte: #c53030;
+
+  --pixel-alta-fondo: rgba(163, 24, 94, 0.1);
+  --pixel-alta-fondo-hover: rgba(163, 24, 94, 0.12);
+  --pixel-completado-fondo: rgba(29, 122, 70, 0.1);
+
+  --pixel-acento-fondo-fila: rgba(109, 63, 214, 0.06);
+  --pixel-notificacion-no-leida: rgba(109, 63, 214, 0.08);
+  --pixel-panel-brillo: rgba(109, 63, 214, 0.12);
+  --pixel-skeleton-brillo: rgba(109, 63, 214, 0.16);
+
+  --pixel-empty-grupos-borde: rgba(75, 46, 131, 0.3);
+  --pixel-empty-grupos-fondo: rgba(75, 46, 131, 0.06);
+
+  --pixel-modal-overlay-admin: rgba(42, 26, 74, 0.45);
+  --pixel-modal-overlay-lider: rgba(42, 26, 74, 0.45);
+  --pixel-modal-overlay-confirmar: rgba(42, 26, 74, 0.5);
+
+  --pixel-sombra-media: rgba(42, 26, 74, 0.12);
+
+  --pixel-superficie-hover: rgba(42, 26, 74, 0.05);
+  --pixel-superficie-hover-tenue: rgba(42, 26, 74, 0.03);
+  --pixel-superficie-hover-media: rgba(42, 26, 74, 0.04);
+
+  /* Chip neutro del calendario (solo claro): en oscuro conserva el
+     comportamiento nativo del <button> y no se toca. */
+  --pixel-chip-neutro: #4b2e83;
+  --pixel-chip-neutro-container: #fff6dc;
+  --pixel-chip-neutro-texto: #2a1a4a;
 
   /* Niveles de dificultad */
   --pixel-nivel-1: #0e7490;
@@ -162,7 +226,7 @@ html.light-mode {
 
 .pixel-btn-primario {
   background-color: var(--pixel-accent);
-  color: #ffffff;
+  color: var(--pixel-on-accent);
   border: none;
   padding: 0.8rem 1.5rem;
   border-radius: var(--pixel-radius);
@@ -196,14 +260,14 @@ html.light-mode {
 }
 
 .pixel-btn-peligro {
-  border-color: rgba(255, 77, 109, 0.4);
-  color: #ff4d6d;
+  border-color: var(--pixel-peligro-borde);
+  color: var(--pixel-peligro-accion);
 }
 
 .pixel-btn-peligro:hover {
-  background-color: rgba(255, 77, 109, 0.12);
-  border-color: #ff4d6d;
-  color: #ff4d6d;
+  background-color: var(--pixel-peligro-hover);
+  border-color: var(--pixel-peligro-accion);
+  color: var(--pixel-peligro-accion);
 }
 
 @media (any-pointer: coarse) {

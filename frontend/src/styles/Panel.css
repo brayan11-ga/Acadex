@@ -87,7 +87,7 @@
 }
 
 .pixel-chip-priority {
-  background-color: rgba(2, 117, 255, 0.15);
+  background-color: var(--pixel-acento-fondo-hover);
   color: var(--azure, #0275ff);
   border: 1px solid var(--azure, #0275ff);
   font-size: 0.75rem;
@@ -125,8 +125,8 @@
 
 .pixel-btn-outline-success {
   background-color: transparent;
-  color: #45e0a8;
-  border: 2px solid #45e0a8;
+  color: var(--pixel-completado);
+  border: 2px solid var(--pixel-completado);
   padding: 8px 16px;
   border-radius: 4px;
   font-weight: bold;
@@ -138,7 +138,7 @@
 }
 
 .pixel-btn-outline-success:hover {
-  background-color: rgba(69, 224, 168, 0.1);
+  background-color: var(--pixel-completado-fondo);
 }
 
 /* La información de la tarea y el temporizador quedan balanceados en escritorio. */

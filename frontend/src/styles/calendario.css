@@ -143,7 +143,7 @@
 /* Colores según el estado de la tarea */
 .estado-pendiente {
   background-color: var(--resumen-pendientes);
-  color: var(--pixel-on-accent);
+  color: var(--pixel-estado-pendiente-texto);
 }
 
 .estado-en_proceso,
@@ -165,4 +165,12 @@
 .evento-badge.estado-vencida {
   background-color: var(--resumen-vencidas);
   color: var(--pixel-on-accent);
+}
+
+/* Claro: chip sin estado con fondo crema, borde morado y texto violeta.
+   En oscuro no se aplica: conserva el estilo nativo del <button>. */
+html.light-mode .evento-badge:not(.estado-pendiente):not(.estado-en_proceso):not(.estado-en-progreso):not(.estado-completada):not(.estado-cancelada):not(.estado-vencida) {
+  background-color: var(--pixel-chip-neutro-container);
+  border: 1px solid var(--pixel-chip-neutro);
+  color: var(--pixel-chip-neutro-texto);
 }
