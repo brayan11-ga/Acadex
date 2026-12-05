@@ -724,18 +724,3 @@ Automatizar es escribir los pasos manuales en un script que corra solo y siempre
 **Truco profesional:** probar la restauración en una base **desechable** (un PostgreSQL que se crea y se destruye en minutos) antes de cargar al proyecto de Supabase.
 
 **Pendiente por decidir:** dónde va a correr (PC con PowerShell o GitHub Actions), de dónde se baja el respaldo, y si el script solo restaura o también verifica los conteos contra `informacion-backup.txt`. Recomendación: empezar con un script de PowerShell local y dejar Actions para una segunda etapa.
-
----
-
-## 8. Guion corto para la demo en vivo
-
-| Paso | Qué decir |
-|---|---|
-| Verificar descarga | "Compruebo que el archivo no se dañó al bajarlo" |
-| Conectar | "Toco el timbre del proyecto para ver que responde" |
-| Vaciar | "Dejo el terreno vacío, solo en el proyecto de práctica, nunca en la base real" |
-| Inspeccionar y restaurar | "Primero miro qué trae el respaldo y luego lo restauro" |
-| Verificar | "Un respaldo no probado es una esperanza: comparo los conteos con los originales" |
-| Archivos | "La base tiene las fichas y los archivos van aparte, porque Storage no entra en el `pg_dump`" |
-
-Antes de la demo: cambiar la contraseña si se expuso en algún lado, ensayar el flujo completo una vez, tener un plan B de red, y no proyectar nunca la línea que muestra la contraseña (usar `cls` después de definirla).
