@@ -13,7 +13,7 @@
   flex-wrap: wrap;
   padding-bottom: 1.5rem;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(139, 92, 246, 0.14);
+  border-bottom: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 14%, transparent);
 }
 
 .detail-header-actions{
@@ -47,7 +47,7 @@
   padding: 0.8rem 1.5rem;
   border-radius: var(--pixel-radius);
   background: var(--pixel-accent);
-  color: #fff;
+  color: var(--pixel-on-accent);
   font-size: 1rem;
   font-weight: 600;
   font-family: var(--pixel-font-body);
@@ -83,9 +83,9 @@
 .detail-count {
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.16);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  color: #c4b5fd;
+  background: color-mix(in srgb, var(--pixel-grupo-violeta) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 40%, transparent);
+  color: var(--pixel-grupo-violeta-suave);
   font-size: 0.78rem;
 }
 .member-list {
@@ -102,13 +102,13 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85rem 1.1rem;
-  border: 1px solid rgba(139, 92, 246, 0.14);
+  border: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 14%, transparent);
   border-radius: 12px;
   background: var(--pixel-panel);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .member-row:hover {
-  border-color: rgba(139, 92, 246, 0.3);
+  border-color: color-mix(in srgb, var(--pixel-grupo-violeta) 30%, transparent);
   background: var(--pixel-panel-alt);
 }
 .member-info {
@@ -125,9 +125,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  background: rgba(139, 92, 246, 0.18);
-  border: 1px solid rgba(139, 92, 246, 0.35);
-  color: #c4b5fd;
+  background: color-mix(in srgb, var(--pixel-grupo-violeta) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 35%, transparent);
+  color: var(--pixel-grupo-violeta-suave);
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -143,14 +143,14 @@
   gap: 0.5rem;
   font-size: 0.92rem;
   font-weight: 500;
-  color: #e5e7eb;
+  color: var(--pixel-grupo-texto);
   overflow-wrap: anywhere;
 }
 .member-you {
   padding: 0.05rem 0.4rem;
   border-radius: 6px;
-  background: rgba(139, 92, 246, 0.2);
-  color: #c4b5fd;
+  background: color-mix(in srgb, var(--pixel-grupo-violeta) 20%, transparent);
+  color: var(--pixel-grupo-violeta-suave);
   font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -160,18 +160,18 @@
   font-weight: 600;
 }
 .member-role--leader {
-  color: #c4b5fd;
+  color: var(--pixel-grupo-violeta-suave);
 }
 .member-role--member {
-  color: #7ee0bd;
+  color: var(--pixel-grupo-exito-texto);
 }
 .member-kick {
   flex-shrink: 0;
   padding: 0.42rem 0.85rem;
   border-radius: 8px;
   background: transparent;
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: var(--pixel-peligro-texto-suave);
+  border: 1px solid color-mix(in srgb, var(--pixel-vencida) 40%, transparent);
   font-size: 0.82rem;
   font-weight: 600;
   font-family: inherit;
@@ -179,21 +179,21 @@
   transition: background 0.15s ease;
 }
 .member-kick:hover {
-  background: rgba(239, 68, 68, 0.15);
+  background: color-mix(in srgb, var(--pixel-vencida) 15%, transparent);
 }
 .detail-error {
   margin: 0.75rem 0 0;
   padding: 0.6rem 0.85rem;
   border-radius: 8px;
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
+  border: 1px solid color-mix(in srgb, var(--pixel-vencida) 45%, transparent);
+  background: color-mix(in srgb, var(--pixel-vencida) 12%, transparent);
+  color: var(--pixel-peligro-texto-suave);
   font-size: 0.88rem;
 }
 .detail-footer {
   margin-top: 2rem;
   padding-top: 1.5rem;
-  border-top: 1px solid rgba(139, 92, 246, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--pixel-grupo-violeta) 14%, transparent);
 }
 @media (max-width: 640px) {
   .detail-title { font-size: 1.2rem; }
@@ -221,11 +221,11 @@
 }
 
 .light-mode :is(.role-badge--member, .member-role--member) {
-  color: #146b51;
+  color: var(--pixel-completado);
 }
 
 .light-mode .detail-view :is(.detail-btn-danger, .member-kick, .detail-error) {
-  color: #a61c37;
+  color: var(--pixel-vencida);
 }
 
 /* Separa el botón de volver del título */

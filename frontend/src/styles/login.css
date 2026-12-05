@@ -127,15 +127,15 @@ OLVIDÓ CONTRASEÑA
 }
 
 .form-error {
-    border-color: #f87171;
-    background: rgba(248, 113, 113, 0.1);
-    color: #fecaca;
+    border-color: var(--pixel-peligro-texto-suave);
+    background: color-mix(in srgb, var(--pixel-peligro-texto-suave) 10%, transparent);
+    color: var(--pixel-error-texto);
 }
 
 .form-success {
-    border-color: #34d399;
-    background: rgba(52, 211, 153, 0.1);
-    color: #a7f3d0;
+    border-color: var(--pixel-exito);
+    background: color-mix(in srgb, var(--pixel-exito) 10%, transparent);
+    color: var(--pixel-exito-texto);
 }
 
 /* ===========================

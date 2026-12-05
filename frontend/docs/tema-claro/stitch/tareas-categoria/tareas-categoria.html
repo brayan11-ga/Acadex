@@ -1,0 +1,889 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acadex — Tus Tareas (Día)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1288d9413a1dcfd0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#6D3FD6',
+        'on-primary': '#FFFBEF',
+        'primary-container': '#E9DDFF',
+        'on-primary-container': '#2A1A4A',
+        'accent': '#FFC93C',
+        'on-accent': '#2A1A4A',
+        'accent-strong': '#F2A900',
+        'surface': '#FFF6DC',
+        'on-surface': '#2A1A4A',
+        'surface-container': '#FFFBEF',
+        'on-surface-variant': '#5A4680',
+        'border': '#4B2E83',
+        'outline': '#4B2E83',
+        'success': '#1D7A46',
+        'on-success': '#FFFBEF',
+        'success-container': '#E4F7EC',
+        'on-success-container': '#145932',
+        'info': '#0E7490',
+        'on-info': '#FFFBEF',
+        'info-container': '#DDF3F8',
+        'on-info-container': '#0E7490',
+        'danger': '#B42340',
+        'on-danger': '#FFFBEF',
+        'danger-container': '#FDE4E9',
+        'on-danger-container': '#B42340',
+        'warning': '#A85A00',
+        'on-warning': '#FFFBEF',
+        'warning-container': '#FFE7C2',
+        'on-warning-container': '#8A4700',
+        'sky-top': '#D8ECFF',
+        'sky-mid': '#EBF5FF',
+        'mountain-far': '#8FD694',
+        'mountain-near': '#5DB26B',
+        'celeste': '#0E7490',
+        'celeste-container': '#DDF3F8',
+        'on-celeste-container': '#0E7490',
+        'green': '#1D7A46',
+        'green-container': '#E4F7EC',
+        'on-green-container': '#1D7A46',
+        'violet': '#6D3FD6',
+        'violet-container': '#E9DDFF',
+        'on-violet-container': '#531BBC',
+        'orange': '#A85A00',
+        'orange-container': '#FFE7C2',
+        'on-orange-container': '#8A4700',
+        'red': '#B42340',
+        'red-container': '#FDE4E9',
+        'on-red-container': '#B42340',
+        'magenta': '#A3185E',
+        'magenta-container': '#FCE4F0',
+        'on-magenta-container': '#A3185E',
+        'yellow': '#FFC93C',
+        'on-yellow': '#2A1A4A',
+        'gray': '#6B6480',
+        'gray-container': '#ECE7F2',
+        'on-gray-container': '#565069',
+        'blue': '#1D4ED8',
+        'blue-container': '#E0E8FF',
+        'on-blue-container': '#1D4ED8',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'xl': '0px',
+        'full': '0px',
+      },
+      spacing: {
+        'px-1': '4px',
+        'px-2': '8px',
+        'px-3': '12px',
+        'px-4': '16px',
+        'px-6': '24px',
+        'px-8': '32px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Silkscreen"', 'sans-serif'],
+        'headline': ['"Silkscreen"', 'sans-serif'],
+        'title': ['"Silkscreen"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Silkscreen"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['48px', { lineHeight: '52px', letterSpacing: '2px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'snap': '80ms',
+        'panel-enter': '160ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'steps(4, end)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500;600;700&amp;family=Silkscreen:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    /* Stepped 2-pixel staircase corners with 2px border & matching hard pixel shadow */
+    .pixel-stepped {
+      position: relative;
+      isolation: isolate;
+      background: transparent !important;
+      border-color: transparent !important;
+      --pb-border: #4B2E83;
+      --pb-bg: #FFFBEF;
+      --pb-shadow: #4B2E83;
+      --pb-sx: 4px;
+      --pb-sy: 4px;
+      filter: drop-shadow(var(--pb-sx) var(--pb-sy) 0px var(--pb-shadow));
+    }
+    .pixel-stepped::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: -2;
+      background: var(--pb-border);
+      clip-path: polygon(
+        6px 0, calc(100% - 6px) 0,
+        calc(100% - 6px) 3px, calc(100% - 3px) 3px,
+        calc(100% - 3px) 6px, 100% 6px,
+        100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px),
+        calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px),
+        calc(100% - 6px) 100%, 6px 100%,
+        6px calc(100% - 3px), 3px calc(100% - 3px),
+        3px calc(100% - 6px), 0 calc(100% - 6px),
+        0 6px, 3px 6px,
+        3px 3px, 6px 3px
+      );
+    }
+    .pixel-stepped::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--pb-bg);
+      clip-path: polygon(
+        4px 0, calc(100% - 4px) 0,
+        calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+        calc(100% - 2px) 4px, 100% 4px,
+        100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
+        calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px),
+        calc(100% - 4px) 100%, 4px 100%,
+        4px calc(100% - 2px), 2px calc(100% - 2px),
+        2px calc(100% - 4px), 0 calc(100% - 4px),
+        0 4px, 2px 4px,
+        2px 2px, 4px 2px
+      );
+    }
+
+    /* Compact 1-step pixel corner for tags/badges/pills */
+    .pixel-stepped-tag {
+      position: relative;
+      isolation: isolate;
+      background: transparent !important;
+      border-color: transparent !important;
+      --pb-border: #2A1A4A;
+      --pb-bg: #FFC93C;
+    }
+    .pixel-stepped-tag::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: -2;
+      background: var(--pb-border);
+      clip-path: polygon(
+        3px 0, calc(100% - 3px) 0,
+        calc(100% - 3px) 3px, 100% 3px,
+        100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px),
+        calc(100% - 3px) 100%, 3px 100%,
+        3px calc(100% - 3px), 0 calc(100% - 3px),
+        0 3px, 3px 3px
+      );
+    }
+    .pixel-stepped-tag::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--pb-bg);
+      clip-path: polygon(
+        1px 0, calc(100% - 1px) 0,
+        calc(100% - 1px) 1px, 100% 1px,
+        100% calc(100% - 1px), calc(100% - 1px) calc(100% - 1px),
+        calc(100% - 1px) 100%, 1px 100%,
+        1px calc(100% - 1px), 0 calc(100% - 1px),
+        0 1px, 1px 1px
+      );
+    }
+
+    /* Color & shadow variants */
+    .pb-card { --pb-bg: #FFFBEF; --pb-border: #4B2E83; --pb-shadow: #4B2E83; --pb-sx: 4px; --pb-sy: 4px; }
+    .pb-card-muted { --pb-bg: #F6EED6; --pb-border: #7A689C; --pb-shadow: #7A689C; --pb-sx: 3px; --pb-sy: 3px; }
+    .pb-primary { --pb-bg: #6D3FD6; --pb-border: #2A1A4A; --pb-shadow: #2A1A4A; --pb-sx: 3px; --pb-sy: 3px; }
+    .pb-accent { --pb-bg: #FFC93C; --pb-border: #2A1A4A; --pb-shadow: #2A1A4A; --pb-sx: 3px; --pb-sy: 3px; }
+    .pb-secondary { --pb-bg: #FFF6DC; --pb-border: #4B2E83; --pb-shadow: #4B2E83; --pb-sx: 3px; --pb-sy: 3px; }
+    .pb-pill-idle { --pb-bg: #FFFBEF; --pb-border: #4B2E83; --pb-shadow: #4B2E83; --pb-sx: 2px; --pb-sy: 2px; }
+    .pb-pill-idle:hover { --pb-bg: #E9DDFF; }
+    .pb-nav-idle { --pb-bg: rgba(255, 251, 239, 0.92); --pb-border: #4B2E83; --pb-shadow: #4B2E83; --pb-sx: 2px; --pb-sy: 2px; }
+    .pb-nav-idle:hover { --pb-bg: #FFFBEF; --pb-sx: 3px; --pb-sy: 3px; }
+    .pb-success-outline { --pb-bg: #FFFBEF; --pb-border: #1D7A46; --pb-shadow: #1D7A46; --pb-sx: 3px; --pb-sy: 3px; }
+    .pb-success-outline:hover { --pb-bg: #E4F7EC; }
+    .pb-success-done { --pb-bg: #E4F7EC; --pb-border: #1D7A46; --pb-shadow: #1D7A46; --pb-sx: 0px; --pb-sy: 0px; filter: none; }
+
+    /* Level & Status tags */
+    .pb-lvl-1 { --pb-bg: #F6EEFF; --pb-border: #4B2E83; }
+    .pb-lvl-2 { --pb-bg: #FFE89E; --pb-border: #4B2E83; }
+    .pb-lvl-3 { --pb-bg: #FFC93C; --pb-border: #2A1A4A; }
+    .pb-status-progress { --pb-bg: #FFC93C; --pb-border: #2A1A4A; }
+    .pb-status-pending { --pb-bg: #E9DDFF; --pb-border: #4B2E83; }
+    .pb-status-done { --pb-bg: #E4F7EC; --pb-border: #1D7A46; }
+    .pb-tag-cream { --pb-bg: rgba(255, 251, 239, 0.92); --pb-border: #4B2E83; }
+
+    .pixel-btn:hover {
+      transform: translate(1px, 1px);
+    }
+    .pixel-btn:active {
+      transform: translate(3px, 3px);
+      --pb-sx: 0px;
+      --pb-sy: 0px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT SIDEBAR: Daytime Pixel Art Scene (Fixed Shell) -->
+    <aside class="w-64 lg:w-72 shrink-0 min-h-[1024px] border-r-2 border-border flex flex-col justify-between relative overflow-hidden bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Stepped Pixel Sky Bands -->
+      <div class="absolute inset-0 pointer-events-none flex flex-col" aria-hidden="true">
+        <div class="h-36 bg-sky-top"></div>
+        <div class="h-36 bg-sky-mid"></div>
+        <div class="flex-1 bg-surface"></div>
+      </div>
+
+      <!-- Pixel Art Clouds -->
+      <div class="absolute inset-x-0 top-0 h-80 pointer-events-none" aria-hidden="true">
+        <svg class="w-16 h-8 absolute top-20 left-4 text-surface-container" viewBox="0 0 16 8" fill="currentColor" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="6" height="2"></rect>
+          <rect x="2" y="3" width="11" height="2"></rect>
+          <rect x="0" y="5" width="15" height="2"></rect>
+        </svg>
+        <svg class="w-12 h-6 absolute top-32 right-4 text-surface-container" viewBox="0 0 12 6" fill="currentColor" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="5" height="1"></rect>
+          <rect x="1" y="2" width="9" height="2"></rect>
+          <rect x="0" y="4" width="12" height="2"></rect>
+        </svg>
+        <svg class="w-10 h-5 absolute top-56 left-6 text-surface-container" viewBox="0 0 10 5" fill="currentColor" shape-rendering="crispEdges">
+          <rect x="2" y="1" width="5" height="1"></rect>
+          <rect x="1" y="2" width="8" height="2"></rect>
+          <rect x="0" y="4" width="10" height="1"></rect>
+        </svg>
+      </div>
+
+      <!-- 2 Layers of Pixel Art Green Mountains at Bottom -->
+      <div class="absolute inset-x-0 bottom-0 h-44 pointer-events-none" aria-hidden="true">
+        <svg class="w-full h-full block" viewBox="0 0 64 36" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <polygon points="0,36 0,20 4,20 4,16 8,16 8,12 12,12 12,8 16,8 16,12 20,12 20,16 24,16 24,20 28,20 28,16 34,16 34,12 38,12 38,6 44,6 44,10 48,10 48,14 54,14 54,18 60,18 60,22 64,22 64,36" fill="#8FD694"></polygon>
+          <polygon points="0,36 0,26 6,26 6,22 10,22 10,18 16,18 16,22 22,22 22,26 28,26 28,22 32,22 32,20 38,20 38,24 44,24 44,18 50,18 50,14 56,14 56,20 60,20 60,24 64,24 64,36" fill="#5DB26B"></polygon>
+          <rect x="0" y="30" width="64" height="6" fill="#2F7D4A"></rect>
+        </svg>
+      </div>
+
+      <!-- Sidebar Top: Logo + Pixel Sun + Navigation -->
+      <div class="relative z-10 p-6 flex flex-col gap-6">
+        <div class="flex items-center justify-center pt-1">
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tracking-widest">ACADEX</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+          <div class="p-2" aria-hidden="true">
+            <svg class="w-20 h-20 block" viewBox="0 0 20 20" shape-rendering="crispEdges">
+              <rect x="9" y="0" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="9" y="18" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="0" y="9" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="18" y="9" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="2" y="2" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="16" y="2" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="2" y="16" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="16" y="16" width="2" height="2" fill="#F2A900"></rect>
+              <rect x="7" y="3" width="6" height="1" fill="#4B2E83"></rect>
+              <rect x="5" y="4" width="2" height="1" fill="#4B2E83"></rect>
+              <rect x="13" y="4" width="2" height="1" fill="#4B2E83"></rect>
+              <rect x="4" y="5" width="1" height="2" fill="#4B2E83"></rect>
+              <rect x="15" y="5" width="1" height="2" fill="#4B2E83"></rect>
+              <rect x="3" y="7" width="1" height="6" fill="#4B2E83"></rect>
+              <rect x="16" y="7" width="1" height="6" fill="#4B2E83"></rect>
+              <rect x="4" y="13" width="1" height="2" fill="#4B2E83"></rect>
+              <rect x="15" y="13" width="1" height="2" fill="#4B2E83"></rect>
+              <rect x="5" y="15" width="2" height="1" fill="#4B2E83"></rect>
+              <rect x="13" y="15" width="2" height="1" fill="#4B2E83"></rect>
+              <rect x="7" y="16" width="6" height="1" fill="#4B2E83"></rect>
+              <rect x="7" y="4" width="6" height="12" fill="#F2A900"></rect>
+              <rect x="5" y="5" width="10" height="10" fill="#F2A900"></rect>
+              <rect x="4" y="7" width="12" height="6" fill="#F2A900"></rect>
+              <rect x="7" y="5" width="6" height="10" fill="#FFC93C"></rect>
+              <rect x="6" y="6" width="8" height="8" fill="#FFC93C"></rect>
+              <rect x="5" y="7" width="10" height="6" fill="#FFC93C"></rect>
+              <rect x="7" y="6" width="3" height="2" fill="#FFF6DC"></rect>
+              <rect x="6" y="7" width="2" height="2" fill="#FFF6DC"></rect>
+            </svg>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-tag-cream px-2.5 py-0.5">MODO ENFOQUE</span>
+        </div>
+
+        <!-- Navigation Menu (TAREAS active) -->
+        <nav aria-label="Navegación principal" class="flex flex-col gap-3 pt-2">
+          <!-- PANEL -->
+          <a href="#panel" class="flex items-center gap-3 px-3.5 py-2.5 text-on-surface pixel-stepped pb-nav-idle font-label text-label-lg transition-transform duration-snap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="1" width="6" height="6"></rect>
+              <rect x="9" y="1" width="6" height="6"></rect>
+              <rect x="1" y="9" width="6" height="6"></rect>
+              <rect x="9" y="9" width="6" height="6"></rect>
+            </svg>
+            <span data-design-text-token="label-lg">PANEL</span>
+          </a>
+
+          <!-- TAREAS (active, highlighted in yellow with violet text) -->
+          <a href="#tareas" aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 text-on-accent pixel-stepped pb-accent font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="2" width="3" height="3"></rect>
+              <rect x="7" y="3" width="7" height="2"></rect>
+              <rect x="2" y="7" width="3" height="3"></rect>
+              <rect x="7" y="8" width="7" height="2"></rect>
+              <rect x="2" y="12" width="3" height="3"></rect>
+              <rect x="7" y="13" width="7" height="2"></rect>
+            </svg>
+            <span data-design-text-token="label-lg">TAREAS</span>
+          </a>
+
+          <!-- CALENDARIO -->
+          <a href="#calendario" class="flex items-center gap-3 px-3.5 py-2.5 text-on-surface pixel-stepped pb-nav-idle font-label text-label-lg transition-transform duration-snap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="4" y="1" width="2" height="2"></rect>
+              <rect x="10" y="1" width="2" height="2"></rect>
+              <rect x="2" y="3" width="12" height="3"></rect>
+              <rect x="2" y="7" width="2" height="7"></rect>
+              <rect x="12" y="7" width="2" height="7"></rect>
+              <rect x="2" y="13" width="12" height="2"></rect>
+              <rect x="5" y="8" width="2" height="2"></rect>
+              <rect x="9" y="8" width="2" height="2"></rect>
+            </svg>
+            <span data-design-text-token="label-lg">CALENDARIO</span>
+          </a>
+
+          <!-- ESTADISTICAS -->
+          <a href="#estadisticas" class="flex items-center gap-3 px-3.5 py-2.5 text-on-surface pixel-stepped pb-nav-idle font-label text-label-lg transition-transform duration-snap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="9" width="3" height="5"></rect>
+              <rect x="7" y="5" width="3" height="9"></rect>
+              <rect x="12" y="2" width="3" height="12"></rect>
+            </svg>
+            <span data-design-text-token="label-lg">ESTADISTICAS</span>
+          </a>
+
+          <!-- GRUPOS -->
+          <a href="#grupos" class="flex items-center gap-3 px-3.5 py-2.5 text-on-surface pixel-stepped pb-nav-idle font-label text-label-lg transition-transform duration-snap">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="3" width="4" height="4"></rect>
+              <rect x="9" y="3" width="4" height="4"></rect>
+              <rect x="1" y="9" width="6" height="4"></rect>
+              <rect x="9" y="9" width="6" height="4"></rect>
+            </svg>
+            <span data-design-text-token="label-lg">GRUPOS</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom: + CREAR RÁPIDO Button -->
+      <div class="relative z-10 p-6">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 text-on-primary px-4 py-3 font-label text-label-lg pixel-stepped pb-primary pixel-btn transition-transform duration-snap ease-snap cursor-pointer">
+          <span data-design-text-token="label-lg">+ CREAR RÁPIDO</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="flex-1 min-w-0 flex flex-col relative overflow-hidden">
+
+      <!-- TOP BAR (Bell + User aligned right, no search bar, no theme toggle) -->
+      <header class="relative z-10 px-8 py-5 border-b-2 border-border bg-surface-container flex items-center justify-end gap-6">
+        <div class="flex items-center gap-5 shrink-0">
+          <!-- Bell Icon Button -->
+          <div class="relative">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notificaciones" class="inline-flex items-center justify-center w-10 h-10 text-on-surface pixel-stepped pb-secondary pixel-btn transition-transform duration-snap ease-snap cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="7" y="1" width="2" height="2"></rect>
+                <rect x="5" y="3" width="6" height="2"></rect>
+                <rect x="4" y="5" width="8" height="5"></rect>
+                <rect x="3" y="10" width="10" height="2"></rect>
+                <rect x="7" y="13" width="2" height="2"></rect>
+              </svg>
+            </button>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Nueva notificación" class="absolute -top-1 -right-1 w-3 h-3 bg-accent border-2 border-on-surface"></span>
+          </div>
+
+          <!-- User Profile -->
+          <div class="flex items-center gap-3 pl-2">
+            <div class="flex flex-col items-end">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-none">SAMU</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Estudiante ADSO</span>
+            </div>
+            <div class="w-11 h-11 text-on-primary pixel-stepped pb-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md">S</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- SUBTLE BACKGROUND DECORATION (very low contrast, margins & bottom only) -->
+      <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <!-- Tiny pixel clouds in outer margins and near top -->
+        <svg class="w-14 h-7 absolute top-20 left-3 opacity-70" viewBox="0 0 14 7" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="6" height="2" fill="#EFE4C4"></rect>
+          <rect x="1" y="3" width="10" height="2" fill="#EFE4C4"></rect>
+          <rect x="0" y="5" width="14" height="2" fill="#EFE4C4"></rect>
+        </svg>
+        <svg class="w-12 h-6 absolute top-24 right-8 opacity-80" viewBox="0 0 12 6" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="5" height="1" fill="#FFFBEF"></rect>
+          <rect x="1" y="2" width="9" height="2" fill="#FFFBEF"></rect>
+          <rect x="0" y="4" width="12" height="2" fill="#FFFBEF"></rect>
+        </svg>
+        <svg class="w-10 h-5 absolute top-80 right-5 opacity-70" viewBox="0 0 10 5" shape-rendering="crispEdges">
+          <rect x="2" y="1" width="5" height="1" fill="#EFE4C4"></rect>
+          <rect x="1" y="2" width="8" height="2" fill="#EFE4C4"></rect>
+          <rect x="0" y="4" width="10" height="1" fill="#EFE4C4"></rect>
+        </svg>
+
+        <!-- Faint strip of pixel art green mountains along bottom of main area -->
+        <svg class="w-full h-24 absolute inset-x-0 bottom-0 block" viewBox="0 0 160 24" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <polygon points="0,24 0,14 8,14 8,10 14,10 14,7 22,7 22,11 30,11 30,15 40,15 40,11 48,11 48,8 56,8 56,12 66,12 66,16 78,16 78,11 86,11 86,6 96,6 96,10 106,10 106,15 118,15 118,10 126,10 126,7 136,7 136,12 146,12 146,16 154,16 154,13 160,13 160,24" fill="#EAEAD0"></polygon>
+          <polygon points="0,24 0,18 10,18 10,15 18,15 18,12 26,12 26,16 36,16 36,19 46,19 46,15 54,15 54,13 62,13 62,17 74,17 74,19 84,19 84,14 92,14 92,11 102,11 102,16 114,16 114,18 124,18 124,13 134,13 134,16 144,16 144,19 160,19 160,24" fill="#DFE7C8"></polygon>
+        </svg>
+      </div>
+
+      <!-- MAIN CONTENT (Centered, max-width 1100px) -->
+      <main class="relative z-10 flex-1 p-8 lg:p-10 mx-auto w-full flex flex-col gap-6" style="max-width: 1100px;">
+
+        <!-- Header Row: Title + Subtitle + "+ Crear Tarea" button -->
+        <section class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">TUS TAREAS</h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              Tienes 7 tareas pendientes esta semana. Mantén el enfoque.
+            </p>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 text-on-primary px-4 py-3 font-label text-label-lg pixel-stepped pb-primary pixel-btn transition-transform duration-snap ease-snap cursor-pointer shrink-0">
+            <span data-design-text-token="label-lg">+ Crear Tarea</span>
+          </button>
+        </section>
+
+        <!-- Filter & View Row -->
+        <section class="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <!-- Filter pills -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mr-1">Filtrar por:</span>
+
+            <button type="button" data-filter="all" class="filter-pill px-3 py-1.5 font-label text-label-sm text-on-accent pixel-stepped pb-accent pixel-btn transition-transform duration-snap cursor-pointer">
+              <span data-design-text-token="label-sm">Todas</span>
+            </button>
+
+            <button type="button" data-filter="high" class="filter-pill px-3 py-1.5 font-label text-label-sm text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+              <span data-design-text-token="label-sm">Alta Prioridad</span>
+            </button>
+
+            <button type="button" data-filter="active" class="filter-pill px-3 py-1.5 font-label text-label-sm text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+              <span data-design-text-token="label-sm">Activas</span>
+            </button>
+
+            <button type="button" data-filter="completed" class="filter-pill px-3 py-1.5 font-label text-label-sm text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+              <span data-design-text-token="label-sm">Completadas</span>
+            </button>
+          </div>
+
+          <!-- View toggle -->
+          <div class="flex items-center gap-2.5">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Vista:</span>
+            <div class="flex items-center gap-2">
+              <button id="view-list" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-accent pixel-stepped pb-accent pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="3" width="12" height="2"></rect>
+                  <rect x="2" y="7" width="12" height="2"></rect>
+                  <rect x="2" y="11" width="12" height="2"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Lista</span>
+              </button>
+
+              <button id="view-grid" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="2" width="5" height="5"></rect>
+                  <rect x="9" y="2" width="5" height="5"></rect>
+                  <rect x="2" y="9" width="5" height="5"></rect>
+                  <rect x="9" y="9" width="5" height="5"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Cuadrícula</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TASK LIST (7 Task Cards) -->
+        <section id="tasks-container" class="flex flex-col gap-4 pb-8">
+
+          <!-- Task 1: Entregar informe de análisis — NIVEL 3 — en progreso -->
+          <article data-task-level="3" data-task-status="active" class="task-card pixel-stepped pb-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Marcar tarea" class="w-5 h-5 bg-surface border-2 border-border shrink-0 mt-0.5 sm:mt-0 cursor-pointer"></button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Entregar informe de análisis</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent pixel-stepped-tag pb-lvl-3 px-2 py-0.5">NIVEL 3</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">05 de dic, 8:00 a. m.</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Análisis</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent pixel-stepped-tag pb-status-progress px-2.5 py-1">en progreso</span>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-outline pixel-btn transition-transform duration-snap cursor-pointer">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Task 2: Practicar consultas SQL — NIVEL 2 — pendiente -->
+          <article data-task-level="2" data-task-status="active" class="task-card pixel-stepped pb-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Marcar tarea" class="w-5 h-5 bg-surface border-2 border-border shrink-0 mt-0.5 sm:mt-0 cursor-pointer"></button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Practicar consultas SQL</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent pixel-stepped-tag pb-lvl-2 px-2 py-0.5">NIVEL 2</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">06 de dic, 4:00 p. m.</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Bases de datos</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-status-pending px-2.5 py-1">pendiente</span>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-outline pixel-btn transition-transform duration-snap cursor-pointer">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Task 3: Diseñar prototipo de la app — NIVEL 2 — pendiente -->
+          <article data-task-level="2" data-task-status="active" class="task-card pixel-stepped pb-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Marcar tarea" class="w-5 h-5 bg-surface border-2 border-border shrink-0 mt-0.5 sm:mt-0 cursor-pointer"></button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Diseñar prototipo de la app</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent pixel-stepped-tag pb-lvl-2 px-2 py-0.5">NIVEL 2</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">08 de dic, 10:00 a. m.</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Diseño</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-status-pending px-2.5 py-1">pendiente</span>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-outline pixel-btn transition-transform duration-snap cursor-pointer">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Task 4: Estudiar para el quiz de React — NIVEL 3 — pendiente -->
+          <article data-task-level="3" data-task-status="active" class="task-card pixel-stepped pb-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Marcar tarea" class="w-5 h-5 bg-surface border-2 border-border shrink-0 mt-0.5 sm:mt-0 cursor-pointer"></button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Estudiar para el quiz de React</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-accent pixel-stepped-tag pb-lvl-3 px-2 py-0.5">NIVEL 3</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">09 de dic, 2:00 p. m.</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Programación</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-status-pending px-2.5 py-1">pendiente</span>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-outline pixel-btn transition-transform duration-snap cursor-pointer">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Task 5: Reunión con el equipo — NIVEL 1 — pendiente -->
+          <article data-task-level="1" data-task-status="active" class="task-card pixel-stepped pb-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Marcar tarea" class="w-5 h-5 bg-surface border-2 border-border shrink-0 mt-0.5 sm:mt-0 cursor-pointer"></button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Reunión con el equipo</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-lvl-1 px-2 py-0.5">NIVEL 1</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">10 de dic, 9:00 a. m.</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Equipo</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-status-pending px-2.5 py-1">pendiente</span>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-outline pixel-btn transition-transform duration-snap cursor-pointer">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Task 6: Revisar guía de inglés — NIVEL 1 — pendiente -->
+          <article data-task-level="1" data-task-status="active" class="task-card pixel-stepped pb-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Marcar tarea" class="w-5 h-5 bg-surface border-2 border-border shrink-0 mt-0.5 sm:mt-0 cursor-pointer"></button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Revisar guía de inglés</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-lvl-1 px-2 py-0.5">NIVEL 1</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">11 de dic, 6:00 p. m.</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Inglés</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface pixel-stepped-tag pb-status-pending px-2.5 py-1">pendiente</span>
+              <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-outline pixel-btn transition-transform duration-snap cursor-pointer">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Task 7: Subir evidencia a la plataforma — NIVEL 1 — completada (crossed out, muted) -->
+          <article data-task-level="1" data-task-status="completed" class="task-card pixel-stepped pb-card-muted px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0 flex-1">
+              <button type="button" aria-label="Tarea completada" class="w-5 h-5 bg-success text-on-success border-2 border-success flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="8" width="2" height="2"></rect><rect x="4" y="10" width="2" height="2"></rect>
+                  <rect x="6" y="10" width="2" height="2"></rect><rect x="8" y="8" width="2" height="2"></rect>
+                  <rect x="10" y="6" width="2" height="2"></rect><rect x="12" y="4" width="2" height="2"></rect>
+                </svg>
+              </button>
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant line-through">Subir evidencia a la plataforma</h2>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant pixel-stepped-tag pb-lvl-1 px-2 py-0.5">NIVEL 1</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="4" y="1" width="2" height="2"></rect><rect x="10" y="1" width="2" height="2"></rect>
+                      <rect x="2" y="3" width="12" height="3"></rect><rect x="2" y="7" width="2" height="7"></rect>
+                      <rect x="12" y="7" width="2" height="7"></rect><rect x="2" y="13" width="12" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">02 de dic</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="3" width="6" height="2"></rect><rect x="1" y="5" width="14" height="8"></rect>
+                    </svg>
+                    <span data-design-text-token="body-md" class="font-body text-body-md">Programación</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container pixel-stepped-tag pb-status-done px-2.5 py-1">completada</span>
+              <button type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 font-label text-label-sm text-on-success-container pixel-stepped pb-success-done cursor-default">
+                <span data-design-text-token="label-sm">Completar</span>
+              </button>
+              <button type="button" aria-label="Más opciones" class="inline-flex items-center justify-center w-8 h-8 text-on-surface-variant pixel-stepped pb-pill-idle pixel-btn transition-transform duration-snap cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="7" y="2" width="2" height="2"></rect><rect x="7" y="7" width="2" height="2"></rect><rect x="7" y="12" width="2" height="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightweight interactive filter & view switcher -->
+  <script>
+    (function () {
+      var filterButtons = document.querySelectorAll('.filter-pill');
+      var cards = document.querySelectorAll('.task-card');
+      var container = document.getElementById('tasks-container');
+      var viewListBtn = document.getElementById('view-list');
+      var viewGridBtn = document.getElementById('view-grid');
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-filter');
+          filterButtons.forEach(function (b) {
+            b.classList.remove('pb-accent', 'text-on-accent');
+            b.classList.add('pb-pill-idle', 'text-on-surface');
+          });
+          btn.classList.remove('pb-pill-idle', 'text-on-surface');
+          btn.classList.add('pb-accent', 'text-on-accent');
+
+          cards.forEach(function (card) {
+            var level = card.getAttribute('data-task-level');
+            var status = card.getAttribute('data-task-status');
+            var show =
+              filter === 'all' ||
+              (filter === 'high' && level === '3') ||
+              (filter === 'active' && status === 'active') ||
+              (filter === 'completed' && status === 'completed');
+            card.style.display = show ? '' : 'none';
+          });
+        });
+      });
+
+      if (viewListBtn && viewGridBtn && container) {
+        viewListBtn.addEventListener('click', function () {
+          container.className = 'flex flex-col gap-4 pb-8';
+          viewListBtn.classList.remove('pb-pill-idle', 'text-on-surface');
+          viewListBtn.classList.add('pb-accent', 'text-on-accent');
+          viewGridBtn.classList.remove('pb-accent', 'text-on-accent');
+          viewGridBtn.classList.add('pb-pill-idle', 'text-on-surface');
+        });
+        viewGridBtn.addEventListener('click', function () {
+          container.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4 pb-8';
+          viewGridBtn.classList.remove('pb-pill-idle', 'text-on-surface');
+          viewGridBtn.classList.add('pb-accent', 'text-on-accent');
+          viewListBtn.classList.remove('pb-accent', 'text-on-accent');
+          viewListBtn.classList.add('pb-pill-idle', 'text-on-surface');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

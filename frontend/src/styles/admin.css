@@ -115,7 +115,7 @@ html, body {
 
 .admin-sidebar-link:hover {
     color: var(--pixel-ink);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--pixel-superficie-hover);
 }
 
 .admin-sidebar-link.activo {
@@ -173,7 +173,7 @@ html, body {
 
 .btn-primary {
     background: var(--pixel-accent);
-    color: #ffffff;
+    color: var(--pixel-on-accent);
     box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.3);
 }
 
@@ -192,14 +192,14 @@ html, body {
 }
 
 .btn-peligro {
-    background: rgba(255, 111, 165, 0.1);
+    background: var(--pixel-alta-fondo);
     color: var(--pixel-alta);
     border: 1px solid var(--pixel-alta);
 }
 
 .btn-peligro:hover:not(:disabled) {
     background: var(--pixel-alta);
-    color: #fff;
+    color: var(--pixel-on-accent);
 }
 
 /* ===== Tabla ===== */
@@ -244,7 +244,7 @@ html, body {
 }
 
 .tabla-admin tbody tr:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--pixel-superficie-hover-tenue);
 }
 
 /* Celda con los botones de acción */
@@ -257,9 +257,9 @@ html, body {
 
 /* ===== Mensajes de estado ===== */
 .error-msg {
-    background: rgba(255, 77, 77, 0.15);
-    border: 2px solid #ff4d4d;
-    color: #ff4d4d;
+    background: var(--pixel-peligro-fondo-medio);
+    border: 2px solid var(--pixel-peligro);
+    color: var(--pixel-peligro);
     padding: 1rem;
     border-radius: var(--pixel-radius-sm);
     margin-bottom: 1.5rem;
@@ -271,7 +271,7 @@ html, body {
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(10, 15, 25, 0.6);
+    background: var(--pixel-modal-overlay-admin);
     backdrop-filter: blur(6px);
     align-items: center;
     justify-content: center;
@@ -314,7 +314,7 @@ html, body {
 }
 
 .close-btn:hover {
-    color: #ff4d4d;
+    color: var(--pixel-peligro);
 }
 
 .form-group {
@@ -482,6 +482,164 @@ html, body {
     max-width: 65ch;
     color: var(--pixel-ink-soft);
     line-height: 1.5;
+}
+
+.grupo-detalle-cuerpo {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.grupo-detalle-cuerpo h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    color: var(--pixel-ink);
+}
+
+.miembros-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--pixel-panel);
+    border: 2px solid var(--pixel-border-strong);
+    border-radius: var(--pixel-radius);
+    overflow: hidden;
+}
+
+.miembros-lista > li {
+    border-bottom: 1px solid var(--pixel-border);
+}
+
+.miembros-lista > li:last-child {
+    border-bottom: none;
+}
+
+/* Fila de integrante: es un botón que abre la ventana con su información */
+.miembro-btn {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    color: var(--pixel-ink);
+    cursor: pointer;
+}
+
+.miembro-btn:hover {
+    background: var(--pixel-superficie-hover-media);
+}
+
+.miembro-btn:focus-visible {
+    outline: 2px solid var(--pixel-accent);
+    outline-offset: -2px;
+}
+
+.miembro-correo {
+    color: var(--pixel-ink);
+    overflow-wrap: anywhere;
+}
+
+.miembro-fecha {
+    color: var(--pixel-ink-soft);
+    font-size: 0.85rem;
+}
+
+.rol-badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--pixel-radius-sm);
+    border: 1px solid var(--pixel-border-strong);
+    color: var(--pixel-ink-soft);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.rol-badge.rol-lider {
+    color: var(--pixel-accent);
+    border-color: var(--pixel-accent);
+}
+
+.grupo-resumen {
+    padding: 1.25rem;
+    background: var(--pixel-panel);
+    border: 2px solid var(--pixel-border-strong);
+    border-radius: var(--pixel-radius);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.grupo-resumen dl {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.grupo-resumen dt {
+    color: var(--pixel-ink-soft);
+    font-size: 0.8rem;
+}
+
+.grupo-resumen dd {
+    margin: 0 0 0.9rem;
+    color: var(--pixel-ink);
+    overflow-wrap: anywhere;
+}
+
+/* Ventana de información del integrante */
+.miembro-modal {
+    max-width: 440px;
+}
+
+.miembro-modal h2 {
+    padding-right: 2rem;
+    overflow-wrap: anywhere;
+}
+
+.miembro-modal-cerrar {
+    all: unset;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    padding: 0.35rem;
+    border-radius: var(--pixel-radius-sm);
+    color: var(--pixel-ink-soft);
+    cursor: pointer;
+}
+
+.miembro-modal-cerrar:hover {
+    color: var(--pixel-ink);
+    background: var(--pixel-panel-alt);
+}
+
+.miembro-modal-cerrar:focus-visible {
+    outline: 2px solid var(--pixel-accent);
+}
+
+.miembro-modal-badges {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.miembro-modal-datos {
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.miembro-modal-datos dt {
+    color: var(--pixel-ink-soft);
+    font-size: 0.8rem;
+}
+
+.miembro-modal-datos dd {
+    margin: 0 0 0.9rem;
+    color: var(--pixel-ink);
+    overflow-wrap: anywhere;
 }
 
 @media (max-width: 768px) {
