@@ -210,3 +210,18 @@
   outline: 2px solid var(--pixel-accent-soft);
   outline-offset: 2px;
 }
+/* Fase 5: subir el contraste del texto en claro sin tocar el tema oscuro */
+html.light-mode .role-badge--leader,
+html.light-mode .tareas-grupo-chip--lider,
+html.light-mode .boton-volver,
+html.light-mode .detail-back,
+html.light-mode .tareas-grupo-volver,
+html.light-mode .detalle-tarea-volver,
+html.light-mode .pixel-filtro-btn.activo {
+  color: var(--pixel-accent-strong);
+}
+
+html.light-mode .role-badge--member,
+html.light-mode .tareas-grupo-chip--miembro {
+  color: var(--pixel-ink);
+}

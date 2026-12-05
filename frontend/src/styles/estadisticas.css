@@ -207,7 +207,7 @@
   color: inherit;
   background: transparent;
   padding: 0.4rem 0.6rem;
-  border: 1px solid rgba(128, 128, 128, 0.45);
+  border: 1px solid var(--pixel-stats-borde-neutro);
   border-radius: 8px;
 }
 
@@ -223,7 +223,7 @@
   display: flex;
   width: 36px;
   height: 36px;
-  border: 1px solid rgba(128, 128, 128, 0.45);
+  border: 1px solid var(--pixel-stats-borde-neutro);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -284,3 +284,9 @@
 .stats-cat-sesiones { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
 .stats-cat-sesiones li { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; color: var(--pixel-ink-soft); }
 @media (max-width: 720px) { .stats-cat-detalle { grid-template-columns: 1fr; } }
+
+/* Fase 5: texto legible sobre fondos claros del tema crema */
+html.light-mode .stats-tab--activa,
+html.light-mode .stats-chip--accion {
+  color: var(--pixel-accent-strong);
+}

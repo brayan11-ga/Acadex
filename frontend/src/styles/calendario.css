@@ -127,7 +127,7 @@
   overflow-wrap: anywhere;
   min-height: var(--touch-target);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 2px var(--pixel-sombra-media);
   cursor: pointer;
 }
 

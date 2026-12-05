@@ -406,3 +406,9 @@
 .panel-resumen-item--hoy        { --c: var(--resumen-hoy); }
 .panel-resumen-item--semana     { --c: var(--resumen-semana); }
 .panel-resumen-item--pendientes { --c: var(--resumen-pendientes); }
+
+/* Fase 5: en claro, el acento suave no tiene contraste sobre el panel crema */
+html.light-mode .panel-contenedor .pixel-chip-priority,
+html.light-mode .link-ver-todas {
+  color: var(--pixel-accent-strong);
+}

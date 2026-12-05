@@ -88,6 +88,27 @@
 
   --pixel-sombra-media: rgba(0, 0, 0, 0.2);
 
+  /* Fase 5: pantallas (grupos, estadísticas, login y estado del servicio) */
+  --pixel-grupo-violeta: #8b5cf6;
+  --pixel-grupo-violeta-suave: #c4b5fd;
+  --pixel-grupo-texto: #e5e7eb;
+  --pixel-grupo-exito-texto: #7ee0bd;
+  --pixel-peligro-texto-suave: #f87171;
+  --pixel-error-texto: #fecaca;
+  --pixel-exito: #34d399;
+  --pixel-exito-texto: #a7f3d0;
+  --pixel-stats-borde-neutro: rgba(128, 128, 128, 0.45);
+  --pixel-modal-overlay-grupo: rgba(5, 4, 15, 0.72);
+  --pixel-sombra-modal: rgba(0, 0, 0, 0.55);
+  --pixel-modal-overlay-adjuntos: rgba(7, 12, 23, 0.88);
+  --pixel-documento-fondo: #ffffff;
+  --pixel-documento-texto: #222222;
+  --pixel-documento-fondo-suave: #e9e9e9;
+  --pixel-service-bg: #211941;
+  --pixel-service-borde: #544377;
+  --pixel-service-acento: #c4afff;
+  --pixel-service-texto: #c4bada;
+
   --pixel-superficie-hover: rgba(255, 255, 255, 0.05);
   --pixel-superficie-hover-tenue: rgba(255, 255, 255, 0.03);
   --pixel-superficie-hover-media: rgba(255, 255, 255, 0.04);
@@ -200,6 +221,27 @@ html.light-mode {
   --pixel-modal-overlay-confirmar: rgba(42, 26, 74, 0.5);
 
   --pixel-sombra-media: rgba(42, 26, 74, 0.12);
+
+  /* Fase 5: pantallas (grupos, estadísticas, login y estado del servicio) */
+  --pixel-grupo-violeta: #6d3fd6;
+  --pixel-grupo-violeta-suave: #4b2e83;
+  --pixel-grupo-texto: #2a1a4a;
+  --pixel-grupo-exito-texto: #1d7a46;
+  --pixel-peligro-texto-suave: #b42340;
+  --pixel-error-texto: #b42340;
+  --pixel-exito: #1d7a46;
+  --pixel-exito-texto: #1d7a46;
+  --pixel-stats-borde-neutro: rgba(75, 46, 131, 0.35);
+  --pixel-modal-overlay-grupo: rgba(42, 26, 74, 0.45);
+  --pixel-sombra-modal: rgba(42, 26, 74, 0.25);
+  --pixel-modal-overlay-adjuntos: rgba(42, 26, 74, 0.5);
+  --pixel-documento-fondo: #ffffff;
+  --pixel-documento-texto: #2a1a4a;
+  --pixel-documento-fondo-suave: #fff6dc;
+  --pixel-service-bg: #fffbef;
+  --pixel-service-borde: #4b2e83;
+  --pixel-service-acento: #531bbc;
+  --pixel-service-texto: #5a4680;
 
   --pixel-superficie-hover: rgba(42, 26, 74, 0.05);
   --pixel-superficie-hover-tenue: rgba(42, 26, 74, 0.03);
