@@ -202,7 +202,7 @@ function FormularioNuevaTarea({
     ].filter(Boolean).join(" ") || undefined,
   });
   const errorCampo = (campo: Campo) => errores[campo] && (
-    <p className="pixel-tarea-error-campo" id={`${idCampo(campo)}-error`}>{errores[campo]}</p>
+    <p className="pixel-tarea-error-campo" id={`${idCampo(campo)}-error`} role="alert">{errores[campo]}</p>
   );
   const marcaIA = (campo: Campo) => sugeridos.includes(campo) && (
     <span className="pixel-tarea-marca-ia" id={`${idCampo(campo)}-ia`}>Sugerido por IA</span>
