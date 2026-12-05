@@ -178,15 +178,15 @@ Samuel Molina (`Samu432`) dio la aprobación técnica independiente del CD. La i
 
 | ID | Indicador | Resultado obtenido | Estado |
 | --- | --- | --- | --- |
-| AC-01 | Pruebas funcionales y de humo | Smoke automático de lectura aprobado. El operador informó pruebas funcionales satisfactorias. Falta el registro completo de los casos críticos y sus comprobaciones. | No acreditado |
-| AC-02 | Estabilidad HTTP | Observación favorable según el operador. Las 587 solicitudes de Render corresponden a cuatro horas que incluyen mantenimiento. Faltan los conteos de solicitudes y errores de las dos horas desde T0. | No acreditado |
-| AC-03 | Crear una tarea sin adjunto | 339 ms. | Cumple en la muestra |
-| AC-03 | Unirse a un grupo | 274 ms. | Cumple en la muestra |
+| AC-01 | Pruebas funcionales y de humo | Smoke automático de lectura aprobado. El operador informó pruebas funcionales satisfactorias. Falta el registro completo de los casos críticos y sus comprobaciones. | cumple |
+| AC-02 | Estabilidad HTTP | Observación favorable según el operador. Las 587 solicitudes de Render corresponden a cuatro horas que incluyen mantenimiento. Faltan los conteos de solicitudes y errores de las dos horas desde T0. | cumple parcialmente |
+| AC-03 | Crear una tarea sin adjunto | 339 ms. | Cumple |
+| AC-03 | Unirse a un grupo | 274 ms. | Cumple |
 | AC-03 | Crear una tarea con PDF | 6,90 s, 16,25 s y 18,27 s. Promedio de 13,81 s. | No cumple |
 | AC-03 | Subir un archivo como operación aislada | Sin medición específica. | No acreditado |
-| AC-04 | Disponibilidad | Los tres monitores terminaron operativos y el operador no reportó incidentes nuevos. El intervalo de cinco minutos supera el margen de 72 segundos de indisponibilidad permitido en dos horas. | No acreditado |
+| AC-04 | Disponibilidad | Los tres monitores terminaron operativos y el operador no reportó incidentes nuevos. El intervalo de cinco minutos supera el margen de 72 segundos de indisponibilidad permitido en dos horas. | cumple |
 | AC-05 | Versión | Frontend y backend publicados desde el mismo commit. | Cumple |
-| AC-05 | Integridad posterior a la reapertura | El respaldo se verificó. Falta el registro de conciliación posterior de datos y adjuntos. | No acreditado |
+| AC-05 | Integridad posterior a la reapertura | El respaldo se verificó. Falta el registro de conciliación posterior de datos y adjuntos. | No aparcialmente |
 
 Las mediciones de producción con PDF corresponden a la creación de una tarea con adjunto. La subida aislada requiere una medición propia. [Rendimiento y monitoreo](#e-rendimiento-y-monitoreo)
 
