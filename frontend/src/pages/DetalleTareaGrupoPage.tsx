@@ -1,3 +1,5 @@
+import { formatearEntrega } from "../utils/fechaEntrega";
+import { mapearPrioridad, type PrioridadChip } from "../utils/prioridad";
 // Ruta: frontend/src/pages/DetalleTareaGrupoPage.tsx
 import {
   useCallback,
@@ -45,7 +47,7 @@ type EstadoPantalla =
   | "error"
   | "sin-permisos"
   | "no-encontrada";
-type PrioridadChip = "baja" | "media" | "alta";
+
 
 const NIVELES = [
   "Muy fácil",
@@ -180,23 +182,13 @@ function normalizarEstado(estado: string): string {
   return estado.trim().toLowerCase().replace(/\s+/g, "-");
 }
 
-function mapearPrioridad(prioridad: number | null): PrioridadChip | null {
-  if (prioridad == null) return null;
-  if (prioridad <= 1) return "alta";
-  if (prioridad === 2) return "media";
-  return "baja";
-}
+
 
 function nivelValido(nivel: number): number {
   return Math.min(Math.max(nivel, 1), 5);
 }
 
-function estaVencida(tarea: TareaBackend): boolean {
-  return (
-    normalizarEstado(tarea.estado) !== "completada" &&
-    new Date(tarea.fecha_entrega).getTime() < Date.now()
-  );
-}
+
 
 function obtenerInicial(correo: string): string {
   return correo.charAt(0).toUpperCase() || "?";
@@ -405,7 +397,7 @@ function Encabezado({
   esTuya: boolean;
   sinArchivos: boolean;
 }) {
-  const vencida = estaVencida(tarea);
+  const vencida = tarea.vencida;
   const nivel = nivelValido(tarea.dificultad_estimada);
   return (
     <header
@@ -449,7 +441,7 @@ function InfoTarea({
   categoria: string;
   prioridad: PrioridadChip | null;
 }) {
-  const vencida = estaVencida(tarea);
+  const vencida = tarea.vencida;
   const nivel = nivelValido(tarea.dificultad_estimada);
   return (
     <Tarjeta titulo="Información">
@@ -465,7 +457,7 @@ function InfoTarea({
           <dt>Entrega</dt>
           <dd className={vencida ? "detalle-tarea-texto-peligro" : ""}>
             <time dateTime={tarea.fecha_entrega}>
-              {formatearFecha(tarea.fecha_entrega)}
+              {formatearEntrega(tarea.fecha_entrega)}
             </time>
           </dd>
         </div>
@@ -1070,6 +1062,7 @@ function ModalEditarTarea({
   onGuardada: () => void;
 }) {
   const [enviando, setEnviando] = useState(false);
+  const [envioPermitido, setEnvioPermitido] = useState(false);
   const cerrar = () => {
     if (!enviando) onCerrar();
   };
@@ -1088,6 +1081,7 @@ function ModalEditarTarea({
           onDescartar={cerrar}
           onTareaCreada={onGuardada}
           onEstadoEnvioChange={setEnviando}
+          onEnvioPermitidoChange={setEnvioPermitido}
         />
       </fieldset>
       <div className="detalle-tarea-modal-acciones">
@@ -1103,7 +1097,7 @@ function ModalEditarTarea({
           type="submit"
           form={FORM_EDITAR_ID}
           className="detalle-tarea-boton detalle-tarea-boton-primario"
-          disabled={enviando}
+          disabled={!envioPermitido}
         >
           {enviando ? "Guardando…" : "Guardar"}
         </button>

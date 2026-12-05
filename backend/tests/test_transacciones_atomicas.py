@@ -1,7 +1,8 @@
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
+from app.core.fechas_tarea import ahora_entrega
 import app.models  # noqa: F401
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
@@ -87,7 +88,8 @@ class TransaccionesAtomicasTests(unittest.TestCase):
 
         datos = TareaGrupalCreate(
             nombre="Entrega grupal",
-            fecha_entrega=datetime(2026, 10, 20, 12),
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=45,
             id_categoria=categoria.id_categoria,

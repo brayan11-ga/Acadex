@@ -85,7 +85,7 @@ class Local:
         self.need("owner-token")
         categories = self.api.call(API + "/categorias/").expect(200).json()
         require(isinstance(categories, list) and bool(categories), "HTTP 200 sin categoría migrada")
-        due = (datetime.now(timezone.utc) + timedelta(days=7)).replace(tzinfo=None)
+        due = datetime.now(timezone.utc) + timedelta(days=7)
         task = self.call("/tareas/", "POST", payload={
             "nombre": "Actividad sintética", "descripcion": "Ensayo",
             "fecha_entrega": due.isoformat(), "dificultad_estimada": 2, "tiempo_estimado": 30,

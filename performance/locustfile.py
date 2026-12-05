@@ -222,7 +222,7 @@ class AcadexUser(HttpUser):
 
     @task(10)
     def create_task(self):
-        due = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=15)
+        due = datetime.now(timezone.utc) + timedelta(days=15)
         result = self.call("POST", "/tareas/", required="id_tarea", payload={
             "nombre": "Actividad de ensayo", "descripcion": "Dato sintético",
             "fecha_entrega": due.isoformat(), "dificultad_estimada": 2,

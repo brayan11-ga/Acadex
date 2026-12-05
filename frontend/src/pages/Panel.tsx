@@ -12,16 +12,9 @@ import { PanelTareasVencidas } from '../components/panel/PanelTareasVencidas';
 import { PanelHero } from '../components/panel/PanelHero';
 import { PanelTareasRecientes } from '../components/panel/PanelTareasRecientes';
 import { PanelLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
+import { diaEntrega, formatearEntrega as formatearFecha } from '../utils/fechaEntrega';
 import '../styles/contenido-tareas.css';
 import '../styles/Panel.css';
-
-const formatearFecha=(iso:string)=>
-  new Date(iso).toLocaleString('es-CO',{
-    day:'numeric',
-    month:'short',
-    hour:'numeric',
-    minute:'2-digit',
-  });
 
 export const Panel = () => {
   const dispatch = useAppDispatch();
@@ -37,7 +30,7 @@ export const Panel = () => {
     Promise.all([listarTareas(), listarCategorias()])
       .then(([lista, cats])=>{
         setCategorias(cats);
-        setTareas(lista.filter((t)=>t.id_usuario !== null && t.estado !== 'Completada'));
+        setTareas(lista.filter((t)=>t.id_usuario !== null && t.estado.toLowerCase() !== 'completada'));
       })
       .catch(()=> setTareas([]));
 
@@ -94,22 +87,20 @@ export const Panel = () => {
   const vencidas = tareas.filter((t)=>t.vencida);
   const proximas=tareas
     .filter((t)=>!t.vencida && t.id_tarea !== tareaPrioritaria?.id)
-    .sort((a,b)=>(b.prioridad ?? 0)-(a.prioridad ?? 0) || new Date(a.fecha_entrega).getTime()-new Date(b.fecha_entrega).getTime(),
-  )
     .slice(0, 5)
 
   const resume=(()=>{
-    const finHoy =new Date();
-    finHoy.setHours(23, 59, 999);
-    const fin7 = new Date(finHoy);
-    fin7.setDate(fin7.getDate()+7);
+    const diaHoy = diaEntrega(new Date().toISOString());
+    const finSemana = new Date(`${diaHoy}T00:00:00Z`);
+    finSemana.setUTCDate(finSemana.getUTCDate() + 7);
+    const diaSemana = finSemana.toISOString().slice(0, 10);
     let hoy =0;
     let semana =0;
     for (const t of tareas){
       if (t.vencida) continue;
-      const entrega = new Date(t.fecha_entrega);
-      if(entrega <= finHoy)hoy++;
-      else if (entrega <= fin7) semana++;
+      const entrega = diaEntrega(t.fecha_entrega);
+      if (entrega === diaHoy) hoy++;
+      else if (entrega <= diaSemana) semana++;
     }
     return {vencidas:vencidas.length, hoy, semana, pendientes:tareas.length};
   })();

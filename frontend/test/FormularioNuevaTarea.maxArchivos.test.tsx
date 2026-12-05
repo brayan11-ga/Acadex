@@ -109,6 +109,7 @@ describe("max_archivos en la edición de tarea grupal", () => {
         expect.objectContaining({ max_archivos: 8 }),
       ),
     );
+    expect(servicios.actualizar.mock.calls[0][1]).not.toHaveProperty("fecha_entrega");
     expect(onTareaCreada).toHaveBeenCalledTimes(1);
   });
 

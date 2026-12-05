@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.models.asignacion_tarea import AsignacionTarea
 from app.models.integrante import Integrante
 from app.models.tarea import Tarea
+from app.repositories.tarea_repository import orden_por_prioridad
 from app.models.usuario import Usuario
 
 def crear_asignacion(
@@ -46,6 +47,7 @@ def obtener_tareas_asignadas_a_usuario(db: Session, id_usuario: int) -> List[Tar
         .join(AsignacionTarea, AsignacionTarea.id_tarea == Tarea.id_tarea)
         .join(Integrante, Integrante.id_integrante == AsignacionTarea.id_integrante)
         .filter(Integrante.id_usuario == id_usuario)
+        .order_by(*orden_por_prioridad())
         .all()
     )
 

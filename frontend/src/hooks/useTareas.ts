@@ -1,3 +1,4 @@
+import { formatearEntrega as formatearFecha } from "../utils/fechaEntrega";
 // src/hooks/useTareas.ts
 import { useState, useEffect } from "react";
 import { obtenerEstadisticas } from "../services/estadisticasService";
@@ -79,9 +80,6 @@ export const useTareas = (refreshKey: number) => {
   // Utilidades y cálculos
   const nombreCategoria = (id: number) =>
     categorias.find((c) => c.id_categoria === id)?.nombre_categoria ?? "Sin categoría";
-
-  const formatearFecha = (iso: string) =>
-    new Date(iso).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   const esVencida = (t:TareaBackend) => t.estado !== "Completada" && t.vencida;
   

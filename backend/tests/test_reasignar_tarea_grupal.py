@@ -4,13 +4,14 @@
 import tempfile
 import unittest
 from contextlib import ExitStack, contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
 
+from app.core.fechas_tarea import ahora_entrega
 from app.services import archivo_service, tarea_service
 
 
@@ -487,7 +488,8 @@ class CrearTareaGrupalNotificacionTests(unittest.TestCase):
         usuario = SimpleNamespace(id_usuario=12, es_admin=False)
         datos = tarea_service.TareaGrupalCreate(
             nombre="Tarea nueva",
-            fecha_entrega=datetime(2026, 10, 30, 23, 59),
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=30,
             id_categoria=1,
@@ -506,6 +508,7 @@ class CrearTareaGrupalNotificacionTests(unittest.TestCase):
         db = Mock()
         with (
             patch.object(tarea_service, "_es_lider", return_value=True),
+            patch.object(tarea_service.prioridad_service, "asignar_prioridad_inicial"),
             patch.object(
                 tarea_service.grupo_repository,
                 "obtener_integrante",
