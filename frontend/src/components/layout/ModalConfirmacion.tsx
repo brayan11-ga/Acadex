@@ -8,6 +8,8 @@ interface ModalConfirmacionProps {
   isOpen: boolean;
   title: string;
   message: string;
+  confirmText?: string;
+  cancelText?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -16,6 +18,8 @@ export const ModalConfirmacion: React.FC<ModalConfirmacionProps> = ({
   isOpen,
   title,
   message,
+  confirmText = 'Confirmar',
+  cancelText = 'Cancelar',
   onConfirm,
   onCancel,
 }) => {

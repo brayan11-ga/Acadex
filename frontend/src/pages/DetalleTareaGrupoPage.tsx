@@ -34,6 +34,7 @@ import {
   reiniciarSesionesCronometro,
   type SesionCronometroBackend,
 } from "../services/sesionesCronometro";
+import { PixelHourglass } from "../components/Cronometro/PixelHourglass";
 import type { GrupoConRol } from "../types/grupo";
 import type { IntegranteAsignable } from "../types/tareaGrupo";
 import { obtenerIdUsuarioActual } from "../utils/jwt";
@@ -681,6 +682,7 @@ function MiCronometro({
         <span className="detalle-tarea-etiqueta-personal">Personal</span>
       }
     >
+      {enCurso && <PixelHourglass />}
       <p className="detalle-tarea-crono-tiempo" aria-live="off">
         {formatearCronometro(total)}
       </p>
