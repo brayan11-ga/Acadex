@@ -9,16 +9,19 @@ from app.models.categoria import Categoria
 from app.models.historial_tarea import HistorialTarea
 
 class PanelRepository:
-    def obtener_tareas_vigentes(self, db: Session, id_usuario: int, limite: int | None = None):
+    def obtener_tareas_vigentes(
+        self, db: Session, id_usuario: int, limite: int | None = None, *, ahora: datetime | None = None
+    ):
+        referencia = ahora_entrega() if ahora is None else ahora
         return (
             db.query(Tarea, Categoria.nombre_categoria)
             .join(Categoria, Tarea.id_categoria == Categoria.id_categoria)
             .filter(
                 Tarea.id_usuario == id_usuario,
                 func.lower(Tarea.estado) != "completada",
-                Tarea.fecha_entrega > ahora_entrega(),
+                Tarea.fecha_entrega > referencia,
             )
-            .order_by(*orden_por_prioridad())
+            .order_by(*orden_por_prioridad(referencia))
             .limit(limite)
             .all()
         )

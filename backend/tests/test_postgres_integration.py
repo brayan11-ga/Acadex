@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -71,11 +71,13 @@ if _EJECUTAR:
     from app.models.categoria import Categoria
     from app.models.consentimiento_usuario import ConsentimientoUsuario
     from app.models.grupo import Grupo
+    from app.models.historial_tarea import HistorialTarea
     from app.models.integrante import Integrante
     from app.models.perfil import Perfil
     from app.models.tarea import Tarea
     from app.models.usuario import Usuario
-    from app.services import archivo_service, usuario_service
+    from app.repositories import prioridad_repository
+    from app.services import archivo_service, prioridad_service, usuario_service
     from app.core.legal import VERSION_AVISO_ALMACENAMIENTO, VERSION_POLITICA_DATOS
 
 
@@ -335,6 +337,69 @@ class PostgreSQLIntegracionTests(unittest.TestCase):
             self.assertIsNone(usuario)
             self.assertEqual(verificacion.query(Perfil).count(), 0)
             self.assertEqual(verificacion.query(ConsentimientoUsuario).count(), 0)
+
+
+    def test_prioridad_distingue_tareas_medidas_y_aisla_el_historial_grupal(self):
+        ahora = datetime(2026, 12, 5, 9)
+        with Session(self.engine) as db:
+            usuarios = [
+                Usuario(correo_electronico=f"prioridad-{n}@example.test", contrasena="hash")
+                for n in range(3)
+            ]
+            grupo = Grupo(nombre_grupo="Grupo de prioridad", codigo_acceso="PRIORIDAD")
+            categoria = Categoria(nombre_categoria="Prioridad")
+            db.add_all([*usuarios, grupo, categoria])
+            db.flush()
+
+            def tarea(id_usuario=None, id_grupo=None):
+                registro = Tarea(
+                    nombre="Historial medido", fecha_entrega=ahora, estado="Completada",
+                    tiempo_estimado=60, dificultad_estimada=3, id_usuario=id_usuario,
+                    id_grupo=id_grupo, id_categoria=categoria.id_categoria,
+                )
+                db.add(registro)
+                db.flush()
+                return registro
+
+            def medicion(registro, usuario, segundos, dificultad, fecha=ahora):
+                db.add(HistorialTarea(
+                    id_tarea=registro.id_tarea, id_usuario=usuario.id_usuario,
+                    id_grupo=registro.id_grupo, fechahora_fin=fecha,
+                    tiempo_real=segundos, dificultad_real=dificultad,
+                ))
+
+            repetida = tarea(id_usuario=usuarios[0].id_usuario)
+            for segundos in (4600, 4500, 4400):
+                medicion(repetida, usuarios[0], segundos, 4, ahora - timedelta(minutes=1))
+            medicion(repetida, usuarios[0], 4320, 3)
+            sin_tiempo = tarea(id_usuario=usuarios[0].id_usuario)
+            medicion(sin_tiempo, usuarios[0], 0, 3)
+
+            compartida = tarea(id_grupo=grupo.id_grupo)
+            for usuario, duracion in zip(usuarios, (3600, 4320, 5040)):
+                medicion(compartida, usuario, duracion, 3)
+            db.flush()
+
+            entrega = ahora + timedelta(days=2)
+            personal = prioridad_repository.obtener_historial(
+                db, categoria.id_categoria, usuarios[0].id_usuario, None
+            )
+            grupal = prioridad_repository.obtener_historial(
+                db, categoria.id_categoria, None, grupo.id_grupo
+            )
+            self.assertEqual([fila["tiempo_real"] for fila in personal], [4320])
+            self.assertEqual([fila["tiempo_real"] for fila in grupal], [4320])
+            self.assertEqual(prioridad_service.calcular_prioridad(entrega, personal, ahora=ahora), 4)
+            self.assertEqual(prioridad_service.calcular_prioridad(entrega, grupal, ahora=ahora), 4)
+
+            for _ in range(2):
+                medicion(tarea(id_grupo=grupo.id_grupo), usuarios[0], 4320, 3)
+            db.flush()
+            grupal = prioridad_repository.obtener_historial(
+                db, categoria.id_categoria, None, grupo.id_grupo
+            )
+            self.assertEqual(len(grupal), 3)
+            self.assertEqual(prioridad_service.calcular_prioridad(entrega, grupal, ahora=ahora), 5)
 
     def test_el_aviso_de_un_adjunto_grupal_solo_aparece_en_la_bandeja_del_lider(self):
         with Session(self.engine) as db:

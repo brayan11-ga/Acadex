@@ -2,7 +2,7 @@
 
 **42 de 107 requisitos aplicables completos (39,25 %)** al 5 de diciembre de 2026. La medición corresponde a la implementación de main y a pruebas de alcance identificado. El backlog mide actividades y mantiene su propio denominador. [Catálogo funcional](https://github.com/brayan11-ga/Acadex/tree/bc615cb5a95a728bfcc0513e557b03224d7bf192/docs/RF) · [Catálogo no funcional](https://github.com/brayan11-ga/Acadex/tree/bc615cb5a95a728bfcc0513e557b03224d7bf192/docs/RNF)
 
-[Resultados](#resultados) · [Candidata de fase 1](#candidata-de-fase-1) · [Ramas comparadas](#ramas-comparadas) · [Evidencias de verificación](#evidencias-de-verificación) · [Requisitos funcionales](#requisitos-funcionales) · [Requisitos no funcionales](#requisitos-no-funcionales) · [Bloques de mejora](#bloques-de-mejora)
+[Resultados](#resultados) · [Candidata de fase 1](#candidata-de-fase-1) · [Candidata de fase 2](#candidata-de-fase-2) · [Ramas comparadas](#ramas-comparadas) · [Evidencias de verificación](#evidencias-de-verificación) · [Requisitos funcionales](#requisitos-funcionales) · [Requisitos no funcionales](#requisitos-no-funcionales) · [Bloques de mejora](#bloques-de-mejora)
 
 ---
 
@@ -38,6 +38,23 @@ Rama `codex/fase-1-cumplimiento`, basada en `origin/develop` (`552ebaf`). Result
 - Frontend web. `pnpm lint`, `pnpm build` y `pnpm test --run --maxWorkers=4` aprobados. Vitest ejecutó 165 pruebas en 36 archivos.
 - Backend sin PostgreSQL. `python -m pytest test tests -q` en contenedor, con 336 pruebas aprobadas, 8 omitidas por requerir PostgreSQL y 75 subpruebas aprobadas.
 - PostgreSQL 17.11 y Mailpit en Compose, con red interna y base desechable. Migraciones aprobadas, 2 pruebas de API y 6 pruebas de integración aprobadas, con 20 subpruebas aprobadas. El ensayo de recuperación vía Mailpit también pasó.
+
+### Candidata de fase 2
+
+La rama `codex/fase-1-cumplimiento` incorpora la fase 2 sobre el commit de fase 1 `16f997a`. Verificación aislada con datos sintéticos el 5 de diciembre de 2026. El cuadro de Resultados corresponde a main (`bc615cb`).
+
+| Requisito | Resultado de la candidata | Evidencia y alcance |
+| --- | --- | --- |
+| RF-010 | La finalización individual y grupal usa un único cálculo de dificultad real. Los límites son 0,75, 1,25 y 2, con escala de 1 a 5. Sin tiempo medido se conserva la estimación. | La dificultad guardada en el historial alimenta prioridad y estadísticas. [Pruebas de frontera](../../backend/tests/test_reglas_prioridad.py) · [Finalización y estadísticas](../../backend/tests/test_regresion_tareas_156.py) · [#123](https://github.com/brayan11-ga/Acadex/issues/123) |
+| RF-028 | La base usa los tramos de 24, 72, 168 y 336 horas. Las tareas vigentes se ordenan por prioridad descendente, fecha más próxima y dificultad mayor. | Las vencidas quedan sin prioridad y se ordenan de la más reciente a la más antigua al final de las pendientes. Las completadas conservan su prioridad anterior y su bloque. [Tramos](../../backend/tests/test_reglas_prioridad.py) · [Orden en listado, panel y calendario](../../backend/tests/test_regresion_tareas_156.py) · [#137](https://github.com/brayan11-ga/Acadex/issues/137) |
+| RF-030 | Hasta reunir tres tareas distintas con tiempo medido se aplica la base por plazo. Con evidencia suficiente, la base sube un punto si el tiempo medio alcanza el 120 % o la dificultad media sube un punto. Baja un punto si ambos promedios están por debajo de lo estimado. Si las señales se contradicen o los promedios no alcanzan un criterio de ajuste, se conserva la base. | El ajuste aplica a las últimas diez tareas elegibles de la misma categoría y del mismo usuario o grupo. En grupo se promedian las partes medidas de cada tarea concluida. [Ajuste y límites](../../backend/tests/test_reglas_prioridad.py) · [Historial personal y grupal con PostgreSQL](../../backend/tests/test_postgres_integration.py) · [#137](https://github.com/brayan11-ga/Acadex/issues/137) |
+
+**Verificación aislada**
+
+- Web. `pnpm lint`, `pnpm build` y `pnpm test --run --maxWorkers=4` aprobados. Vitest ejecutó 165 pruebas en 36 archivos, incluidas las regresiones de fase 1.
+- Backend sin red. `python -m pytest test tests -q` aprobó 373 pruebas y 75 subpruebas. Las 9 pruebas que requieren PostgreSQL se ejecutaron en el proyecto desechable.
+- PostgreSQL 17.11 en red interna de Compose. Migraciones aprobadas. Pasaron 2 pruebas de API, 7 de integración y 20 subpruebas.
+- Continuidad de fase 1. Pasaron las regresiones de notificaciones, recuperación, acciones de líder, copia en Admin y estados de estadísticas. La prueba HTTP con PostgreSQL volvió a verificar el destinatario único. Con Mailpit se verificaron entrega, vencimiento, nuevo enlace, rechazo de reutilización e inicio de sesión con la contraseña actualizada.
 
 ---
 

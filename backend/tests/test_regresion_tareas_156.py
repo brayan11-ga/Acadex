@@ -17,11 +17,12 @@ from app.dependencies.auth import get_usuario_actual
 from app.dependencies.db import get_db
 from app.models.categoria import Categoria
 from app.models.grupo import Grupo
+from app.models.historial_tarea import HistorialTarea
 from app.models.integrante import Integrante
 from app.models.sesion_cronometro import SesionCronometro
 from app.models.tarea import Tarea
 from app.models.usuario import Usuario
-from app.services import prioridad_service, tarea_service
+from app.services import tarea_service
 
 
 @pytest.fixture
@@ -125,11 +126,11 @@ def test_edicion_y_finalizacion_conservan_entrega_historica(laboratorio):
     assert cliente.get(ruta).json()["fecha_entrega"] == con_zona_entrega(entrega).isoformat()
 
 
-def test_primera_tarea_y_orden_coinciden_en_panel_lista_y_calendario(laboratorio):
+def test_el_plazo_y_los_desempates_coinciden_en_panel_lista_y_calendario(laboratorio):
     cliente, _, _, categoria = laboratorio
     hoy = ahora_entrega()
-    posterior = crear(cliente, datos(categoria, hoy + timedelta(days=1), tiempo_estimado=800))
-    assert posterior["prioridad"] == 5
+    posterior = crear(cliente, datos(categoria, hoy + timedelta(hours=30), tiempo_estimado=800))
+    assert posterior["prioridad"] == 4
     cercana = crear(cliente, datos(categoria, hoy + timedelta(minutes=30), tiempo_estimado=1))
     misma_fecha = crear(cliente, datos(categoria, cercana["fecha_entrega"], dificultad_estimada=5))
     esperado = [misma_fecha["id_tarea"], cercana["id_tarea"], posterior["id_tarea"]]
@@ -141,7 +142,7 @@ def test_primera_tarea_y_orden_coinciden_en_panel_lista_y_calendario(laboratorio
         "desde": hoy.date().isoformat(), "hasta": (hoy + timedelta(days=2)).date().isoformat(),
     })
     assert [t["id_tarea"] for t in calendario.json()] == esperado
-    assert cliente.get(f"/api/v1/tareas/{posterior['id_tarea']}").json()["prioridad"] == 1
+    assert cliente.get(f"/api/v1/tareas/{posterior['id_tarea']}").json()["prioridad"] == 4
 
 
 def test_recalcula_con_historial_al_completar_y_al_cambiar_categoria(laboratorio):
@@ -151,9 +152,10 @@ def test_recalcula_con_historial_al_completar_y_al_cambiar_categoria(laboratorio
         db.add(otra)
         db.commit()
         otra_categoria = otra.id_categoria
-    entrega = ahora_entrega() + timedelta(hours=4)
+    entrega = ahora_entrega() + timedelta(hours=48)
     pendiente = crear(cliente, datos(categoria, entrega, tiempo_estimado=120))
     por_mover = crear(cliente, datos(otra_categoria, entrega, tiempo_estimado=120))
+    assert pendiente["prioridad"] == por_mover["prioridad"] == 4
     for _ in range(3):
         terminada = crear(cliente, datos(categoria, entrega, tiempo_estimado=60))
         with Session(engine) as db:
@@ -161,6 +163,8 @@ def test_recalcula_con_historial_al_completar_y_al_cambiar_categoria(laboratorio
             db.commit()
         assert cliente.put(f"/api/v1/tareas/{terminada['id_tarea']}", json={"estado": "Completada"}).status_code == 200
     assert cliente.get(f"/api/v1/tareas/{pendiente['id_tarea']}").json()["prioridad"] == 5
+    with Session(engine) as db:
+        assert db.get(Tarea, por_mover["id_tarea"]).prioridad == 4
     respuesta = cliente.put(f"/api/v1/tareas/{por_mover['id_tarea']}", json={"id_categoria": categoria})
     assert respuesta.status_code == 200
     assert respuesta.json()["prioridad"] == 5
@@ -181,10 +185,10 @@ def test_grupo_recalcula_con_historial_propio_sin_keyerror(laboratorio):
     base = {"ids_usuarios": [usuario]}
     pasada = cliente.post("/api/v1" + ruta, json=datos(categoria, hoy - timedelta(minutes=1), **base))
     assert pasada.status_code == 422, pasada.text
-    pendiente = crear(cliente, datos(categoria, hoy + timedelta(hours=4), tiempo_estimado=120, **base), ruta)
-    assert pendiente["prioridad"] == 1
+    pendiente = crear(cliente, datos(categoria, hoy + timedelta(hours=48), tiempo_estimado=120, **base), ruta)
+    assert pendiente["prioridad"] == 4
     for _ in range(3):
-        tarea = crear(cliente, datos(categoria, hoy + timedelta(hours=4), tiempo_estimado=60, **base), ruta)
+        tarea = crear(cliente, datos(categoria, hoy + timedelta(hours=48), tiempo_estimado=60, **base), ruta)
         with Session(engine) as db:
             db.add(SesionCronometro(
                 id_tarea=tarea["id_tarea"], id_usuario=usuario,
@@ -197,12 +201,89 @@ def test_grupo_recalcula_con_historial_propio_sin_keyerror(laboratorio):
     assert salida[0]["id_tarea"] == pendiente["id_tarea"]
     assert salida[0]["prioridad"] == 5
 
-@pytest.mark.parametrize(("restantes", "esperada"), [(65, 5), (90, 4), (110, 3), (160, 2), (240, 1)])
-def test_conserva_los_tramos_de_puntuacion_con_historial(restantes, esperada):
+
+def test_prioridad_ajustada_precede_a_fecha_en_panel_lista_y_calendario(laboratorio):
+    cliente, engine, usuario, categoria = laboratorio
     hoy = ahora_entrega()
-    muestra = {
-        "tiempo_estimado": 60, "tiempo_real": 3600,
-        "dificultad_estimada": 3, "dificultad_real": 3,
-    }
-    fecha = hoy + timedelta(minutes=restantes)
-    assert prioridad_service.calcular_prioridad(fecha, 60, 3, [muestra] * 3, ahora=hoy) == esperada
+    with Session(engine) as db:
+        otra = Categoria(nombre_categoria="Sin historial de prioridad")
+        db.add(otra)
+        db.flush()
+        id_otra = otra.id_categoria
+        for _ in range(3):
+            tarea = Tarea(
+                nombre="Historial medido", fecha_entrega=hoy, estado="Completada",
+                tiempo_estimado=60, dificultad_estimada=3, id_usuario=usuario, id_categoria=categoria,
+            )
+            db.add(tarea)
+            db.flush()
+            db.add(HistorialTarea(
+                id_tarea=tarea.id_tarea, id_usuario=usuario, tiempo_real=4320, dificultad_real=3,
+            ))
+        db.commit()
+
+    cercana = crear(cliente, datos(id_otra, hoy + timedelta(hours=36), nombre="Cercana"))
+    posterior = crear(cliente, datos(categoria, hoy + timedelta(hours=48), nombre="Posterior ajustada"))
+    assert cercana["prioridad"] == 4
+    assert posterior["prioridad"] == 5
+    esperado = [posterior["id_tarea"], cercana["id_tarea"]]
+
+    lista = cliente.get("/api/v1/tareas/").json()
+    assert [t["id_tarea"] for t in lista[:2]] == esperado
+    panel = cliente.get("/api/v1/panel").json()
+    assert panel["tareaPrioritaria"]["id"] == esperado[0]
+    assert [t["id"] for t in panel["proximasTareas"]] == esperado[1:]
+    calendario = cliente.get("/api/v1/tareas/calendario", params={
+        "desde": hoy.date().isoformat(), "hasta": (hoy + timedelta(days=3)).date().isoformat(),
+    })
+    assert [t["id_tarea"] for t in calendario.json()[:2]] == esperado
+
+
+def test_vencidas_pierden_prioridad_y_completadas_conservan_su_estado_y_valor(laboratorio):
+    cliente, engine, usuario, categoria = laboratorio
+    hoy = ahora_entrega()
+    con_estado = [
+        ("Vencida anterior", hoy - timedelta(days=1), "pendiente", 5),
+        ("Completada histórica", hoy - timedelta(days=3), "Completada", 3),
+        ("Vencida reciente", hoy - timedelta(minutes=1), "En progreso", 1),
+        ("Vigente", hoy + timedelta(days=10), "pendiente", 5),
+    ]
+    with Session(engine) as db:
+        for nombre, fecha, estado, prioridad in con_estado:
+            db.add(Tarea(
+                nombre=nombre, fecha_entrega=fecha, estado=estado, prioridad=prioridad,
+                tiempo_estimado=60, dificultad_estimada=3, id_usuario=usuario, id_categoria=categoria,
+            ))
+        db.commit()
+
+    respuesta = cliente.get("/api/v1/tareas/")
+    assert respuesta.status_code == 200
+    assert [(t["nombre"], t["prioridad"], t["vencida"]) for t in respuesta.json()] == [
+        ("Vigente", 2, False),
+        ("Vencida reciente", None, True),
+        ("Vencida anterior", None, True),
+        ("Completada histórica", 3, False),
+    ]
+    panel = cliente.get("/api/v1/panel").json()
+    assert panel["tareaPrioritaria"]["titulo"] == "Vigente"
+    assert panel["proximasTareas"] == []
+
+
+def test_finalizacion_personal_expone_la_misma_dificultad_en_historial_y_estadisticas(laboratorio):
+    cliente, engine, usuario, categoria = laboratorio
+    entrega = ahora_entrega() + timedelta(days=2)
+    tarea = crear(cliente, datos(categoria, entrega, tiempo_estimado=100))
+    id_tarea = tarea["id_tarea"]
+    with Session(engine) as db:
+        db.get(Tarea, id_tarea).tiempo_acumulado = 74
+        db.commit()
+
+    cierre = cliente.put(f"/api/v1/tareas/{id_tarea}", json={"estado": "Completada"})
+    assert cierre.status_code == 200, cierre.text
+    with Session(engine) as db:
+        historial = db.query(HistorialTarea).filter_by(id_tarea=id_tarea, id_usuario=usuario).one()
+        assert (historial.tiempo_real, historial.dificultad_real) == (4440, 2)
+
+    estadisticas = cliente.get(f"/api/v1/estadisticas/categorias/{categoria}/tareas")
+    assert estadisticas.status_code == 200, estadisticas.text
+    assert estadisticas.json()["tareas"][0]["dificultad_real"] == 2
