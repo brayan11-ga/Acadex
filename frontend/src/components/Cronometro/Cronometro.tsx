@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useCronometro } from '../../hooks/useCronometro';
 import { PixelHourglass } from '../../components/Cronometro/PixelHourglass';
+import '../../styles/detalle-tarea-grupo.css';
 import '../../styles/Cronometro.css';
 
 interface CronometroProps {
@@ -30,78 +31,98 @@ export const Cronometro = ({ idTarea }: CronometroProps) => {
 
   const hayAviso = segundosGracia !== null;
 
-  return (
-    <div className="cronometro-contenedor">
-      {corriendo && <PixelHourglass />}
+return (
+  <div className="cronometro-contenedor">
+    {corriendo && <PixelHourglass />}
 
-      <div className="cronometro-tiempo">{formatearTiempo(segundos)}</div>
+    <p className="detalle-tarea-crono-tiempo" aria-live="off">
+      {formatearTiempo(segundos)}
+    </p>
 
-      <p className="cronometro-estado">
-        {corriendo
-          ? hayAviso
-            ? '¿Sigues trabajando?'
-            : 'Cronómetro activo'
-          : pausadoPorLimite
+    <p
+      className={`detalle-tarea-crono-estado ${corriendo ? 'detalle-tarea-crono-activo' : ''}`}
+      role="status"
+    >
+      <span className="detalle-tarea-crono-punto" aria-hidden="true" />
+      {corriendo
+        ? hayAviso
+          ? '¿Sigues trabajando?'
+          : 'Cronómetro activo'
+        : pausadoPorLimite
           ? 'Pausado automáticamente por inactividad'
           : segundos > 0
-          ? 'En pausa'
-          : 'Cronómetro detenido'}
-      </p>
+            ? 'En pausa'
+            : 'Cronómetro detenido'}
+    </p>
 
-      {error && <p className="pixel-error">{error}</p>}
+    {error && <p className="detalle-tarea-error" role="alert">{error}</p>}
 
-      {hayAviso && (
-        <div className="cronometro-confirmacion" role="alert">
-          <p>
-            Llevas {formatearTiempo(limiteSegundos)} seguidos. Se pausara en{' '}
-            {formatearTiempo(segundosGracia)}.
-          </p>
-          <button type="button" className="pixel-btn-play" onClick={() => void confirmar()}>
-            Sigo trabajando
-          </button>
-        </div>
-      )}
-
-      <div className="cronometro-acciones">
+    {hayAviso && (
+      <div className="cronometro-confirmacion" role="alert">
+        <p>
+          Llevas {formatearTiempo(limiteSegundos)} seguidos. Se pausará en{' '}
+          {formatearTiempo(segundosGracia)}.
+        </p>
         <button
           type="button"
-          className="pixel-btn-play"
-          onClick={() => void alternar()}
-          disabled={cargando}
+          className="detalle-tarea-boton detalle-tarea-boton-primario"
+          onClick={() => void confirmar()}
         >
-          <span className="icon">{corriendo ? '❚❚' : '▶'}</span>
-          {corriendo ? 'Pausar' : 'Iniciar'}
-        </button>
-        <button
-          type="button"
-          className="pixel-btn-outline"
-          onClick={() => setMostrarConfirmacion(true)}
-          disabled={cargando}
-          aria-label="Reiniciar cronómetro"
-        >
-          ↺
+          Sigo trabajando
         </button>
       </div>
+    )}
 
-      {mostrarConfirmacion && (
-        <div className="cronometro-confirmacion">
-          <p>¿Reiniciar el tiempo acumulado a cero?</p>
-          <div className="cronometro-confirmacion-acciones">
-            <button type="button" className="pixel-btn-danger" onClick={confirmarReinicio}>
-              Sí, reiniciar
-            </button>
-            <button
-              type="button"
-              className="pixel-btn-outline"
-              onClick={() => setMostrarConfirmacion(false)}
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="detalle-tarea-crono-botones">
+      <button
+        type="button"
+        className="detalle-tarea-boton detalle-tarea-boton-primario"
+        onClick={() => void alternar()}
+        disabled={corriendo || cargando}
+      >
+        Iniciar
+      </button>
+      <button
+        type="button"
+        className="detalle-tarea-boton detalle-tarea-boton-secundario"
+        onClick={() => void alternar()}
+        disabled={!corriendo || cargando}
+      >
+        Pausar
+      </button>
+      <button
+        type="button"
+        className="detalle-tarea-boton detalle-tarea-boton-secundario"
+        onClick={() => setMostrarConfirmacion(true)}
+        disabled={(!corriendo && segundos <= 0) || cargando}
+      >
+        Reiniciar
+      </button>
     </div>
-  );
+
+    {mostrarConfirmacion && (
+      <div className="cronometro-confirmacion">
+        <p>¿Reiniciar el tiempo acumulado a cero?</p>
+        <div className="cronometro-confirmacion-acciones">
+          <button
+            type="button"
+            className="detalle-tarea-boton detalle-tarea-boton-peligro detalle-tarea-boton-chico"
+            onClick={confirmarReinicio}
+          >
+            Sí, reiniciar
+          </button>
+          <button
+            type="button"
+            className="detalle-tarea-boton detalle-tarea-boton-secundario detalle-tarea-boton-chico"
+            onClick={() => setMostrarConfirmacion(false)}
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+);
 };
 
 export default Cronometro;

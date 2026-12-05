@@ -35,11 +35,14 @@ class TareaProgresoSchema(BaseModel):
     id_tarea:int
     nombre:str
     integrantes:List[IntegranteProgresoSchema]
+    fecha_entrega: datetime
+    vencida: bool
 
 class ProgresoGrupoResponse(BaseModel):
     id_grupo:int
     total_tareas:int
     tareas_completadas:int
+    tareas_vencidas: int
     tareas:list[TareaProgresoSchema]
 
 class SesionTareaSchema(BaseModel):

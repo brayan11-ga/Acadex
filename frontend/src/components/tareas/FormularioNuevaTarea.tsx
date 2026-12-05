@@ -24,10 +24,7 @@ import {
 import { SeccionAdjuntosTarea } from "./SeccionAdjuntosTarea";
 import { SelectorArchivosPendientes } from "./SelectorArchivosPendientes";
 import { adjuntosHabilitados } from "../../config/featureFlags";
-import {
-  claveArchivo,
-  TAMANO_MAXIMO_ADJUNTO,
-} from "./validacionArchivosTarea";
+import { claveArchivo, TAMANO_MAXIMO_ADJUNTO } from "./validacionArchivosTarea";
 import AsignarIntegrantes from "../tareas-grupo/AsignarIntegrantes";
 import { validarAsignados } from "../tareas-grupo/validarAsignados";
 import type { IntegranteAsignable } from "../../types/tareaGrupo";
@@ -61,6 +58,7 @@ interface FormularioProps {
   usuarioActualId?: number | null;
   embebidoEnModal?: boolean;
   onEstadoEnvioChange?: (enviando: boolean) => void;
+  onHayCambiosChange?: (hayCambios: boolean) => void;
   onEnvioPermitidoChange?: (permitido: boolean) => void;
   formId?: string;
 }
@@ -75,6 +73,7 @@ function FormularioNuevaTarea({
   usuarioActualId = null,
   embebidoEnModal = false,
   onEstadoEnvioChange,
+  onHayCambiosChange,
   onEnvioPermitidoChange,
   formId,
 }: FormularioProps) {
@@ -93,9 +92,13 @@ function FormularioNuevaTarea({
   const [descripcion, setDescripcion] = useState(tareaAEditar?.descripcion ?? "");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [errorSubidaAdjuntos, setErrorSubidaAdjuntos] = useState<string | null>(null);
+  const [errorSubidaAdjuntos, setErrorSubidaAdjuntos] = useState<string | null>(
+    null,
+  );
   const [progresoAdjuntos, setProgresoAdjuntos] = useState<string | null>(null);
-  const [archivosAdjuntosPendientes, setArchivosAdjuntosPendientes] = useState<File[]>([]);
+  const [archivosAdjuntosPendientes, setArchivosAdjuntosPendientes] = useState<
+    File[]
+  >([]);
   const [adjuntosGuardados, setAdjuntosGuardados] = useState(false);
   const [idTareaCreada, setIdTareaCreada] = useState<number | null>(null);
   const [asignados, setAsignados] = useState<number[]>([]);
@@ -103,6 +106,7 @@ function FormularioNuevaTarea({
   const [ahora, setAhora] = useState(Date.now);
   const [sugeridos, setSugeridos] = useState<Campo[]>([]);
   const [huboSugerencia, setHuboSugerencia] = useState(false);
+  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
 
   const [archivoIA, setArchivoIA] = useState<File | null>(null);
   const [analizando, setAnalizando] = useState(false);
@@ -110,15 +114,15 @@ function FormularioNuevaTarea({
   const [errorIA, setErrorIA] = useState<string | null>(null);
 
   const archivoEsPdf = Boolean(
-    archivoIA
-      && archivoIA.name.toLowerCase().endsWith(".pdf")
-      && archivoIA.type === "application/pdf",
+    archivoIA &&
+    archivoIA.name.toLowerCase().endsWith(".pdf") &&
+    archivoIA.type === "application/pdf",
   );
   const archivoPdfAnalizable = Boolean(
-    archivoIA
-      && archivoEsPdf
-      && archivoIA.size > 0
-      && archivoIA.size <= TAMANO_MAXIMO_ADJUNTO,
+    archivoIA &&
+    archivoEsPdf &&
+    archivoIA.size > 0 &&
+    archivoIA.size <= TAMANO_MAXIMO_ADJUNTO,
   );
   const nivelActual = NIVELES_DIFICULTAD.find((n) => n.nivel === dificultad);
   const fechaCambiada = !tareaAEditar || fechaOriginal !== fecha;
@@ -228,14 +232,52 @@ function FormularioNuevaTarea({
     setError(err instanceof Error ? err.message : mensaje);
   }
 
+  const totalMin = tiempoEstimadoNum;
+  const tituloInvalido = Boolean(errores.nombre);
+  const fechaInvalida = Boolean(errores.fecha_entrega);
+  const maxArchivosInvalido = Boolean(errores.max_archivos);
+  const cls = (invalido: boolean) =>
+    `pixel-input${invalido ? " pixel-input-error" : ""}`;
+
+  const hayCambios =
+    idTareaCreada === null &&
+    (tareaAEditar
+      ? titulo !== tareaAEditar.nombre ||
+        idCategoria !== tareaAEditar.id_categoria ||
+        fecha !== tareaAEditar.fecha_entrega.slice(0, 16) ||
+        dificultad !== tareaAEditar.dificultad_estimada ||
+        totalMin !== tareaAEditar.tiempo_estimado ||
+        descripcion !== (tareaAEditar.descripcion ?? "") ||
+        (esGrupal && maxArchivos !== String(tareaAEditar.max_archivos))
+      : titulo.trim() !== "" ||
+        fecha !== "" ||
+        dificultad !== 3 ||
+        totalMin !== 0 ||
+        descripcion.trim() !== "" ||
+        asignados.length > 0 ||
+        archivosAdjuntosPendientes.length > 0);
+
+  useEffect(() => {
+    onHayCambiosChange?.(hayCambios);
+  }, [hayCambios, onHayCambiosChange]);
+
+  const solicitarDescarte = () => {
+    if (!hayCambios) {
+      manejarCierreFormulario();
+      return;
+    }
+    setConfirmandoDescarte(true);
+  };
+
   const marcarEnviando = (valor: boolean) => {
     setEnviando(valor);
     onEstadoEnvioChange?.(valor);
   };
 
-  const asignarTiempoEstimado=(totalMin:number)=>{
-    setHorasEst(String(Math.floor(totalMin / 60)));
-    setMinEst(String(totalMin % 60));
+  const asignarTiempoEstimado = (totalMin: number) => {
+    const total = Math.round(totalMin);
+    setHorasEst(String(Math.floor(total / 60)));
+    setMinEst(String(total % 60));
   };
 
   const agregarArchivosPendientes = (nuevos: File[]) => {
@@ -244,31 +286,43 @@ function FormularioNuevaTarea({
     setErrorIA(null);
     setArchivosAdjuntosPendientes((actuales) => {
       const claves = new Set(actuales.map(claveArchivo));
-      return [...actuales, ...nuevos.filter((archivo) => {
-        const clave = claveArchivo(archivo);
-        if (claves.has(clave)) return false;
-        claves.add(clave);
-        return true;
-      })];
+      return [
+        ...actuales,
+        ...nuevos.filter((archivo) => {
+          const clave = claveArchivo(archivo);
+          if (claves.has(clave)) return false;
+          claves.add(clave);
+          return true;
+        }),
+      ];
     });
   };
 
   const quitarArchivoPendiente = (archivo: File) => {
     const clave = claveArchivo(archivo);
     if (archivoIA && claveArchivo(archivoIA) === clave) {
-      const restantes = archivosAdjuntosPendientes.filter((actual) => claveArchivo(actual) !== clave);
+      const restantes = archivosAdjuntosPendientes.filter(
+        (actual) => claveArchivo(actual) !== clave,
+      );
       setArchivoIA(restantes[restantes.length - 1] ?? null);
       setAvisoIA(null);
       setErrorIA(null);
     }
-    setArchivosAdjuntosPendientes((actuales) => actuales.filter((actual) => claveArchivo(actual) !== clave));
+    setArchivosAdjuntosPendientes((actuales) =>
+      actuales.filter((actual) => claveArchivo(actual) !== clave),
+    );
     if (idTareaCreada !== null) setErrorSubidaAdjuntos(null);
   };
 
-  const subirAdjuntosPendientes = async (idTarea: number, archivos: File[]): Promise<boolean> => {
+  const subirAdjuntosPendientes = async (
+    idTarea: number,
+    archivos: File[],
+  ): Promise<boolean> => {
     const fallidos: File[] = [];
     for (const [indice, archivo] of archivos.entries()) {
-      setProgresoAdjuntos(`Subiendo archivo ${indice + 1} de ${archivos.length}: ${archivo.name}`);
+      setProgresoAdjuntos(
+        `Subiendo archivo ${indice + 1} de ${archivos.length}: ${archivo.name}`,
+      );
       try {
         await subirArchivoTarea(idTarea, archivo);
       } catch {
@@ -323,7 +377,9 @@ function FormularioNuevaTarea({
     if (analizando || enviando) return;
     if (!archivoIA || !archivoIA.name.toLowerCase().endsWith(".pdf")) {
       setErrorIA(null);
-      setAvisoIA("Para autocompletar con IA, elige un PDF. Pronto habrá más formatos.");
+      setAvisoIA(
+        "Para autocompletar con IA, elige un PDF. Pronto habrá más formatos.",
+      );
       return;
     }
     if (!archivoEsPdf) {
@@ -388,7 +444,9 @@ function FormularioNuevaTarea({
       }
     } catch (err) {
       setAvisoIA(null);
-      setErrorIA(err instanceof Error ? err.message : "No se pudo analizar el PDF.");
+      setErrorIA(
+        err instanceof Error ? err.message : "No se pudo analizar el PDF.",
+      );
     } finally {
       setAnalizando(false);
     }
@@ -415,7 +473,10 @@ function FormularioNuevaTarea({
       }
       marcarEnviando(true);
       try {
-        const subidasCorrectas = await subirAdjuntosPendientes(idTareaCreada, archivosAdjuntosPendientes);
+        const subidasCorrectas = await subirAdjuntosPendientes(
+          idTareaCreada,
+          archivosAdjuntosPendientes,
+        );
         if (subidasCorrectas) onTareaCreada();
       } finally {
         marcarEnviando(false);
@@ -454,10 +515,10 @@ function FormularioNuevaTarea({
         onTareaCreada();
       } else {
         const guardarPdfConTarea = Boolean(
-          adjuntosHabilitados()
-          && archivoPdfAnalizable
-          && archivoIA
-          && archivosAdjuntosPendientes.some(
+          adjuntosHabilitados() &&
+          archivoPdfAnalizable &&
+          archivoIA &&
+          archivosAdjuntosPendientes.some(
             (archivo) => claveArchivo(archivo) === claveArchivo(archivoIA),
           ),
         );
@@ -474,12 +535,14 @@ function FormularioNuevaTarea({
           nuevaTarea = await crearTarea(datosTarea);
         }
         setIdTareaCreada(nuevaTarea.id_tarea);
-        const adjuntosRestantes = guardarPdfConTarea && archivoIA
-          ? archivosAdjuntosPendientes.filter(
-            (archivo) => claveArchivo(archivo) !== claveArchivo(archivoIA),
-          )
-          : archivosAdjuntosPendientes;
-        if (guardarPdfConTarea) setArchivosAdjuntosPendientes(adjuntosRestantes);
+        const adjuntosRestantes =
+          guardarPdfConTarea && archivoIA
+            ? archivosAdjuntosPendientes.filter(
+                (archivo) => claveArchivo(archivo) !== claveArchivo(archivoIA),
+              )
+            : archivosAdjuntosPendientes;
+        if (guardarPdfConTarea)
+          setArchivosAdjuntosPendientes(adjuntosRestantes);
         if (guardarPdfConTarea && adjuntosRestantes.length === 0) {
           setAdjuntosGuardados(true);
         }
@@ -510,24 +573,61 @@ function FormularioNuevaTarea({
         <div className="pixel-panel-header">
           <div>
             <h2 id="formulario-tarea-titulo" className="pixel-panel-title">
-              {tareaAEditar ? "Editar tarea" : esGrupal ? "Nueva tarea grupal" : "Nueva tarea"}
+              {tareaAEditar
+                ? "Editar tarea"
+                : esGrupal
+                  ? "Nueva tarea grupal"
+                  : "Nueva tarea"}
             </h2>
             <p className="pixel-panel-subtitle">
-              {esGrupal ? "Define el objetivo y a quién le toca." : "Define el objetivo de tu próxima sesión"}
+              {esGrupal
+                ? "Define el objetivo y a quién le toca."
+                : "Define el objetivo de tu próxima sesión"}
             </p>
           </div>
           <button
             type="button"
-            className="pixel-link-descartar"
-            onClick={manejarCierreFormulario}
-            disabled={enviando || (idTareaCreada !== null && archivosAdjuntosPendientes.length > 0)}
+            className="tareas-grupo-boton tareas-grupo-boton--descartar"
+            onClick={solicitarDescarte}
+            disabled={
+              enviando ||
+              (idTareaCreada !== null && archivosAdjuntosPendientes.length > 0)
+            }
           >
             {idTareaCreada !== null ? "× Cerrar" : "× Descartar"}
           </button>
         </div>
       )}
-
-      {error && <p className="pixel-error" role="alert">{error}</p>}
+      {confirmandoDescarte && (
+        <div
+          className="tareas-grupo-confirmar"
+          role="alertdialog"
+          aria-label="Confirmar descarte"
+        >
+          <span>¿Descartar los cambios?</span>
+          <div className="tareas-grupo-confirmar-acciones">
+            <button
+              type="button"
+              className="tareas-grupo-boton tareas-grupo-boton--secundario tareas-grupo-boton--pequeno"
+              onClick={() => setConfirmandoDescarte(false)}
+            >
+              Seguir editando
+            </button>
+            <button
+              type="button"
+              className="tareas-grupo-boton tareas-grupo-boton--descartar tareas-grupo-boton--pequeno"
+              onClick={onDescartar}
+            >
+              Sí, descartar
+            </button>
+          </div>
+        </div>
+      )}
+      {error && (
+        <p className="pixel-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {huboSugerencia && (
         <p className="pixel-tarea-nota" role="status">
@@ -541,7 +641,8 @@ function FormularioNuevaTarea({
         <input
           {...atributosCampo("nombre")}
           type="text"
-          className="pixel-input"
+          className={cls(tituloInvalido)}
+          aria-invalid={tituloInvalido}
           autoFocus
           required
           disabled={camposBloqueados}
@@ -585,7 +686,8 @@ function FormularioNuevaTarea({
           <input
             {...atributosCampo("fecha_entrega", `${idCampo("fecha_entrega")}-zona`)}
             type="datetime-local"
-            className="pixel-input"
+            className={cls(fechaInvalida)}
+            aria-invalid={fechaInvalida}
             value={fecha}
             required
             disabled={camposBloqueados}
@@ -679,7 +781,8 @@ function FormularioNuevaTarea({
             type="number"
             min="1"
             max={MAX_ARCHIVOS_SISTEMA}
-            className="pixel-input"
+            className={cls(maxArchivosInvalido)}
+            aria-invalid={maxArchivosInvalido}
             value={maxArchivos}
             disabled={camposBloqueados}
             onChange={(e) => editarCampo("max_archivos", () => setMaxArchivos(e.target.value))}
@@ -728,7 +831,9 @@ function FormularioNuevaTarea({
           onQuitar={quitarArchivoPendiente}
           onSeleccionarArchivo={(archivo) => {
             const yaAdjuntado = archivo
-              ? archivosAdjuntosPendientes.find((actual) => claveArchivo(actual) === claveArchivo(archivo))
+              ? archivosAdjuntosPendientes.find(
+                  (actual) => claveArchivo(actual) === claveArchivo(archivo),
+                )
               : null;
             setArchivoIA(yaAdjuntado ?? archivo);
             setAvisoIA(null);
@@ -747,10 +852,14 @@ function FormularioNuevaTarea({
       )}
 
       {!esGrupal && progresoAdjuntos && (
-        <p className="pixel-form-progreso" role="status">{progresoAdjuntos}</p>
+        <p className="pixel-form-progreso" role="status">
+          {progresoAdjuntos}
+        </p>
       )}
       {!esGrupal && errorSubidaAdjuntos && (
-        <p className="pixel-error" role="alert">{errorSubidaAdjuntos}</p>
+        <p className="pixel-error" role="alert">
+          {errorSubidaAdjuntos}
+        </p>
       )}
       {!esGrupal && idTareaCreada !== null && (
         <p className="pixel-form-tarea-guardada" role="status">
@@ -765,15 +874,21 @@ function FormularioNuevaTarea({
       {!embebidoEnModal && (
         <div className="pixel-panel-footer">
           {esGrupal && (
-            <p className="tareas-grupo-nota">La prioridad se calcula automáticamente.</p>
+            <p className="tareas-grupo-nota">
+              La prioridad se calcula automáticamente.
+            </p>
           )}
           <button type="submit" className="pixel-btn-crear-tarea" disabled={!puedeEnviar}>
             {enviando
-              ? idTareaCreada !== null ? "Subiendo adjuntos…" : "Guardando…"
+              ? idTareaCreada !== null
+                ? "Subiendo adjuntos…"
+                : "Guardando…"
               : tareaAEditar
                 ? "Guardar →"
                 : idTareaCreada !== null
-                  ? archivosAdjuntosPendientes.length > 0 ? "Reintentar adjuntos →" : "Finalizar →"
+                  ? archivosAdjuntosPendientes.length > 0
+                    ? "Reintentar adjuntos →"
+                    : "Finalizar →"
                   : esGrupal
                     ? "Crear tarea →"
                     : "Crear →"}

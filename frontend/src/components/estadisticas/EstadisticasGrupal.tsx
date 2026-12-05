@@ -3,6 +3,7 @@ import { listarMisGrupos, obtenerIntegrantes } from "../../services/grupos";
 import { obtenerProgresoGrupo } from "../../services/estadisticasService";
 import type { GrupoConRol, Integrante } from "../../types/grupo";
 import type { ProgresoGrupo } from "../../types/estadisticas";
+import '../../styles/tarjetas.css'
 import { ProgresoGrupoTira } from "./ProgresoGrupoTira";
 
 export const EstadisticasGrupal: React.FC = () => {

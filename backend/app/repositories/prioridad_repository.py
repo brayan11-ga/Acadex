@@ -45,9 +45,9 @@ def _historial_grupal(db:Session, id_categoria, id_grupo, limite:int)->list[dict
                 .limit(limite)
                 .all()
     )
-    return [{"tiempo_estimado": f[0],"dificultad_estimada":f[1],
-            "tiempo_real":float(f[2]),
-            "dificultad_real":float(f[3])if f[3] is not None else None}
+    return [{"tiempo_estimado": f[0], "dificultad_estimada": f[1],
+            "tiempo_real": float(f[2]) if f[2] is not None else None,
+            "dificultad_real": float(f[3]) if f[3] is not None else None}
             for f in filas]
 
 def obtener_pendientes(db:Session,id_categoria,id_usuario,id_grupo)->list[Tarea]:

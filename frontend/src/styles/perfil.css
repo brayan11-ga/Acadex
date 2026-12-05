@@ -182,3 +182,26 @@
     inset: -12px -3px;
   }
 }
+
+.pixel-perfil-limite.pixel-tiempo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pixel-perfil-limite .pixel-tiempo-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pixel-ink-soft);
+}
+
+.pixel-perfil-limite .pixel-perfil-input.pixel-tiempo-input {
+  width: 72px;
+  padding: 8px;
+  text-align: center;
+}
+
+.pixel-perfil-limite .pixel-perfil-input::placeholder {
+  color: var(--pixel-ink-faint);
+}
