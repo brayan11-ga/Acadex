@@ -35,7 +35,11 @@ export async function fetchJSON<T>(path: string, options: RequestInit = {}): Pro
 // ---------- Helpers genéricos por entidad ----------
 export const adminApi = {
     listar: <T>(entidad: string) =>
-    fetchJSON<T[]>(`/${entidad}`, { headers: headersConToken() }),
+    // Las colecciones con barra final deben coincidir con sus rutas FastAPI
+    // para evitar redirecciones HTTP detrás del proxy HTTPS de producción.
+    fetchJSON<T[]>(`/${entidad}${['usuarios', 'grupos', 'categorias', 'tareas'].includes(entidad) ? '/' : ''}`, {
+        headers: headersConToken(),
+    }),
 
     eliminar: (entidad: string, id: number | string) =>
     fetchJSON<void>(`/${entidad}/${id}`, { method: 'DELETE', headers: headersConToken() }),
