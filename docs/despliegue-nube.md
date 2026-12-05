@@ -91,20 +91,19 @@ El workflow de copia lee `SUPABASE_DB_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_AC
 
 ## Correo de recuperación en producción
 
-El 5 de diciembre de 2026 a las **08:46 COL**, el responsable de la prueba confirmó que la recuperación de contraseña funcionó en producción después de sustituir Brevo por Gmail SMTP. El cambio se aplicó en la configuración del backend de Render, con STARTTLS y autenticación mediante contraseña de aplicación. El cambio reutilizó el servicio SMTP existente y se realizó sin cambios de código. [Seguimiento #166](https://github.com/brayan11-ga/Acadex/issues/166) · [Servicio de correo](../backend/app/services/email_service.py)
+El backend de Render envía los correos de recuperación por Gmail SMTP. Usa `smtp.gmail.com`, puerto `587`, STARTTLS y una contraseña de aplicación. Configura el servicio con las variables SMTP de Render y guarda la contraseña como secreto. Para desarrollo local, Compose usa Mailpit. [Configuración de Gmail](https://support.google.com/mail/answer/7104828) · [Correo local](inicio-docker.md) · [Servicio de correo](../backend/app/services/email_service.py)
 
-Para esta modalidad, Gmail documenta el servidor `smtp.gmail.com` y el puerto `587` con STARTTLS. La configuración usa las variables SMTP existentes en Render. Mailpit sigue siendo el servidor de ensayo en Compose. [Configuración SMTP de Gmail](https://support.google.com/mail/answer/7104828) · [Correo local](inicio-docker.md)
+Gmail SMTP sustituyó a Brevo mediante un cambio de configuración. La prueba del **5 de diciembre de 2026 a las 08:46 COL** confirmó la recuperación de contraseña en producción. [Seguimiento #166](https://github.com/brayan11-ga/Acadex/issues/166)
 
-### Evidencia para el cierre de #166
+### Comprobaciones de recuperación
 
-| Criterio | Resultado acreditado |
+| Caso | Resultado |
 | --- | --- |
-| Recepción y cambio de contraseña | El responsable confirmó que el flujo funcionó en producción a las 08:46 COL. Mailpit también acreditó recepción del enlace, cambio e inicio de sesión. |
-| Caducidad y rechazo de segundo uso | El ensayo aislado rechazó enlaces vencidos y reutilizados. La interfaz ofrece solicitar otro. |
-| Fallo de envío | La regresión simula un fallo SMTP y comprueba que el enlace se invalida y que la respuesta pública conserva el mismo mensaje. |
-| Cuenta y correo de ensayo autorizados, revisión y tiempos | La confirmación registra la hora del resultado y lo sitúa en el corte del PR #184 (`9b662d7`). Queda documentar que se usaron una cuenta y un correo de ensayo autorizados, los tiempos por paso y la revisión exacta del backend activo. |
+| Recepción y cambio de contraseña | La prueba en producción confirmó el flujo. Con Mailpit también se comprobó la recepción del enlace, el cambio de contraseña y el inicio de sesión. |
+| Enlace vencido o reutilizado | Las pruebas aisladas rechazaron ambos enlaces. La interfaz permite solicitar otro. |
+| Fallo de envío | Al simular un fallo SMTP, la API invalida el enlace y mantiene el mismo mensaje público. |
 
-La repetición aislada de las suites de recuperación y correo aprobó 10 pruebas y 2 subpruebas. La issue sigue abierta en `In review / QA` para completar el registro operativo. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Registro de verificación de #166](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393)
+Las suites aisladas de recuperación y correo aprobaron 10 pruebas y 2 subpruebas. #166 sigue en `In review / QA` hasta registrar la autorización de la cuenta y el correo de ensayo, los tiempos por paso y la revisión del backend que atendió la prueba en producción. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Registro de #166](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393)
 
 ## Seguridad, usuarios y permisos
 
