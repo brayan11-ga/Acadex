@@ -68,7 +68,7 @@ El operador confirmó que verificó las credenciales nuevas de Render y Pages po
 
 El job **Contrato de CD y workflows** ejecuta los contratos simulados de CD y Smoke y valida ambos YAML con actionlint en PR hacia `develop` y `main`.
 
-El operador aprobó la auditoría por GET de las API reales a las `2026-12-03T04:35:47.2713035+00:00` (23:35:47 COL del 02/12/2026). La consulta reprodujo las comprobaciones de configuración, historial, SHA e IDs activos de [`cd/production.py`](../cd/production.py). Ambos proveedores tenían el SHA `843925cc8864de0f3ada7dd4b31508aed67cdf1a`.
+El operador aprobó la auditoría por GET de las API reales a las `2026-12-03T04:35:47.2713035+00:00` (23:35:47 COL del 02/12/2026). La consulta reprodujo las comprobaciones de configuración, historial, SHA e IDs activos de [`tools/cd/production.py`](../tools/cd/production.py). Ambos proveedores tenían el SHA `843925cc8864de0f3ada7dd4b31508aed67cdf1a`.
 
 | Proveedor | ID activo | Auto-Deploy de producción | Despliegues revisados | En curso detectados |
 | --- | --- | --- | ---: | ---: |

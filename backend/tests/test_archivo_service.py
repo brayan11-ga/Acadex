@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import nullcontext
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 from fastapi import HTTPException, UploadFile
 from starlette.datastructures import Headers
 
+from app.core.fechas_tarea import ahora_entrega
 from app.services import archivo_service, tarea_service
 from app.schemas.tarea import TareaCreate
 
@@ -562,7 +563,7 @@ class CrearTareaConPdfTests(unittest.TestCase):
         return TareaCreate(
             nombre="Guía",
             descripcion="Resolver preguntas",
-            fecha_entrega=datetime(2026, 10, 20),
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=60,
             id_categoria=4,

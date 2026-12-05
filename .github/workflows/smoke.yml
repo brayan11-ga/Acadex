@@ -20,13 +20,13 @@ jobs:
         with:
           python-version: '3.14'
       - name: Reglas de la suite
-        run: python -B -m unittest smoke.test_contract
+        run: python -B -m unittest tools.smoke.test_contract
       - name: Ejecutar smoke en Docker aislado
-        run: python -B -m smoke local --output smoke/results/ci
+        run: python -B -m tools.smoke local --output tools/smoke/results/ci
       - name: Conservar evidencia
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: smoke-aceptacion-local
-          path: smoke/results/ci/
+          path: tools/smoke/results/ci/
           if-no-files-found: warn

@@ -112,10 +112,10 @@ export function eliminarTarea(idTarea: number): Promise<void> {
 
 // Esta interfaz coincide con lo que Pydantic nos devuelve
 export interface TareaPropuestaIA {
-  titulo: string;
-  descripcion: string;
-  dificultad_estimada: number;
-  tiempo_estimado: number;
+  titulo: string | null;
+  descripcion: string | null;
+  dificultad_estimada: number | null;
+  tiempo_estimado: number | null;
   id_categoria: number | null;
 }
 

@@ -1,7 +1,8 @@
 # prioridad_service
 import math
 from statistics import mean
-from datetime import datetime, time
+from datetime import datetime
+from app.core.fechas_tarea import ahora_entrega, fecha_entrega_local
 from app.repositories import prioridad_repository
 
 VENTANA=10
@@ -12,17 +13,15 @@ FACTOR_TIEMPO_MIN = 0.5  # el tiempo efectivo nunca baja de la mitad de lo estim
 FACTOR_TIEMPO_MAX = 3.0  # ni pasa del triple
 
 def _minutos_restantes(fecha_entrega,ahora:datetime | None =None)->float:
-    if not isinstance(fecha_entrega,datetime):
-        fecha_entrega=datetime.combine(fecha_entrega,time.max)
-    ahora=ahora or datetime.now(fecha_entrega.tzinfo)
-    return (fecha_entrega-ahora).total_seconds()/60
+    referencia = ahora_entrega() if ahora is None else fecha_entrega_local(ahora)
+    return (fecha_entrega_local(fecha_entrega) - referencia).total_seconds() / 60
 
 def _valores_efectivos(tiempo_estimado:int, dificultad_estimada:int, historial: list[dict]):
     muestra=[h for h in historial[:VENTANA] 
-            if h["tiempo_estimado"] and h["tiempo_real"]and h["tiempo_real"]>0
+            if h["tiempo_estimado"] and h["tiempo_real"] and h["tiempo_real"] > 0
             ]
     if len(muestra)<MIN_HISTORIAL:
-        return tiempo_estimado,dificultad_estimada
+        return None
 
     factor=(
         mean(h["tiempo_real"]/SEGUNDOS_POR_MINUTOS for h in muestra)/ mean(h["tiempo_estimado"] for h in muestra)
@@ -43,7 +42,11 @@ def calcular_prioridad(fecha_entrega:datetime,tiempo_estimado:int, dificultad_es
     if es_primera:
         return 5
 
-    tiempo_ef, dif_ef=_valores_efectivos(tiempo_estimado,dificultad_estimada,historial)
+    efectivos = _valores_efectivos(tiempo_estimado, dificultad_estimada, historial)
+    if efectivos is None:
+        # Sin historial, las tareas vigentes se ordenan por fecha.
+        return 1
+    tiempo_ef, dif_ef = efectivos
     restantes=_minutos_restantes(fecha_entrega, ahora)
 
     if restantes<=tiempo_ef:
@@ -55,21 +58,18 @@ def calcular_prioridad(fecha_entrega:datetime,tiempo_estimado:int, dificultad_es
             return prioridad
     return 1
 
-def _calcular_para(db,tarea,es_primera=False)->int:
-    historial=prioridad_repository.obtener_historial(
-        db,tarea.id_categoria,tarea.id_usuario,tarea.id_grupo
-    )
-    return calcular_prioridad(tarea.fecha_entrega,tarea.tiempo_estimado,tarea.dificultad_estimada, historial, es_primera)
+def asignar_prioridad_inicial(db, tarea) -> None:
+    recalcular_tarea(db, tarea)
 
-def asignar_prioridad_inicial(db,tarea)->None:
-    tarea.prioridad =None if fecha_vencida(tarea.fecha_entrega) else _calcular_para(db, tarea)
-    
-def recalcular_pendientes(db,id_categoria,id_usuario,id_grupo)->None:
-    for t in prioridad_repository.obtener_pendientes(db, id_categoria, id_usuario, id_grupo):
-        t.prioridad=None if fecha_vencida(t.fecha_entrega) else _calcular_para(db,t)
 
-def recaulcular_tarea(db,tarea)->None:
-    tarea.prioridad=None if fecha_vencida(tarea.fecha_entrega) else _calcular_para(db, tarea)
+def recalcular_pendientes(db, id_categoria, id_usuario, id_grupo) -> None:
+    tareas = prioridad_repository.obtener_pendientes(db, id_categoria, id_usuario, id_grupo)
+    recalcular_visibles(db, tareas)
+
+
+def recalcular_tarea(db, tarea) -> None:
+    recalcular_visibles(db, [tarea])
+
 
 def calcular_dificultad_real(dificultad_estimada:int, tiempo_estimado:int, tiempo_real:float | None)->int:
     # sin timpos registrados no se podra medir, se conservara la estimacion
@@ -80,27 +80,32 @@ def calcular_dificultad_real(dificultad_estimada:int, tiempo_estimado:int, tiemp
     return max(1, min(5, dificultad_estimada + ajuste))
 
 def recalcular_visibles(db, tareas) -> None:
+    ahora = ahora_entrega()
     historiales = {}
-    for t in tareas:
-        if (t.estado or "").lower() == "completada":
+    unica_personal = {}
+    for tarea in tareas:
+        if (tarea.estado or "").lower() == "completada":
             continue
-        if fecha_vencida(t.fecha_entrega):
-            t.prioridad = None
+        if fecha_vencida(tarea.fecha_entrega, ahora):
+            tarea.prioridad = None
             continue
-        clave=(t.id_categoria, t.id_usuario, t.id_grupo)
-        if clave not in historiales:
-            historiales[clave]=prioridad_repository.obtener_historial(db, *clave)
-        t.prioridad = calcular_prioridad(
-            t.fecha_entrega, t.tiempo_estimado, t.dificultad_estimada, historiales[clave]
+
+        usuario, grupo = tarea.id_usuario, tarea.id_grupo
+        if grupo is None:
+            if usuario not in unica_personal:
+                unica_personal[usuario] = prioridad_repository.contar_tareas(
+                    db, usuario, None, tarea.id_tarea
+                ) == 0
+
+        es_primera = grupo is None and unica_personal[usuario]
+        alcance = (tarea.id_categoria, usuario, grupo)
+        if not es_primera and alcance not in historiales:
+            historiales[alcance] = prioridad_repository.obtener_historial(db, *alcance)
+        tarea.prioridad = calcular_prioridad(
+            tarea.fecha_entrega, tarea.tiempo_estimado, tarea.dificultad_estimada,
+            historiales.get(alcance, []), es_primera=es_primera, ahora=ahora,
         )
 
-def _a_datetime(fecha_entrega):
-    if not isinstance(fecha_entrega, datetime):
-        return datetime.combine(fecha_entrega, time.max)
-    return fecha_entrega
 
-def fecha_vencida(fecha_entrega, ahora:datetime |None= None)->bool:
-    fecha_entrega= _a_datetime(fecha_entrega)
-    ahora= ahora or datetime.now(fecha_entrega.tzinfo)
-    return fecha_entrega<ahora
-
+def fecha_vencida(fecha_entrega: datetime, ahora: datetime | None = None) -> bool:
+    return _minutos_restantes(fecha_entrega, ahora) <= 0

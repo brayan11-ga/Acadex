@@ -4,10 +4,12 @@ from datetime import date, datetime
 from typing import List, Optional
 from fastapi import HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
+from app.core.fechas_tarea import ahora_entrega, fecha_entrega_local
+from app.models.categoria import Categoria
 from app.models.tarea import Tarea
 from app.models.historial_tarea import HistorialTarea
 from app.repositories import tarea_repository
-from app.schemas.tarea import TareaCreate, TareaUpdate
+from app.schemas.tarea import TareaCreate, TareaUpdate, error_campo
 from app.repositories import asignacion_tarea_repository, grupo_repository
 from app.repositories import archivo_repository
 from app.repositories import historial_tarea_repository, sesion_cronometro_repository
@@ -146,9 +148,19 @@ def _notificar(
         )
 
 
+def _validar_entrega_futura(fecha: datetime) -> None:
+    if fecha_entrega_local(fecha) <= ahora_entrega():
+        raise HTTPException(422, detail=error_campo("fecha_entrega", "La entrega debe ser futura."))
+
+
+def _validar_categoria(db: Session, id_categoria: int) -> None:
+    if db.get(Categoria, id_categoria) is None:
+        raise HTTPException(422, detail=error_campo("id_categoria", "Elige una categoría existente."))
+
+
 def crear_tarea(db: Session, datos: TareaCreate, usuario: Usuario, *, commit: bool = True) -> Tarea:
     if datos.id_grupo is None:
-        datos_seguridad = datos.model_copy(update={"id_usuario": usuario.id_usuario})
+        datos_seguridad = datos.model_copy(update={"id_usuario": usuario.id_usuario, "prioridad": None})
     else:
         if not getattr(usuario, "es_admin", False) and not _es_lider(
             db, usuario.id_usuario, datos.id_grupo
@@ -157,7 +169,9 @@ def crear_tarea(db: Session, datos: TareaCreate, usuario: Usuario, *, commit: bo
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No tienes permiso para crear tareas en este grupo.",
             )
-        datos_seguridad = datos.model_copy(update={"id_usuario": None})
+        datos_seguridad = datos.model_copy(update={"id_usuario": None, "prioridad": None})
+    _validar_entrega_futura(datos.fecha_entrega)
+    _validar_categoria(db, datos.id_categoria)
     tarea=tarea_repository.crear_tarea(db, datos_seguridad, commit=False)
     prioridad_service.asignar_prioridad_inicial(db,tarea)
     if commit:
@@ -289,14 +303,24 @@ def actualizar_tarea(db: Session, id_tarea: int, datos: TareaUpdate, id_usuario:
     estado_anterior = tarea.estado
     # Se captura antes del repositorio, que modifica el mismo objeto `tarea`.
     fecha_anterior = getattr(tarea, "fecha_entrega", None)
+    if "fecha_entrega" in cambios:
+        fecha_nueva = cambios["fecha_entrega"]
+        if fecha_nueva == fecha_anterior or fecha_nueva == _fecha_en_minutos(fecha_anterior):
+            cambios.pop("fecha_entrega")
+        else:
+            _validar_entrega_futura(fecha_nueva)
+    if "id_categoria" in cambios:
+        _validar_categoria(db, cambios["id_categoria"])
+    cambios.pop("prioridad", None)
+    datos = TareaUpdate.model_construct(_fields_set=set(cambios), **cambios)
 
     # Actualizamos la tarea mediante el repositorio
     try:
         tarea_actualizada = tarea_repository.actualizar_tarea(
             db, tarea, datos, commit=False
         )
-        if {"fecha_entrega","dificultad_estimada", "tiempo_estimado"} & cambios.keys():
-            prioridad_service.recaulcular_tarea(db, tarea_actualizada)
+        if {"fecha_entrega", "dificultad_estimada", "tiempo_estimado", "id_categoria", "estado"} & cambios.keys():
+            prioridad_service.recalcular_tarea(db, tarea_actualizada)
         estado_nuevo = tarea_actualizada.estado
 
         # Tarea, historial y estadística se confirman en un único commit.
@@ -762,12 +786,12 @@ def crear_tarea_grupal(
     if not datos.ids_usuarios:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="La tarea debe tener al menos un asignado.",
+            detail=error_campo("ids_usuarios", "La tarea debe tener al menos un asignado."),
         )
     if len(set(datos.ids_usuarios)) != len(datos.ids_usuarios):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="No se permiten asignados repetidos.",
+            detail=error_campo("ids_usuarios", "No se permiten asignados repetidos."),
         )
 
     integrantes = []
@@ -776,10 +800,12 @@ def crear_tarea_grupal(
         if not integrante:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Todos los asignados deben pertenecer a este grupo.",
+                detail=error_campo("ids_usuarios", "Todos los asignados deben pertenecer a este grupo."),
             )
         integrantes.append(integrante)
 
+    _validar_entrega_futura(datos.fecha_entrega)
+    _validar_categoria(db, datos.id_categoria)
     tarea_datos = TareaCreate(
         nombre=datos.nombre,
         descripcion=datos.descripcion,

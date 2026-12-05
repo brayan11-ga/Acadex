@@ -56,7 +56,7 @@ Acadex/
 │   └── historico/
 ├── docs/
 ├── docker-compose.yml
-└── docker-compose.test.yml
+└── tools/compose/docker-compose.test.yml
 ~~~
 
 Los directorios anteriores son una orientación de alto nivel, no un contrato para forzar nuevas carpetas. Consulta el archivo cercano al cambio antes de añadir una capa o mover código.
