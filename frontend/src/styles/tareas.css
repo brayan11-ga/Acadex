@@ -640,3 +640,26 @@
     font-size: 1rem;
   }
 }
+
+.pixel-input-error {
+  border-color: var(--pixel-vencida);
+}
+
+.pixel-tiempo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pixel-tiempo-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pixel-ink-soft);
+}
+
+.pixel-input.pixel-tiempo-input {
+  width: 72px;
+  padding: 12px 8px;
+  text-align: center;
+}
