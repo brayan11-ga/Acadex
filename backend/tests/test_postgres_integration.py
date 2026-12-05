@@ -11,7 +11,9 @@ import sys
 import tempfile
 import unittest
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from threading import Barrier
 from pathlib import Path
 from unittest.mock import patch
 
@@ -73,11 +75,12 @@ if _EJECUTAR:
     from app.models.grupo import Grupo
     from app.models.historial_tarea import HistorialTarea
     from app.models.integrante import Integrante
+    from app.models.notificacion import Notificacion
     from app.models.perfil import Perfil
     from app.models.tarea import Tarea
     from app.models.usuario import Usuario
     from app.repositories import prioridad_repository
-    from app.services import archivo_service, prioridad_service, usuario_service
+    from app.services import archivo_service, estadisticas_service, prioridad_service, usuario_service
     from app.core.legal import VERSION_AVISO_ALMACENAMIENTO, VERSION_POLITICA_DATOS
 
 
@@ -400,6 +403,47 @@ class PostgreSQLIntegracionTests(unittest.TestCase):
             )
             self.assertEqual(len(grupal), 3)
             self.assertEqual(prioridad_service.calcular_prioridad(entrega, grupal, ahora=ahora), 5)
+
+
+    def test_el_aviso_de_dificultad_es_idempotente_bajo_consultas_concurrentes(self):
+        with Session(self.engine) as db:
+            usuario = Usuario(correo_electronico="aviso@example.test", contrasena="hash")
+            categoria = Categoria(nombre_categoria="Lectura")
+            db.add_all([usuario, categoria])
+            db.flush()
+            id_usuario, id_categoria = usuario.id_usuario, categoria.id_categoria
+            db.add(Perfil(nombre_usuario="Estudiante", id_usuario=id_usuario, notif_activas=True))
+            for _ in range(3):
+                tarea = Tarea(
+                    nombre="Lectura", fecha_entrega=datetime(2026, 12, 6),
+                    estado="Completada", dificultad_estimada=3, tiempo_estimado=10,
+                    id_usuario=id_usuario, id_categoria=id_categoria,
+                )
+                db.add(tarea)
+                db.flush()
+                db.add(HistorialTarea(
+                    id_usuario=id_usuario, id_tarea=tarea.id_tarea,
+                    tiempo_real=780, dificultad_real=4,
+                ))
+            db.commit()
+
+        inicio = Barrier(2)
+
+        def evaluar_aviso():
+            with Session(self.engine) as db:
+                inicio.wait(timeout=10)
+                estadisticas_service.avisar_cambio_dificultad(db, id_usuario, id_categoria)
+                db.commit()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = [executor.submit(evaluar_aviso) for _ in range(2)]
+            for resultado in futures:
+                resultado.result(timeout=15)
+
+        with Session(self.engine) as db:
+            avisos = db.query(Notificacion).filter_by(id_usuario=id_usuario).all()
+            self.assertEqual(len(avisos), 1)
+            self.assertIn("Lectura: +1 punto", avisos[0].detalles)
 
     def test_el_aviso_de_un_adjunto_grupal_solo_aparece_en_la_bandeja_del_lider(self):
         with Session(self.engine) as db:
