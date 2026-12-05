@@ -6,12 +6,6 @@ class SesionCronometroCreate(BaseModel):
     id_usuario: int
     id_tarea: int
 
-class SesionCronometroEstado(BaseModel):
-    estado:Literal["activa","aviso","pausada_automaticamente","cerrada"]
-    limite_segundos:int
-    segundos_gracia_restantes:Optional[int]=None
-    sesion: SesionCronometroOut
-
 class SesionCronometroOut(BaseModel):
     id_sesion: int
     fecha_inicio: datetime

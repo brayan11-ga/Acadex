@@ -54,7 +54,7 @@ describe('CP-2 - Registro de usuario', () => {
     await user.click(screen.getByRole('button', { name: 'Registrarse' }));
 
     expect(registrarUsuario).toHaveBeenCalledWith(
-      'prueba@acadex.com', 'Usuario Prueba', 'Prueba123', true, true, ''
+      'prueba@acadex.com', 'Usuario Prueba', 'Prueba123', true, true, '', undefined
     );
     expect(await screen.findByRole('heading', { name: 'Página de inicio de sesión' }))
       .toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('CP-2 - Registro de usuario', () => {
     await user.click(screen.getByRole('button', { name: 'Registrarse' }));
 
     expect(registrarUsuario).toHaveBeenCalledWith(
-      'prueba@acadex.com', 'Usuario Prueba', password, true, true, ''
+      'prueba@acadex.com', 'Usuario Prueba', password, true, true, '', undefined
     );
   });
 
@@ -135,7 +135,7 @@ describe('CP-2 - Registro de usuario', () => {
       'Este correo ya tiene una cuenta. Inicia sesión o recupera tu contraseña.',
     );
     expect(registrarUsuario).toHaveBeenCalledWith(
-      'usuario@existente.com', 'Usuario Existente', 'Prueba123', true, true, ''
+      'usuario@existente.com', 'Usuario Existente', 'Prueba123', true, true, '', undefined
     );
   });
 });

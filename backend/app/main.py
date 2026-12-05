@@ -13,6 +13,7 @@ from app.db.session import engine
 from app.services import supabase_storage
 
 settings.validar_configuracion_produccion()
+settings.validar_configuracion_turnstile()
 
 api = FastAPI(title="Acadex API")
 
