@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -42,19 +42,21 @@ function opcionesActuales(): OpcionesWidget {
 }
 
 test.each([
-  [FormularioLogin, 'login', 'Iniciar sesión', '/usuarios/login'],
-  [FormularioRegistro, 'register', 'Registrarse', '/usuarios/'],
-  [FormularioOlvidoContrasena, 'forgot_password', 'Enviar enlace', '/usuarios/forgot-password'],
-] as const)('%s envía el token correcto y lo renueva después del intento', async (Formulario, accion, boton, ruta) => {
-  render(
-    <StrictMode>
-      <Provider store={store}>
-        <MemoryRouter><Formulario /></MemoryRouter>
-      </Provider>
-    </StrictMode>,
-  );
+  { Formulario: FormularioLogin, accion: 'login', boton: 'Iniciar sesión', ruta: '/usuarios/login' },
+  { Formulario: FormularioRegistro, accion: 'register', boton: 'Registrarse', ruta: '/usuarios/' },
+  { Formulario: FormularioOlvidoContrasena, accion: 'forgot_password', boton: 'Enviar enlace', ruta: '/usuarios/forgot-password' },
+])('$accion envía el token correcto y lo renueva después del intento', async ({ Formulario, accion, boton, ruta }) => {
+  await act(async () => {
+    render(
+      <StrictMode>
+        <Provider store={store}>
+          <MemoryRouter><Formulario /></MemoryRouter>
+        </Provider>
+      </StrictMode>,
+    );
+  });
 
-  await waitFor(() => expect(renderWidget).toHaveBeenCalledTimes(1));
+  expect(renderWidget).toHaveBeenCalledTimes(1);
   const opciones = opcionesActuales();
   expect(opciones).toMatchObject({ action: accion, size: 'compact' });
   fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'prueba@example.com' } });
@@ -75,15 +77,15 @@ test.each([
 
   act(() => opciones.callback('token-inicial'));
   expect(enviar).toBeEnabled();
-  fireEvent.click(enviar);
-  expect(await screen.findByRole('alert')).toHaveTextContent('Solicitud rechazada');
+  await act(async () => { fireEvent.click(enviar); });
+  expect(screen.getByRole('alert')).toHaveTextContent('Solicitud rechazada');
   expect(fetchApi).toHaveBeenCalledTimes(1);
   const [url, solicitud] = fetchApi.mock.calls[0];
   expect(url).toBe(`http://localhost:8000/api/v1${ruta}`);
   expect(JSON.parse(solicitud!.body as string)).toMatchObject({ turnstile_token: 'token-inicial' });
   expect(enviar).toBeDisabled();
   expect(removeWidget).toHaveBeenCalledWith('widget-prueba');
-  await waitFor(() => expect(renderWidget).toHaveBeenCalledTimes(2));
+  expect(renderWidget).toHaveBeenCalledTimes(2);
   act(() => opciones.callback('token-anterior'));
   expect(enviar).toBeDisabled();
   act(() => opcionesActuales().callback('token-nuevo'));
@@ -96,15 +98,15 @@ test.each([
   ['timeout-callback', 'Se agotó el tiempo para completar la verificación.'],
 ] as const)('%s elimina el token y permite reintentar', async (evento, mensaje) => {
   const onToken = vi.fn();
-  render(<Turnstile accion="login" onToken={onToken} />);
-  await waitFor(() => expect(renderWidget).toHaveBeenCalledTimes(1));
+  await act(async () => { render(<Turnstile accion="login" onToken={onToken} />); });
+  expect(renderWidget).toHaveBeenCalledTimes(1);
   act(() => opcionesActuales().callback('token-inicial'));
   expect(onToken).toHaveBeenLastCalledWith('token-inicial');
   act(() => { opcionesActuales()[evento](); });
   expect(onToken).toHaveBeenLastCalledWith(null);
   expect(screen.getByRole('alert')).toHaveTextContent(mensaje);
-  fireEvent.click(screen.getByRole('button', { name: 'Reintentar verificación' }));
-  await waitFor(() => expect(renderWidget).toHaveBeenCalledTimes(2));
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Reintentar verificación' })); });
+  expect(renderWidget).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
@@ -113,14 +115,14 @@ test('una carga fallida del script se puede reintentar', async () => {
   const selector = 'script[src^="https://challenges.cloudflare.com/turnstile/"]';
   render(<Turnstile accion="login" onToken={vi.fn()} />);
   const primero = document.head.querySelector(selector)!;
-  fireEvent.error(primero);
-  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar la verificación');
+  await act(async () => { fireEvent.error(primero); });
+  expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar la verificación');
   expect(primero.isConnected).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar verificación' }));
   const segundo = document.head.querySelector(selector)!;
   expect(segundo).not.toBe(primero);
-  fireEvent.error(segundo);
-  await screen.findByRole('alert');
+  await act(async () => { fireEvent.error(segundo); });
+  expect(screen.getByRole('alert')).toHaveTextContent('No se pudo cargar la verificación');
 });
 
 test('una clave pública ausente bloquea el envío si Turnstile está habilitado', () => {
@@ -142,12 +144,12 @@ test('el widget se adapta al ancho disponible y pide un token nuevo al cambiar d
   const ancho = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(325);
   const onToken = vi.fn();
   try {
-    render(<Turnstile accion="login" onToken={onToken} />);
-    await waitFor(() => expect(opcionesActuales().size).toBe('flexible'));
+    await act(async () => { render(<Turnstile accion="login" onToken={onToken} />); });
+    expect(opcionesActuales().size).toBe('flexible');
     act(() => opcionesActuales().callback('token-inicial'));
     ancho.mockReturnValue(280);
-    act(() => ajustar?.([], {} as ResizeObserver));
-    await waitFor(() => expect(opcionesActuales().size).toBe('compact'));
+    await act(async () => { ajustar?.([], {} as ResizeObserver); });
+    expect(opcionesActuales().size).toBe('compact');
     expect(onToken).toHaveBeenLastCalledWith(null);
   } finally {
     ancho.mockRestore();
