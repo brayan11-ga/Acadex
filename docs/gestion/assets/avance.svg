@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="150" viewBox="0 0 720 150" role="img" aria-labelledby="title desc">
+  <title id="title">Avance del Product Backlog de Acadex</title>
+  <desc id="desc">66 de 93 actividades completadas, 70,97 %, al 5 de diciembre de 2026.</desc>
+  <rect x="1" y="1" width="718" height="148" rx="20" fill="#0c1830" stroke="#425371" stroke-width="2"/>
+  <g font-family="system-ui, 'Segoe UI', sans-serif">
+    <text x="30" y="42" fill="#f5f7ff" font-size="25" font-weight="700">Product Backlog de Acadex</text>
+    <text x="690" y="40" fill="#b8c8e4" font-size="16" text-anchor="end">5 dic 2026</text>
+    <text x="30" y="87" fill="#edf3ff" font-size="20" font-weight="600">66 de 93 actividades completadas</text>
+    <text x="690" y="87" fill="#edf3ff" font-size="20" font-weight="700" text-anchor="end">70,97 %</text>
+    <rect x="30" y="101" width="660" height="16" rx="8" fill="#263955"/>
+    <rect x="30" y="101" width="468.39" height="16" rx="8" fill="#60e0cb"/>
+  </g>
+</svg>
