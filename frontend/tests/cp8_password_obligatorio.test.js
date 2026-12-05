@@ -11,7 +11,7 @@ describe('CP-08 - Validación de contraseña obligatoria en Login', () => {
   test('El formulario React marca la contraseña como obligatoria', () => {
     render(React.createElement(Provider, { store },
       React.createElement(MemoryRouter, null, React.createElement(FormularioLogin))));
-    const password = screen.getByLabelText(/contraseña/i);
+    const password = screen.getByLabelText('Contraseña');
     expect(password).toHaveAttribute('type', 'password');
     expect(password).toBeRequired();
     });
