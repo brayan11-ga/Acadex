@@ -493,12 +493,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 26px;
+  min-height: 28px;
   padding: 2px 12px;
   border: 1px solid var(--pixel-border-strong);
-  border-radius: 999px;
+  border-radius: var(--pixel-radius);
   color: var(--pixel-ink-soft);
-  font-size: 12px;
+  font-family: var(--pixel-font-body);
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -535,6 +536,11 @@
   color: var(--pixel-alta);
 }
 
+.tareas-grupo-prioridad {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .tareas-grupo-nivel--1 {
   --tareas-grupo-nivel: var(--pixel-nivel-1);
 }
@@ -558,15 +564,15 @@
 .tareas-grupo-nivel {
   display: inline-flex;
   align-items: center;
-  padding: 2px 10px;
+  min-height: 28px;
+  padding: 2px 12px;
   border: 1px solid var(--tareas-grupo-nivel);
-  border-radius: 999px;
+  border-radius: var(--pixel-radius);
   background: color-mix(in srgb, var(--tareas-grupo-nivel) 12%, transparent);
   color: var(--tareas-grupo-nivel);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-family: var(--pixel-font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .tareas-grupo-etiqueta-tuya,
@@ -1230,4 +1236,13 @@
   .tareas-grupo-modal .tareas-grupo-boton {
     min-height: var(--touch-target);
   }
+}
+
+.tareas-grupo-pagina .tareas-grupo-boton--display,
+.tareas-grupo-boton--display {
+  font-family: var(--pixel-font-display);
+  font-size: 10px;
+  font-weight: 400;
+  min-height: 48px;
+  padding: 0 22px;
 }

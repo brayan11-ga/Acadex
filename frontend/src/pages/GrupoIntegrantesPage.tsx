@@ -101,8 +101,6 @@ function IntegrantesDelGrupo({ id }: { id: number }) {
       group={grupo}
       members={integrantes}
       currentUserId={idUsuarioActual}
-      textoVolver="← Volver a tareas del grupo"
-      onBack={() => navigate(`/grupos/${id}/tareas`)}
       onKickMember={handleKick}
       onLeaveGroup={handleLeave}
     />

@@ -23,14 +23,18 @@ export default function ModalNuevaTareaGrupal({
   onCreada,
 }: ModalNuevaTareaGrupalProps) {
   const [enviando, setEnviando] = useState(false);
-  const [envioPermitido, setEnvioPermitido] = useState(false);
+  const [hayCambios, setHayCambios] = useState(false);
   const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
   const descartarRef = useRef<HTMLButtonElement>(null);
 
-  function solicitarCierre() {
-    if (enviando) return;
-    setConfirmandoDescarte(true);
+function solicitarCierre() {
+  if (enviando) return;
+  if (!hayCambios) {
+    onCerrar();
+    return;
   }
+  setConfirmandoDescarte(true);
+}
 
   function seguirEditando() {
     setConfirmandoDescarte(false);
@@ -101,6 +105,7 @@ export default function ModalNuevaTareaGrupal({
             embebidoEnModal
             onDescartar={onCerrar}
             onTareaCreada={onCreada}
+            onHayCambiosChange={setHayCambios}
             onEstadoEnvioChange={setEnviando}
             onEnvioPermitidoChange={setEnvioPermitido}
           />
