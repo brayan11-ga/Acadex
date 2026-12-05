@@ -18,8 +18,6 @@ export const ModalConfirmacion: React.FC<ModalConfirmacionProps> = ({
   isOpen,
   title,
   message,
-  confirmText = 'Confirmar',
-  cancelText = 'Cancelar',
   onConfirm,
   onCancel,
 }) => {
