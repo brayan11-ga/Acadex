@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-from smoke.report import Failed, require
+from tools.smoke.report import Failed, require
 
 API_PROD = "https://acadex-b3ff.onrender.com"
 PAGES_PROD = "https://acadex-2r2.pages.dev"

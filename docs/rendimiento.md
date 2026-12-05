@@ -7,13 +7,13 @@ La suite mide la API de Acadex sobre un PostgreSQL vacío que recibe las migraci
 Desde la raíz, con Python 3.11 o posterior y Docker en modo Linux:
 
 ~~~powershell
-python performance/run.py baseline load --max-users 50 --normal-users 25
-python performance/run.py stress breakpoint --max-users 1000 --stage-seconds 60 --spawn-rate 25
-python performance/run.py spike recovery --max-users 300 --normal-users 25 --recovery-seconds 120
-python performance/run.py soak --max-users 25 --normal-users 25 --soak-seconds 3600
+python tools/performance/run.py baseline load --max-users 50 --normal-users 25
+python tools/performance/run.py stress breakpoint --max-users 1000 --stage-seconds 60 --spawn-rate 25
+python tools/performance/run.py spike recovery --max-users 300 --normal-users 25 --recovery-seconds 120
+python tools/performance/run.py soak --max-users 25 --normal-users 25 --soak-seconds 3600
 ~~~
 
-`all` ejecuta los siete perfiles en serie. Usa `--help` para consultar límites y opciones. El lanzador construye las imágenes, espera readiness y elimina la red, la base y el volumen de cuentas al cerrar. Conserva la evidencia en `performance/results/`. En una interrupción abrupta, usa `docker compose ls` para identificar el proyecto descartable antes de limpiarlo.
+`all` ejecuta los siete perfiles en serie. Usa `--help` para consultar límites y opciones. El lanzador construye las imágenes, espera readiness y elimina la red, la base y el volumen de cuentas al cerrar. Conserva la evidencia en `tools/performance/results/`. En una interrupción abrupta, usa `docker compose ls` para identificar el proyecto descartable antes de limpiarlo.
 
 | Perfil | Carga aplicada |
 | --- | --- |
@@ -49,7 +49,7 @@ Para comparar ejecuciones, registra el host, sus recursos libres, el commit, el 
 Pruebas de los cálculos y perfiles sin contenedores:
 
 ~~~powershell
-python -m unittest discover -s performance -p "test_*.py"
+python -m unittest discover -s tools/performance -p "test_*.py"
 ~~~
 
 [Configuración de Locust](https://docs.locust.io/en/2.43.4/configuration.html)

@@ -10,11 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from smoke.checks import production
-from smoke.local import Local, PERSISTENCE
-from smoke.report import Checks, Failed, Skipped, evidence, require
+from tools.smoke.checks import production
+from tools.smoke.local import Local, PERSISTENCE
+from tools.smoke.report import Checks, Failed, Skipped, evidence, require
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def git(*args):
@@ -50,7 +50,7 @@ def local(timeout):
     checks = Checks()
     env = None
     project = "acadex-test-" + uuid4().hex[:12]
-    command = ["compose", "-f", "docker-compose.test.yml", "-f", "docker-compose.smoke.yml", "-p", project]
+    command = ["compose", "-f", "tools/compose/docker-compose.test.yml", "-f", "tools/compose/docker-compose.smoke.yml", "-p", project]
     configured = started = restarted = False
     snapshot = None
 
@@ -79,7 +79,7 @@ def local(timeout):
 
     def execute(phase, state):
         return json.loads(docker(command + [
-            "exec", "-T", "-w", "/suite", "smoke-api", "python", "-B", "-m", "smoke",
+            "exec", "-T", "-w", "/suite", "smoke-api", "python", "-B", "-m", "tools.smoke",
             "_probe", phase, str(timeout),
         ], env, capture=True, timeout=max(90, round(40 * timeout)),
             input_text=json.dumps(state) if state is not None else ""))
@@ -158,7 +158,7 @@ def main():
         parser.error("--target-commit solo aplica a producción y requiere 40 hexadecimales.")
 
     now = datetime.now(timezone.utc)
-    directory = args.output or ROOT / "smoke" / "results" / f"{args.environment}-{now:%Y%m%dT%H%M%S%fZ}"
+    directory = args.output or ROOT / "tools" / "smoke" / "results" / f"{args.environment}-{now:%Y%m%dT%H%M%S%fZ}"
     commit = git("rev-parse", "HEAD")
     dirty = bool(git("--no-optional-locks", "status", "--porcelain"))
     if args.environment == "local":

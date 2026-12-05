@@ -7,11 +7,11 @@ Ejecuta la suite tras instalar, actualizar, desplegar o recuperar Acadex. Los pr
 Requiere Git, Python 3.11 o posterior y Docker Compose con contenedores Linux. Desde la raíz, los comandos son:
 
 ~~~powershell
-python -B -m unittest smoke.test_contract
-python -B -m smoke local --timeout 8
+python -B -m unittest tools.smoke.test_contract
+python -B -m tools.smoke local --timeout 8
 ~~~
 
-En Linux usa `python3` con los mismos argumentos. El lanzador combina `docker-compose.test.yml` con `docker-compose.smoke.yml`. Aplica Alembic sobre PostgreSQL en tmpfs, construye el frontend con Vite y crea un proyecto único sin puertos publicados. El cliente HTTP se ejecuta dentro del laboratorio. Comprueba dos cuentas sintéticas, perfil, tareas, grupos, CORS, permisos y adjuntos. Reinicia solo la API y vuelve a iniciar sesión para confirmar que la tarea, el grupo y sus roles quedaron en PostgreSQL.
+En Linux usa `python3` con los mismos argumentos. El lanzador combina `tools/compose/docker-compose.test.yml` con `tools/compose/docker-compose.smoke.yml`. Aplica Alembic sobre PostgreSQL en tmpfs, construye el frontend con Vite y crea un proyecto único sin puertos publicados. El cliente HTTP se ejecuta dentro del laboratorio. Comprueba dos cuentas sintéticas, perfil, tareas, grupos, CORS, permisos y adjuntos. Reinicia solo la API y vuelve a iniciar sesión para confirmar que la tarea, el grupo y sus roles quedaron en PostgreSQL.
 
 Los adjuntos del laboratorio usan tmpfs. La prueba sube, lista, descarga, compara los bytes, verifica el aislamiento y borra el archivo. La prueba de salida retira el Bearer del cliente HTTP y confirma HTTP 401. En Acadex la salida elimina el token del navegador. El cierre de sesión no revoca un JWT ya emitido.
 
@@ -22,7 +22,7 @@ El lanzador desmonta el proyecto y retira sus volúmenes e imágenes locales inc
 Desde la raíz, en PowerShell:
 
 ~~~powershell
-python -B -m smoke production --timeout 8
+python -B -m tools.smoke production --timeout 8
 ~~~
 
 En Linux usa `python3`. La modalidad consulta los orígenes fijos de Pages y Render, sin redirecciones. Comprueba portada, JavaScript y CSS del mismo origen, `/_service/status`, `/maintenance/`, healthchecks GET y HEAD, y preflight CORS. Solo emite GET, HEAD y OPTIONS. La página `/maintenance/` sirve la plantilla y el estado operativo se lee en `/_service/status`.
@@ -31,7 +31,7 @@ Para comprobar perfil y tareas protegidas, proporciona un JWT vigente de una cue
 
 ~~~powershell
 $env:ACADEX_SMOKE_BEARER_TOKEN = [Net.NetworkCredential]::new('', (Read-Host 'Token de prueba' -AsSecureString)).Password
-try { python -B -m smoke production --timeout 8 } finally { Remove-Item Env:ACADEX_SMOKE_BEARER_TOKEN }
+try { python -B -m tools.smoke production --timeout 8 } finally { Remove-Item Env:ACADEX_SMOKE_BEARER_TOKEN }
 ~~~
 
 En Bash:
@@ -41,7 +41,7 @@ En Bash:
   read -rsp 'Token de prueba: ' ACADEX_SMOKE_BEARER_TOKEN
   printf '\n'
   export ACADEX_SMOKE_BEARER_TOKEN
-  python3 -B -m smoke production --timeout 8
+  python3 -B -m tools.smoke production --timeout 8
 )
 ~~~
 
@@ -49,7 +49,7 @@ Los reportes guardan códigos y observaciones acotadas. No guardan encabezados d
 
 ## Aceptación y evidencias
 
-El comando guarda `reporte.json` y `resumen.md` en un directorio fechado bajo `smoke/results/`. Usa `--output` para elegir otro directorio. El código de salida es 0 si todas las pruebas críticas pasan y 1 si alguna falla o se omite. Sin JWT autorizado, las dos consultas protegidas en producción quedan en SKIP crítico. Registra la revisión visual de forma separada.
+El comando guarda `reporte.json` y `resumen.md` en un directorio fechado bajo `tools/smoke/results/`. Usa `--output` para elegir otro directorio. El código de salida es 0 si todas las pruebas críticas pasan y 1 si alguna falla o se omite. Sin JWT autorizado, las dos consultas protegidas en producción quedan en SKIP crítico. Registra la revisión visual de forma separada.
 
 1. Abre la portada en una ventana privada. Comprueba el encabezado, el enlace de inicio de sesión y el diseño en un ancho móvil.
 2. Abre `/iniciarSesion`. Inicia sesión con una cuenta de prueba autorizada. Confirma que se muestra el panel y que el perfil corresponde a esa cuenta. Para una revisión local visible, abre un clon aparte con [Inicio Docker](inicio-docker.md). Crea la cuenta sintética solo en ese entorno.

@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from smoke.http import API_PROD, Http
-from smoke.report import Checks, Failed, accepted, evidence
+from tools.smoke.http import API_PROD, Http
+from tools.smoke.report import Checks, Failed, accepted, evidence
 
 
 class SmokeContract(unittest.TestCase):
@@ -25,13 +25,13 @@ class SmokeContract(unittest.TestCase):
             self.assertIn('"accepted": false', (Path(directory) / "reporte.json").read_text(encoding="utf-8"))
 
     def test_production_rejects_write_before_opening_connection(self):
-        with patch("smoke.http.http.client.HTTPSConnection") as connect:
+        with patch("tools.smoke.http.http.client.HTTPSConnection") as connect:
             with self.assertRaises(Failed):
                 Http(API_PROD, 8).call("/api/v1/tareas/", "POST", payload={"test": True})
             connect.assert_not_called()
 
     def test_transport_rejects_authority_overrides(self):
-        with patch("smoke.http.http.client.HTTPSConnection") as connect:
+        with patch("tools.smoke.http.http.client.HTTPSConnection") as connect:
             with self.assertRaises(ValueError):
                 Http(API_PROD, 8).call("//example.invalid/destination")
             connect.assert_not_called()

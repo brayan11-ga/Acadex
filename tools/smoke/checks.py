@@ -2,8 +2,8 @@
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
-from smoke.http import API_PROD, PAGES_PROD, Http
-from smoke.report import Checks, Skipped, require
+from tools.smoke.http import API_PROD, PAGES_PROD, Http
+from tools.smoke.report import Checks, Skipped, require
 
 PROFILE = "/api/v1/usuarios/me"
 

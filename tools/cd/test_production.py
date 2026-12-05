@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from cd import production as cd
+from tools.cd import production as cd
 
 SHA = "a" * 40
 OLD = "b" * 40
@@ -365,4 +365,4 @@ class ProductionContract(unittest.TestCase):
         with self.assertRaisesRegex(cd.Stop, "Smoke crítico incompleto"):
             self.release.smoke()
         self.assertEqual(self.release.evidence["smoke_exit_code"], 1)
-        self.assertEqual(self.process.call_args.args[0][2:5], ["-m", "smoke", "production"])
+        self.assertEqual(self.process.call_args.args[0][2:5], ["-m", "tools.smoke", "production"])
