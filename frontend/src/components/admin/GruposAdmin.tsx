@@ -209,7 +209,7 @@ const reintentar = () => {
                                 <h3>{g.nombre_grupo}</h3>
                                 <p className="grupo-card-desc">{g.descripcion|| 'Sin descripcion'}</p>
                                 <div className="grupo-card-pie">
-                                    <BotonCopiar texto="g.codigo_acceso"/>
+                                    <BotonCopiar texto={g.codigo_acceso} />
                                     <button type="button" className="btn btn-secundario" onClick={()=>setSeleccionandoId(g.id_grupo)}> Ver integrantes({total})</button>
                                 </div>
                             </li>

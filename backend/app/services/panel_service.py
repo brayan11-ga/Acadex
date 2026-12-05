@@ -8,12 +8,12 @@ from app.schemas.panel_schema import DatosPanelResponse, TareaPanelSchema, Progr
 from app.models.tarea import Tarea
 
 class PanelService:
-    def _formatear_fecha(self, fecha: datetime) -> str:
+    def _formatear_fecha(self, fecha: datetime, ahora: datetime) -> str:
         """Da formato amigable a la fecha de vencimiento."""
         if not fecha:
             return ""
         
-        hoy = ahora_entrega().date()
+        hoy = ahora.date()
         fecha_tarea = fecha.date()
         delta = (fecha_tarea - hoy).days
         
@@ -29,8 +29,9 @@ class PanelService:
         return f"{fecha.strftime('%d/%m/%Y')} {hora}"
 
     def obtener_datos_panel(self, db: Session, id_usuario: int) -> DatosPanelResponse:
-        vigentes = panel_repository.obtener_tareas_vigentes(db, id_usuario)
-        prioridad_service.recalcular_visibles(db, [tarea for tarea, _ in vigentes])
+        ahora = ahora_entrega()
+        vigentes = panel_repository.obtener_tareas_vigentes(db, id_usuario, ahora=ahora)
+        prioridad_service.recalcular_visibles(db, [tarea for tarea, _ in vigentes], ahora=ahora)
         db.flush()
         tarjetas = [
             TareaPanelSchema(
@@ -38,10 +39,10 @@ class PanelService:
                 titulo=tarea.nombre,
                 descripcion=tarea.descripcion,
                 estado=tarea.estado,
-                fechaVencimiento=self._formatear_fecha(tarea.fecha_entrega),
+                fechaVencimiento=self._formatear_fecha(tarea.fecha_entrega, ahora),
                 etiqueta=categoria.upper(),
             )
-            for tarea, categoria in panel_repository.obtener_tareas_vigentes(db, id_usuario, limite=4)
+            for tarea, categoria in panel_repository.obtener_tareas_vigentes(db, id_usuario, limite=4, ahora=ahora)
         ]
 
         # 3. Procesar el Progreso Diario y Totales reales de la BD

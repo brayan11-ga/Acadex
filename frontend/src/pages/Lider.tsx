@@ -1,7 +1,7 @@
 // Ruta: frontend/src/pages/Lider.tsx
 import { useEffect, useState, useCallback } from 'react';
 import { Navigate, useNavigate,useParams } from 'react-router-dom';
-import { listarMisGrupos, obtenerIntegrantes, expulsarIntegrante, eliminarGrupo, regenerarCodigoAcceso } from '../services/grupos';import type { GrupoConRol, Integrante } from '../types/grupo';
+import { listarMisGrupos, obtenerIntegrantes, expulsarIntegrante, regenerarCodigoAcceso } from '../services/grupos';import type { GrupoConRol, Integrante } from '../types/grupo';
 import { obtenerIdUsuarioActual } from '../utils/jwt';
 import { GroupMembersLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
 import { ModalConfirmacion } from '../components/layout/ModalConfirmacion';
@@ -78,15 +78,6 @@ function PanelLider({ id }: { id: number }) {
             setError("No se logro expulsar al integrante");
         }
     };
-    const handleDelete = async () => {
-    if (!window.confirm("¿Eliminar este grupo? Esta acción no se puede deshacer.")) return;
-    try {
-        await eliminarGrupo(id);
-        navigate("/grupos");
-    } catch {
-        setError("No se logró eliminar el grupo");
-    }
-};
     const copiarCodigo = async()=>{
         if (!grupo || !grupo.codigo_acceso) return;
         await navigator.clipboard.writeText(grupo.codigo_acceso);
@@ -154,11 +145,6 @@ function PanelLider({ id }: { id: number }) {
         </button>
         </div>
         {errorRegenerar && <p className='detail-error'>{errorRegenerar}</p>}
-        </div>
-        <div className="detail-header-actions">
-        <button className="detail-btn detail-btn-danger" onClick={handleDelete}>
-            Eliminar grupo
-        </button>
         </div>
         </header>
 

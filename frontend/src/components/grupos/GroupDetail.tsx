@@ -11,6 +11,9 @@ interface GroupDetailProps {
   currentUserId: number | null;
   onKickMember: (idUsuario: number) => void;
   onLeaveGroup: () => void;
+  onDeleteGroup: () => void;
+  deletingGroup: boolean;
+  deleteError: string | null;
 }
 
 export function GroupDetail({
@@ -19,6 +22,9 @@ export function GroupDetail({
   currentUserId,
   onKickMember,
   onLeaveGroup,
+  onDeleteGroup,
+  deletingGroup,
+  deleteError,
 }: GroupDetailProps) {
   const isLeader = group.rol === "lider";
   const navigate = useNavigate();
@@ -43,14 +49,24 @@ export function GroupDetail({
         {isLeader && (
           <div className="detail-header-actions">
             <button
+              type="button"
               className="detail-btn"
               onClick={() => navigate(`/grupos/${group.id_grupo}/lider`)}
             >
-              Panel de Lider
+              Panel de líder
+            </button>
+            <button
+              type="button"
+              className="detail-btn detail-btn-danger"
+              onClick={onDeleteGroup}
+              disabled={deletingGroup}
+            >
+              Eliminar grupo
             </button>
           </div>
         )}
       </header>
+      {deleteError && <p className="detail-error" role="alert">{deleteError}</p>}
       <div className="detail-members-block">
         <h2 className="detail-section-title">
           Integrantes <span className="detail-count">{members.length}</span>
