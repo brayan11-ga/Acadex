@@ -1,29 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="310" viewBox="0 0 720 310" role="img" aria-labelledby="title desc">
-  <title id="title">Avance de Acadex Web y API</title>
-  <desc id="desc">66 de 93 actividades en Done, 70,97 %. 47 de 73 requisitos funcionales completos, 64,38 %. 8 de 34 requisitos no funcionales completos, 23,53 %. En total, 55 de 107 requisitos completos, 51,40 %.</desc>
-  <rect x="1" y="1" width="718" height="308" rx="20" fill="#0c1830" stroke="#425371" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="150" viewBox="0 0 720 150" role="img" aria-labelledby="title desc">
+  <title id="title">Avance del Product Backlog de Acadex</title>
+  <desc id="desc">66 de 93 actividades completadas, 70,97 %, al 5 de diciembre de 2026.</desc>
+  <rect x="1" y="1" width="718" height="148" rx="20" fill="#0c1830" stroke="#425371" stroke-width="2"/>
   <g font-family="system-ui, 'Segoe UI', sans-serif">
-    <text x="30" y="42" fill="#f5f7ff" font-size="25" font-weight="700">Avance de Acadex Web y API</text>
+    <text x="30" y="42" fill="#f5f7ff" font-size="25" font-weight="700">Product Backlog de Acadex</text>
     <text x="690" y="40" fill="#b8c8e4" font-size="16" text-anchor="end">5 dic 2026</text>
-    <g fill="#edf3ff" font-size="20" font-weight="600">
-      <text x="30" y="87">Actividades en Done</text>
-      <text x="30" y="159">Requisitos funcionales</text>
-      <text x="30" y="231">Requisitos no funcionales</text>
-    </g>
-    <g fill="#edf3ff" font-size="20" font-weight="700" text-anchor="end">
-      <text x="690" y="87">70,97 %</text>
-      <text x="690" y="159">64,38 %</text>
-      <text x="690" y="231">23,53 %</text>
-    </g>
-    <g fill="#263955">
-      <rect x="30" y="101" width="660" height="16" rx="8"/>
-      <rect x="30" y="173" width="660" height="16" rx="8"/>
-      <rect x="30" y="245" width="660" height="16" rx="8"/>
-    </g>
+    <text x="30" y="87" fill="#edf3ff" font-size="20" font-weight="600">66 de 93 actividades completadas</text>
+    <text x="690" y="87" fill="#edf3ff" font-size="20" font-weight="700" text-anchor="end">70,97 %</text>
+    <rect x="30" y="101" width="660" height="16" rx="8" fill="#263955"/>
     <rect x="30" y="101" width="468.39" height="16" rx="8" fill="#60e0cb"/>
-    <rect x="30" y="173" width="424.93" height="16" rx="8" fill="#afb1ff"/>
-    <rect x="30" y="245" width="155.29" height="16" rx="8" fill="#afb1ff"/>
-    <text x="30" y="287" fill="#b8c8e4" font-size="16">Escala de 0 a 100 %</text>
-    <text x="690" y="287" fill="#b8c8e4" font-size="16" text-anchor="end">Total de requisitos 55 de 107 (51,40 %)</text>
   </g>
 </svg>
