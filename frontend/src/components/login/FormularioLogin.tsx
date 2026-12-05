@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { iniciarSesion } from '../../services/authService';
 import { fetchUsuarioActual } from '../../store/authSlice';
 import { useAppDispatch } from '../../hooks/hooks';
+import PasswordField from '../auth/PasswordField';
 import { Turnstile } from '../auth/Turnstile';
 import { useTurnstile } from '../../hooks/useTurnstile';
 
@@ -74,14 +75,12 @@ export const FormularioLogin = () => {
               required
             />
 
-            <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
+            <PasswordField
               id="password"
+              label="Contraseña"
               value={password}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+              onChange={setPassword}
               placeholder="Ingresa tu contraseña"
-              required
             />
           </div>
 

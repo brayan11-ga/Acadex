@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EnlaceRecuperacionInvalido, restablecerContrasena } from '../../services/authService';
+import PasswordField from '../auth/PasswordField';
 
 export const FormularioRestablecerContrasena = () => {
   const [searchParams] = useSearchParams();
@@ -59,26 +60,22 @@ export const FormularioRestablecerContrasena = () => {
         ) : (
           <form onSubmit={handleSubmit}>
             <div className="input-container">
-              <label htmlFor="password">Nueva contraseña</label>
-              <input
-                type="password"
+              <PasswordField
                 id="password"
+                label="Nueva contraseña"
                 value={password}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="Mínimo 8 caracteres"
                 minLength={8}
-                required
               />
 
-              <label htmlFor="confirmacion">Confirmar contraseña</label>
-              <input
-                type="password"
+              <PasswordField
                 id="confirmacion"
+                label="Confirmar contraseña"
                 value={confirmacion}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setConfirmacion(e.target.value)}
+                onChange={setConfirmacion}
                 placeholder="Repite la contraseña"
                 minLength={8}
-                required
               />
             </div>
 

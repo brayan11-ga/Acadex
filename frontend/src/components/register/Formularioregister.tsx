@@ -7,7 +7,7 @@ import { LONGITUD_MINIMA_CONTRASENA } from '../../utils/contrasena';
 import '../../styles/register.css';
 import '../../styles/register-form.css';
 import ConsentimientoRegistro from './ConsentimientoRegistro';
-import PasswordField from './PasswordField';
+import PasswordField from '../auth/PasswordField';
 import { Turnstile } from '../auth/Turnstile';
 import { useTurnstile } from '../../hooks/useTurnstile';
 
