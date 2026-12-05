@@ -73,6 +73,9 @@ html {
 /* OVERRIDES PARA MODO CLARO GLOBAL
    Alias de las variables de pixel-theme.css: una sola fuente de verdad. */
 html.light-mode {
+    /* controles nativos (scrollbars, selects) en claro */
+    color-scheme: light;
+
     /* superficies */
     --paper: var(--pixel-bg-start);
     --paper-deep: var(--pixel-bg-end);
