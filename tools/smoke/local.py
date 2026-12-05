@@ -5,9 +5,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from smoke.checks import PROFILE, cors, frontend, health
-from smoke.http import API_LOCAL, FRONT_LOCAL, Http
-from smoke.report import Checks, Failed, Skipped, require
+from tools.smoke.checks import PROFILE, cors, frontend, health
+from tools.smoke.http import API_LOCAL, FRONT_LOCAL, Http
+from tools.smoke.report import Checks, Failed, Skipped, require
 
 API = "/api/v1"
 OWNER = {"correo_electronico": "smoke-owner@example.com", "contrasena": "SmokeFixture2026!",

@@ -24,7 +24,7 @@ services:
       - test-only
 
   migrate:
-    build: ./backend
+    build: ../../backend
     environment: &test_environment
       APP_ENV: test
       DB_USER: ${ACADEX_TEST_DB_USER:-acadex_test_runner}
@@ -63,7 +63,7 @@ services:
     command: ["python", "-m", "alembic", "upgrade", "head"]
 
   integration:
-    build: ./backend
+    build: ../../backend
     environment: *test_environment
     depends_on:
       db:
@@ -79,7 +79,7 @@ services:
     command: ["python", "-m", "pytest", "tests/test_postgres_integration.py", "-q"]
 
   api-tests:
-    build: ./backend
+    build: ../../backend
     environment: *test_environment
     depends_on:
       db:
@@ -96,7 +96,7 @@ services:
 
 secrets:
   acadex-test-runner:
-    file: ./backend/tests/fixtures/acadex-test-runner.marker
+    file: ../../backend/tests/fixtures/acadex-test-runner.marker
 
 networks:
   test-only:

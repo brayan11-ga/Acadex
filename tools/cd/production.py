@@ -11,8 +11,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-from smoke.http import API_PROD, PAGES_PROD, Http
-from smoke.report import Failed as SmokeHTTPError
+from tools.smoke.http import API_PROD, PAGES_PROD, Http
+from tools.smoke.report import Failed as SmokeHTTPError
 
 REPO = "brayan11-ga/Acadex"
 ENVIRONMENT = "production-cd"
@@ -464,7 +464,7 @@ class Release:
         smoke_env.pop("RENDER_API_KEY", None)
         smoke_env.pop("CLOUDFLARE_API_TOKEN", None)
         smoke_env["ACADEX_SMOKE_BEARER_TOKEN"] = self.secret("ACADEX_SMOKE_BEARER_TOKEN")
-        result = subprocess.run([sys.executable, "-B", "-m", "smoke", "production", "--target-commit", self.sha,
+        result = subprocess.run([sys.executable, "-B", "-m", "tools.smoke", "production", "--target-commit", self.sha,
                                  "--timeout", "8", "--output", str(self.directory / "smoke")],
                                 env=smoke_env, timeout=min(120, self.time_left()), check=False)
         self.evidence["smoke_exit_code"] = result.returncode
@@ -477,7 +477,7 @@ class Release:
 def main():
     release = None
     try:
-        require(len(sys.argv) == 2 and sys.argv[1] in {"deploy", "smoke"}, "Uso: python -m cd.production deploy|smoke.")
+        require(len(sys.argv) == 2 and sys.argv[1] in {"deploy", "smoke"}, "Uso: python -m tools.cd.production deploy|smoke.")
         release = Release(os.environ)
         if sys.argv[1] == "deploy":
             release.save("validando")

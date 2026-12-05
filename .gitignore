@@ -43,3 +43,6 @@ memory.md
 database.md
 backend/AGENTS.md
 frontend/AGENTS.md
+# Archivos generados accidentalmente
+/pnpm-lock.yaml
+/frontend/salida-tests.txt

@@ -13,8 +13,8 @@ from metrics import write_csv
 from profiles import PROFILES, plan
 from report import summarize
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "performance" / "results"
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT / "tools" / "performance" / "results"
 CONFIG = {
     "max_users": (1000, 1, 2000), "normal_users": (25, 1, 2000),
     "stage_seconds": (45, 5, 3600), "spawn_rate": (25, 1, 2000),
@@ -105,7 +105,7 @@ def experiment(options, env, commit, dirty, docker_info, series, *, build):
     stages = plan(options)
     env = {**env, "PERF_IMAGE_TAG": commit[:12], "PERF_FIXTURE_USERS": str(options.max_users),
            "PERF_RESULTS_DIR": str(directory)}
-    compose = ["docker", "compose", "--project-name", project, "-f", str(ROOT / "docker-compose.performance.yml")]
+    compose = ["docker", "compose", "--project-name", project, "-f", str(ROOT / "tools" / "compose" / "docker-compose.performance.yml")]
     configuration = {
         "commit": commit, "dirty": dirty, "docker": docker_info,
         "profile": options.profile, "options": {name: getattr(options, name) for name in CONFIG},

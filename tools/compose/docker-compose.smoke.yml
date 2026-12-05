@@ -15,7 +15,7 @@ services:
       migrate:
         condition: service_completed_successfully
     volumes:
-      - ./smoke:/suite/smoke:ro
+      - ../smoke:/suite/tools/smoke:ro
     tmpfs:
       - /tmp/attachments
     healthcheck:
@@ -25,7 +25,7 @@ services:
       retries: 30
 
   smoke-frontend:
-    build: ./frontend
+    build: ../../frontend
     environment:
       VITE_API_URL: http://localhost:8000
       VITE_ATTACHMENTS_ENABLED: "true"
