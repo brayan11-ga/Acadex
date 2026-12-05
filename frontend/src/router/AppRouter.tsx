@@ -26,6 +26,11 @@ const Estadisticas = lazy(() =>
     default: Estadisticas,
   })),
 );
+const DetalleCategoriaPage = lazy(() =>
+  import("../pages/DetalleCategoriaPage").then(({ DetalleCategoriaPage }) => ({
+    default: DetalleCategoriaPage,
+  })),
+);
 const Grupos = lazy(() => import("../pages/Grupos"));
 const TareasGrupoPage = lazy(() => import("../pages/TareasGrupoPage"));
 const DetalleTareaGrupoPage = lazy(() => import("../pages/DetalleTareaGrupoPage"));
@@ -54,6 +59,7 @@ function AppRouter() {
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/calendario" element={<Calendario />} />
             <Route path="/estadisticas" element={<Estadisticas />} />
+            <Route path="/estadisticas/categoria/:idCategoria" element={<DetalleCategoriaPage />} />
             <Route path="/grupos" element={<Grupos />} />
             <Route path="/grupos/:idGrupo/tareas" element={<TareasGrupoPage />} />
             <Route

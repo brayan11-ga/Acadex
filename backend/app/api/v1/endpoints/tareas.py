@@ -1,5 +1,6 @@
 # backend/app/api/v1/endpoints/tareas.py
 from datetime import date
+from pydantic import ValidationError
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from app.schemas.archivo import ArchivoResponse
@@ -12,12 +13,11 @@ from app.schemas.tarea import (
 
 from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
-
 from app.dependencies.db import get_db
 from app.dependencies.auth import get_usuario_actual
 from app.models.usuario import Usuario
 from app.schemas.tarea import TareaCreate, TareaUpdate, TareaResponse, TareaPropuestaIA
-from app.services import tarea_service
+from app.services import prioridad_service, tarea_service
 from app.services import ia_service
 from app.schemas.tarea import TareaGrupalCreate
 
@@ -43,11 +43,13 @@ def crear_tarea_con_pdf(
     """Crea una tarea personal y registra su PDF en la misma transacción."""
     try:
         datos_tarea = TareaCreate.model_validate_json(datos)
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="Los datos de la tarea no son válidos.",
-        ) from error
+    except ValidationError as error:
+        campos = error.errors(include_context=False, include_input=False, include_url=False)
+        if campos[0]["type"] == "json_invalid":
+            detalle = "Los datos de la tarea no son válidos."
+        else:
+            detalle = [{**campo, "loc": ["body", *campo["loc"]]} for campo in campos]
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detalle) from error
 
     if not archivo.filename or not archivo.filename.lower().endswith(".pdf") or archivo.content_type != "application/pdf":
         raise HTTPException(
@@ -102,7 +104,9 @@ def obtener_tarea(
     db: Session = Depends(get_db),
     usuario_actual: Usuario = Depends(get_usuario_actual),
 ):
-    return tarea_service.obtener_tarea(db, id_tarea, usuario_actual.id_usuario)
+    tarea = tarea_service.obtener_tarea(db, id_tarea, usuario_actual.id_usuario)
+    prioridad_service.recalcular_tarea(db, tarea)
+    return tarea
 
 
 @router.put("/{id_tarea}", response_model=TareaResponse)

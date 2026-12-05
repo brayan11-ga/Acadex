@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Acadex Mobile",
+    "slug": "acadex-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "web": {
+      "favicon": "./assets/brand/acadex-mark.png"
+    },
+    "android": {
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}

@@ -167,7 +167,7 @@ jobs:
           python-version: '3.14'
 
       - name: Validar contratos de CD y Smoke sin proveedores
-        run: python -B -m unittest cd.test_production smoke.test_contract
+        run: python -B -m unittest tools.cd.test_production tools.smoke.test_contract
 
       - name: Validar sintaxis y expresiones de GitHub Actions
         run: |

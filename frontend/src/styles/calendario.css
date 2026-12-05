@@ -14,12 +14,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   background: var(--pixel-panel);
-  padding: clamp(12px, 3vw, 20px);
-  border-radius: 12px;
+  padding: 16px 20px;
+  border-radius: var(--pixel-radius);
   border: 1px solid var(--pixel-border);
 }
 
@@ -37,19 +35,18 @@
 }
 
 .calendario-controles button {
-  padding: 8px 12px;
-  min-height: var(--touch-target);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  background: #6366f1;
-  color: #ffffff;
+  padding: 8px 16px;
+  border: 1px solid var(--pixel-border);
+  border-radius: var(--pixel-radius-sm);
+  background: var(--pixel-accent);
+  color: var(--pixel-on-accent);
   cursor: pointer;
   font-weight: 600;
   transition: all 0.2s ease;
 }
 
 .calendario-controles button:hover {
-  background: #4f46e5;
+  background: var(--pixel-accent-strong);
   transform: translateY(-1px);
 }
 
@@ -67,11 +64,11 @@
   font-weight: 700;
   padding: 12px;
   background: var(--pixel-panel-alt);
-  border-radius: 8px;
+  border-radius: var(--pixel-radius-sm);
   text-transform: uppercase;
   font-size: 0.85rem;
   letter-spacing: 1px;
-  color: var(--pixel-ink-soft);
+  color: var(--pixel-accent-soft);
 }
 
 /* Celdas de días */
@@ -79,7 +76,7 @@
   min-width: 0;
   min-height: 110px;
   border: 1px solid var(--pixel-border);
-  border-radius: 10px;
+  border-radius: var(--pixel-radius);
   padding: 8px;
   background: var(--pixel-panel);
   display: flex;
@@ -88,7 +85,7 @@
 }
 
 .dia-celda:hover {
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: var(--pixel-border-strong);
 }
 
 .dia-celda.vacia {
@@ -97,15 +94,15 @@
 }
 
 .dia-celda.hoy {
-  border: 2px solid #818cf8;
-  background: rgba(99, 102, 241, 0.15);
+  border: 2px solid var(--pixel-accent);
+  background: color-mix(in srgb, var(--pixel-accent) 15%, var(--pixel-panel));
 }
 
 .numero-dia {
   font-size: 0.9rem;
   font-weight: 700;
   margin-bottom: 6px;
-  color: var(--pixel-ink);
+  color: var(--pixel-ink-soft);
 }
 
 /* Badges de eventos y tareas */
@@ -125,7 +122,7 @@
   box-sizing: border-box;
   font-size: 0.75rem;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--pixel-radius-sm);
   border: 0;
   font-family: inherit;
   text-align: left;
@@ -137,31 +134,37 @@
 }
 
 .evento-badge:focus-visible {
-  outline: 2px solid #c7d2fe;
-  outline-offset: -3px;
+  outline: 2px solid var(--pixel-accent-soft);
+  outline-offset: 2px;
 }
 
 .evento-badge:hover {
   filter: brightness(1.08);
 }
 
-/* Colores según el estado de la tarea (Pendiente, En Proceso, Completada, Cancelada) */
+/* Colores según el estado de la tarea */
 .estado-pendiente {
-  background-color: #f59e0b; /* Naranja / Ámbar */
-  color: #ffffff;
+  background-color: var(--resumen-pendientes);
+  color: var(--pixel-on-accent);
 }
 
-.estado-en_proceso {
-  background-color: #3b82f6; /* Azul */
-  color: #ffffff;
+.estado-en_proceso,
+.estado-en-progreso {
+  background-color: var(--pixel-baja);
+  color: var(--pixel-on-accent);
 }
 
 .estado-completada {
-  background-color: #10b981; /* Verde */
-  color: #ffffff;
+  background-color: var(--pixel-completado);
+  color: var(--pixel-on-accent);
 }
 
 .estado-cancelada {
-  background-color: #6b7280; /* Gris */
-  color: #ffffff;
+  background-color: var(--pixel-ink-faint);
+  color: var(--pixel-on-accent);
+}
+
+.evento-badge.estado-vencida {
+  background-color: var(--resumen-vencidas);
+  color: var(--pixel-on-accent);
 }

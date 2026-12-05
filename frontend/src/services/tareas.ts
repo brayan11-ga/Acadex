@@ -7,6 +7,7 @@ export interface TareaBackend {
   descripcion: string | null;
   fecha_entrega: string;
   estado: string;
+  vencida:boolean;
   dificultad_estimada: number;
   tiempo_estimado: number;
   prioridad: number | null;
@@ -111,10 +112,10 @@ export function eliminarTarea(idTarea: number): Promise<void> {
 
 // Esta interfaz coincide con lo que Pydantic nos devuelve
 export interface TareaPropuestaIA {
-  titulo: string;
-  descripcion: string;
-  dificultad_estimada: number;
-  tiempo_estimado: number;
+  titulo: string | null;
+  descripcion: string | null;
+  dificultad_estimada: number | null;
+  tiempo_estimado: number | null;
   id_categoria: number | null;
 }
 

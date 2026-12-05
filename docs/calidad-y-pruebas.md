@@ -72,16 +72,16 @@ Desde la raíz, ejecuta esta secuencia **un comando a la vez**:
 
 ```sh
 # Suite backend/tests sin habilitar sus pruebas PostgreSQL.
-docker compose -f docker-compose.test.yml run --build --rm -e ACADEX_RUN_POSTGRES_TESTS=0 api-tests python -m pytest tests -q
+docker compose -f tools/compose/docker-compose.test.yml run --build --rm -e ACADEX_RUN_POSTGRES_TESTS=0 api-tests python -m pytest tests -q
 
 # Suite backend/test de API con PostgreSQL.
-docker compose -f docker-compose.test.yml run --build --rm api-tests
+docker compose -f tools/compose/docker-compose.test.yml run --build --rm api-tests
 
 # Integración PostgreSQL en un proceso separado.
-docker compose -f docker-compose.test.yml run --build --rm integration
+docker compose -f tools/compose/docker-compose.test.yml run --build --rm integration
 
 # Retira contenedores y red de pruebas al terminar, incluso si una suite falló.
-docker compose -f docker-compose.test.yml down
+docker compose -f tools/compose/docker-compose.test.yml down
 ```
 
 Este Compose crea `acadex_test`, aplica Alembic y usa almacenamiento `tmpfs`, una red interna y un marcador exclusivo de los runners. No publica PostgreSQL ni comparte `pgdata` con desarrollo. Incluso el primer comando puede iniciar la base y `migrate` por las dependencias del servicio: no es una comprobación sin operaciones de base de datos.
@@ -91,7 +91,7 @@ No mezcles `backend/test/` e integración PostgreSQL en un mismo proceso ni lanc
 Para comprobar que un segundo `upgrade head` no aplica cambios, antes de `down` puedes ejecutar:
 
 ```sh
-docker compose -f docker-compose.test.yml run --rm migrate
+docker compose -f tools/compose/docker-compose.test.yml run --rm migrate
 ```
 
 No uses estas pruebas contra Supabase, el Compose habitual o una base compartida. La [guía de datos](../database/README.md#guardas-del-entorno-de-pruebas) explica las barreras y las variables de personalización.
@@ -235,7 +235,7 @@ El workflow se activa en PR dirigidos a `develop` o `main` y en pushes a `main`.
 1. **frontend:** Node.js 22, pnpm 12.11.2, instalación con lockfile, lint, build y Vitest.
 2. **backend:** Python 3.14, instalación de `requirements.txt` y `python -m pytest test tests -q`, sin habilitar PostgreSQL.
 3. **backend-postgres:** Python 3.14 y PostgreSQL 17. Inicializa la base aislada con `python -m scripts.migrar_bd --allow-empty`, ejecuta las pruebas de API, repite el migrador sin esa opción y ejecuta la suite de integración.
-4. **cd-contract:** `python -B -m unittest cd.test_production smoke.test_contract` con proveedores simulados y validación de los workflows de CI y CD con `actionlint`.
+4. **cd-contract:** `python -B -m unittest tools.cd.test_production tools.smoke.test_contract` con proveedores simulados y validación de los workflows de CI y CD con `actionlint`.
 
 Que un check exista no prueba que GitHub lo exija para fusionar. Las reglas comprobadas y pendientes están en [CONTRIBUTING](../CONTRIBUTING.md#8-integra-y-comprueba-el-cierre).
 

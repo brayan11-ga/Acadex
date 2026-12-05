@@ -1,126 +1,169 @@
-# app/services/estadisticas_service.py
-from datetime import datetime, timedelta
+# estadisticas_service.py
+from fastapi import HTTPException
+from app.models.categoria import Categoria
 from collections import defaultdict
+from datetime import datetime,timedelta
 from sqlalchemy.orm import Session
-
+from app.services import tarea_service
 from app.repositories.estadisticas_repository import estadisticas_repository
-from app.schemas.estadisticas_schema import (
-    ResumenEstadisticasResponse,
-    MetaSemanalSchema,
-    DiaEstadisticaSchema,
-    FocusScoreSchema,
-    CategoriaTopSchema,
-    PromedioTiempoSchema,
-    InsightSchema
-)
+from app.schemas.estadisticas_schema import SesionTareaSchema, TareaCategoriaSchema, TareasCategoriaResponse
+from app.schemas.estadisticas_schema import (IntegranteProgresoSchema, RendimientoCategoriaSchema, MetaSemanalSchema, ResumenEstadisticasResponse, TareaProgresoSchema, ProgresoGrupoResponse)
+
+MUESTRA_POR_CATEGORIA = 10   # RF-022
+MIN_TAREAS_CATEGORIA = 3     # RF-024
+UMBRAL_MEJORA = 0.10         # variación del 10 % para hablar de mejora o empeora
+ORDEN_ESTADO = {"deficiente": 0, "eficiente": 1, "insuficiente": 2}
+
+def _campo(obj, nombre):
+    return obj[nombre] if isinstance(obj, dict) else getattr(obj, nombre)
+
+def obtener_progreso_grupo(db:Session, id_grupo: int, id_usuario:int)->ProgresoGrupoResponse:
+    # verifica que el usuario pertenesca a un grupo
+    tareas=tarea_service.listar_tareas_de_grupo(db, id_grupo, id_usuario)
+    progreso=[]
+    for t in tareas:
+        id_tarea=_campo(t, "id_tarea")
+        asignados=tarea_service.listar_asignados_de_tarea(db, id_tarea, id_usuario)
+        progreso.append(TareaProgresoSchema(
+            id_tarea=id_tarea,
+            nombre=_campo(t, "nombre"),
+            integrantes=[
+                IntegranteProgresoSchema(
+                    id_usuario=_campo(a, "id_usuario"),
+                    completado=bool(_campo(a, "completado")),
+                )
+                for a in asignados
+            ],
+        ))
+    completadas= sum(1 for p in progreso if p.integrantes and all(i.completado for i in p.integrantes))
+    return ProgresoGrupoResponse(
+        id_grupo=id_grupo, total_tareas=len(progreso),
+        tareas_completadas=completadas, tareas=progreso,
+    )
+
+
+def _promedio(valores):
+    validos = [v for v in valores if v is not None]
+    return sum(validos) / len(validos) if validos else None
+
+
+def _meta_semanal(db: Session, id_usuario: int) -> MetaSemanalSchema:
+    ahora = datetime.now()
+    inicio = (ahora -timedelta(days=(ahora.weekday()+1)%7)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    fin=inicio + timedelta(days=7)
+
+    total, completadas = estadisticas_repository.contar_tareas_semana(db, id_usuario, inicio, fin)
+    porcentaje = int((completadas / total)* 100) if total >0 else 0
+
+    return MetaSemanalSchema(
+        porcentaje=porcentaje,
+        completadas=completadas,
+        total=total,
+        tendencia="En buen camino" if porcentaje >= 50 else "Necesita atención",
+    )
+
+def _evaluar_categoria(nombre: str, id_categoria:int, filas: list) -> RendimientoCategoriaSchema:
+    # `filas` viene ordenada de la más reciente a la más antigua: [(historial, tarea), ...]
+    tiempos_reales = [h.tiempo_real for h, _ in filas]
+    tiempo_real = _promedio(tiempos_reales)/60 #segundos a min
+    tiempo_est = _promedio([t.tiempo_estimado for _, t in filas])
+    dif_est = _promedio([t.dificultad_estimada for _, t in filas])
+    dif_real = _promedio([h.dificultad_real for h, _ in filas])
+
+    base = dict(
+        id_categoria=id_categoria,
+        categoria=nombre,
+        total_tareas=len(filas),
+        tiempo_estimado_prom=round(tiempo_est, 1),
+        tiempo_real_prom=round(tiempo_real, 1),
+        dificultad_estimada_prom=round(dif_est, 1),
+        dificultad_real_prom=round(dif_real, 1) if dif_real is not None else None,
+    )
+
+    if len(filas) < MIN_TAREAS_CATEGORIA:
+        return RendimientoCategoriaSchema(**base, estado="insuficiente", recomendacion="sin_datos")
+
+    eficiente = tiempo_real <= tiempo_est * 1.10 and (dif_real is None or dif_real <= dif_est)
+
+    # Mejora de tiempo: mitad más reciente vs. mitad anterior de la muestra
+    mitad = len(tiempos_reales) // 2
+    recientes = _promedio(tiempos_reales[:mitad])
+    anteriores = _promedio(tiempos_reales[mitad:])
+    mejora, variacion = None, None
+    if recientes is not None and anteriores:
+        variacion = (recientes - anteriores) / anteriores
+        if variacion <= -UMBRAL_MEJORA:
+            mejora = "mejora"
+        elif variacion >= UMBRAL_MEJORA:
+            mejora = "empeora"
+        else:
+            mejora = "estable"
+
+    if eficiente and mejora != "empeora":
+        recomendacion = "subir"
+    elif not eficiente and mejora != "mejora":
+        recomendacion = "bajar"
+    else:
+        recomendacion = "mantener"
+
+    return RendimientoCategoriaSchema(
+        **base,
+        estado="eficiente" if eficiente else "deficiente",
+        mejora_tiempo=mejora,
+        variacion_tiempo_pct=round(variacion * 100, 1) if variacion is not None else None,
+        recomendacion=recomendacion,
+    )
+
 
 def obtener_resumen_estadisticas(db: Session, id_usuario: int) -> ResumenEstadisticasResponse:
-    # 1. Definimos la ventana de tiempo (últimos 7 días)
-    fecha_fin = datetime.now()
-    fecha_inicio = fecha_fin - timedelta(days=7)
+    filas = estadisticas_repository.obtener_ultimas_por_categoria(db, id_usuario, MUESTRA_POR_CATEGORIA)
 
-    # 2. Obtenemos datos crudos
-    historial = estadisticas_repository.obtener_historial_rango(db, id_usuario, fecha_inicio, fecha_fin)
-    total_esperadas = estadisticas_repository.contar_tareas_esperadas_rango(db, id_usuario, fecha_inicio, fecha_fin)
+    por_categoria = defaultdict(list)
+    ids={}
+    for historial, tarea, categoria in filas:
+        por_categoria[categoria.nombre_categoria].append((historial, tarea))
+        ids[categoria.nombre_categoria]=categoria.id_categoria
 
-    # Variables auxiliares para los cálculos dinámicos
-    nombres_dias = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM"]
-    conteo_dias = {i: 0 for i in range(7)}
-    
-    total_tiempo_real = 0
-    tareas_a_tiempo = 0
-    conteo_categorias = defaultdict(float) # Para sumar horas por categoría
-    conteo_horas_dia = defaultdict(int)    # Para saber a qué hora trabaja más
+    categorias = [_evaluar_categoria(nombre, ids[nombre], f) for nombre, f in por_categoria.items()]
+    categorias.sort(key=lambda c: (ORDEN_ESTADO[c.estado], c.categoria))
 
-    # 3. Procesamiento central (Un solo ciclo for recorre todo)
-    for reg_historial, reg_tarea, reg_categoria in historial:
-        # Gráfico diario
-        dia_idx = reg_historial.fechahora_fin.weekday()
-        conteo_dias[dia_idx] += 1
-        
-        # Pico de rendimiento (Insights)
-        hora = reg_historial.fechahora_fin.hour
-        conteo_horas_dia[hora] += 1
-
-        # Tiempos (Usamos el tiempo real de la sesión, o el estimado si no usó cronómetro)
-        tiempo_real = reg_historial.tiempo_real or reg_tarea.tiempo_estimado or 0
-        tiempo_estimado = reg_tarea.tiempo_estimado or 0
-
-        total_tiempo_real += tiempo_real
-
-        # Focus Score (Gana puntos si terminó más rápido o igual al tiempo estimado)
-        if tiempo_real <= tiempo_estimado:
-            tareas_a_tiempo += 1
-
-        # Sumar horas a la categoría correspondiente
-        conteo_categorias[reg_categoria.nombre_categoria] += (tiempo_real / 60)
-
-    # 4. Cálculo de Meta Semanal
-    completadas = len(historial)
-    total_meta = total_esperadas if total_esperadas > completadas else completadas
-    porcentaje = int((completadas / total_meta) * 100) if total_meta > 0 else 0
-
-    # 5. Formateo del Gráfico
-    dia_actual_idx = fecha_fin.weekday()
-    grafico_diario = [
-        DiaEstadisticaSchema(
-            dia=nombres_dias[i],
-            cantidad=conteo_dias[i],
-            actual=(i == dia_actual_idx)
-        ) for i in range(7)
-    ]
-
-    # 6. Cálculo de Top Category
-    categoria_top_nombre = "Sin datos"
-    categoria_top_horas = 0.0
-    if conteo_categorias:
-        categoria_top_nombre = max(conteo_categorias, key=conteo_categorias.get)
-        categoria_top_horas = round(conteo_categorias[categoria_top_nombre], 1)
-
-    # 7. Promedios y Focus Score
-    promedio_minutos = int(total_tiempo_real / completadas) if completadas > 0 else 0
-    focus_score = int((tareas_a_tiempo / completadas) * 100) if completadas > 0 else 0
-    # Dar un bono de gracia mínimo para que no se vea en 0 al iniciar
-    focus_score = max(60, focus_score) if completadas > 0 else 0
-
-    # 8. Generación del Insight (El texto dinámico de eficiencia)
-    insights = []
-    if conteo_horas_dia:
-        hora_pico = max(conteo_horas_dia, key=conteo_horas_dia.get)
-        insights.append(InsightSchema(
-            titulo="Pico de Rendimiento Detectado",
-            descripcion=f"Tu tasa de completitud es mayor alrededor de las {hora_pico}:00. ¡Agenda tus tareas más difíciles en este horario!"
-        ))
-    else:
-        insights.append(InsightSchema(
-            titulo="Eficiencia en Análisis",
-            descripcion="Completa más tareas con el cronómetro para descubrir tus mejores horarios."
-        ))
-
-    # 9. Construir y retornar el JSON final validado por Pydantic
     return ResumenEstadisticasResponse(
-        meta_semanal=MetaSemanalSchema(
-            porcentaje=porcentaje,
-            completadas=completadas,
-            total=total_meta,
-            tendencia="En buen camino" if porcentaje >= 50 else "Necesita atención"
-        ),
-        grafico_diario=grafico_diario,
-        focus_score=FocusScoreSchema(
-            puntaje=focus_score,
-            nivel="Nivel Élite" if focus_score >= 90 else "Nivel Óptimo" if focus_score >= 70 else "Nivel Base"
-        ),
-        categoria_top=CategoriaTopSchema(
-            nombre=categoria_top_nombre,
-            horas_dedicadas=categoria_top_horas
-        ),
-        promedio_tiempo=PromedioTiempoSchema(
-            minutos=promedio_minutos,
-            tendencia="Basado en los últimos 7 días"
-        ),
-        insights=insights,
-        sugerencia_ia=InsightSchema(
-            titulo="Sugerencia de IA (Fase 2)",
-            descripcion="Aplica la técnica Pomodoro en tus ciclos de desarrollo para mantener la concentración constante y reducir la fatiga."
-        )
+        meta_semanal=_meta_semanal(db, id_usuario),
+        categorias=categorias,
     )
+
+def obtener_tareas_categoria(db:Session, id_categoria:int, id_usuario:int)->TareasCategoriaResponse:
+    categoria=db.get(Categoria, id_categoria)
+    if not categoria:
+        raise HTTPException(status_code=404, detail="Categoria no encontrada")
+
+    filas=estadisticas_repository.obtener_tareas_categoria(db, id_usuario, id_categoria, MUESTRA_POR_CATEGORIA)
+    sesiones=estadisticas_repository.obtener_sesiones_de_tareas(db, id_usuario,[t.id_tarea for _, t in filas])
+    por_tarea=defaultdict(list)
+    for s in sesiones:
+        por_tarea[s.id_tarea].append(SesionTareaSchema(
+            inicio=s.fecha_inicio, fin=s.fecha_fin, duracion_min=round((s.duracion or 0)/60,1),
+        ))
+
+    tareas=[]
+    for h,t in filas:
+        real_min=h.tiempo_real /60 #segundoa a min
+        eficiente=real_min<=t.tiempo_estimado * 1.10 and(
+            h.dificultad_real is None or h.dificultad_real<=t.dificultad_estimada
+        )
+        tareas.append(TareaCategoriaSchema(
+            id_tarea=t.id_tarea,
+            nombre=t.nombre,
+            fecha_entrega=t.fecha_entrega, 
+            fecha_completado=h.fechahora_fin,
+            con_retraso=h.fechahora_fin>t.fecha_entrega,
+            tiempo_estimado=round(t.tiempo_estimado, 1),
+            tiempo_real=round(real_min, 1),
+            dificultad_estimada=t.dificultad_estimada,
+            dificultad_real=h.dificultad_real,
+            estado="eficiente" if eficiente else "deficiente",
+            sesiones=por_tarea.get(t.id_tarea,[]),
+        ))
+    return TareasCategoriaResponse(id_categoria=id_categoria, categoria=categoria.nombre_categoria, tareas=tareas)

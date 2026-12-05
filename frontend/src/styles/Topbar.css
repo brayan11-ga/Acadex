@@ -161,9 +161,7 @@
 .topbar-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 12px;
-  min-width: 0;
 }
 
 .topbar-actions :is(.user-profile-wrapper, .user-profile-clickable, .user-info) {

@@ -28,24 +28,6 @@
 }
 
 /* ---------- Encabezado ---------- */
-.detalle-tarea-volver {
-  align-self: flex-start;
-  color: var(--pixel-accent-soft);
-  font-weight: 600;
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.detalle-tarea-volver:hover {
-  text-decoration: underline;
-}
-
-.detalle-tarea-volver:focus-visible,
-.detalle-tarea-boton:focus-visible,
-.detalle-tarea-opcion:focus-within {
-  outline: 2px solid var(--pixel-accent-soft);
-  outline-offset: 2px;
-}
 
 .detalle-tarea-encabezado {
   background: var(--pixel-panel);
@@ -157,9 +139,9 @@
 }
 
 .detalle-tarea-pildora-completada {
-  color: var(--pixel-baja);
-  border-color: color-mix(in srgb, var(--pixel-baja) 60%, transparent);
-  background: color-mix(in srgb, var(--pixel-baja) 12%, transparent);
+  color: var(--pixel-completado);
+  border-color: color-mix(in srgb, var(--pixel-completado) 60%, transparent);
+  background: color-mix(in srgb, var(--pixel-completado) 12%, transparent);
 }
 
 .detalle-tarea-banner {
@@ -422,8 +404,8 @@
 }
 
 .detalle-tarea-insignia-completo {
-  color: var(--pixel-baja);
-  background: color-mix(in srgb, var(--pixel-baja) 12%, transparent);
+  color: var(--pixel-completado);
+  background: color-mix(in srgb, var(--pixel-completado) 12%, transparent);
 }
 
 .detalle-tarea-insignia-pendiente {
@@ -604,8 +586,8 @@
   gap: 10px;
   padding: 14px;
   border-radius: var(--pixel-radius);
-  border: 2px dashed color-mix(in srgb, var(--pixel-baja) 60%, transparent);
-  color: var(--pixel-baja);
+  border: 2px dashed color-mix(in srgb, var(--pixel-completado) 60%, transparent);
+  color: var(--pixel-completado);
   font-weight: 700;
 }
 

@@ -99,7 +99,7 @@ jobs:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CD_SMOKE_CONFIGURED: ${{ secrets.ACADEX_SMOKE_BEARER_TOKEN != '' }}
-        run: python -B -m cd.production deploy
+        run: python -B -m tools.cd.production deploy
 
       - name: Conservar el registro previo a la reapertura
         if: always() && steps.deploy.outcome != 'skipped'
@@ -116,7 +116,7 @@ jobs:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACADEX_SMOKE_BEARER_TOKEN: ${{ secrets.ACADEX_SMOKE_BEARER_TOKEN }}
-        run: python -B -m cd.production smoke
+        run: python -B -m tools.cd.production smoke
 
       - name: Conservar evidencia final incluso ante fallos
         if: always() && steps.deploy.outcome != 'skipped'

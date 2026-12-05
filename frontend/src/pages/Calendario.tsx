@@ -3,10 +3,16 @@ import { obtenerTareasCalendario, type TareaBackend } from '../services/tareas';
 import { listarCategorias, type Categoria } from '../services/categorias';
 import { ModalDetalleTarea } from '../components/tareas/ModalDetalleTarea';
 import { Skeleton, SkeletonStatus } from '../components/ui/Skeleton';
+import { diaEntrega, formatearEntrega as formatearFecha } from '../utils/fechaEntrega';
 import '../styles/calendario.css';
 
+function hoyCalendario() {
+  // La cuadrícula usa fechas civiles de Colombia incluso en navegadores UTC.
+  return new Date(`${diaEntrega(new Date().toISOString())}T12:00:00`);
+}
+
 export const Calendario: React.FC = () => {
-  const [fechaActual, setFechaActual] = useState(new Date());
+  const [fechaActual, setFechaActual] = useState(hoyCalendario);
   const [tareas, setTareas] = useState<TareaBackend[]>([]);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [tareaDetalle, setTareaDetalle] = useState<TareaBackend | null>(null);
@@ -63,33 +69,14 @@ export const Calendario: React.FC = () => {
   const mesSiguiente = () => setFechaActual(new Date(año, mes + 1, 1));
   const añoAnterior = () => setFechaActual(new Date(año - 1, mes, 1));
   const añoSiguiente = () => setFechaActual(new Date(año + 1, mes, 1));
-  const irHoy = () => setFechaActual(new Date());
+  const irHoy = () => setFechaActual(hoyCalendario());
 
   const nombreCategoria = (id: number) =>
     categorias.find((categoria) => categoria.id_categoria === id)?.nombre_categoria ?? 'Sin categoría';
 
-  const formatearFecha = (iso: string) =>
-    new Date(iso).toLocaleString('es-CO', {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-
-  // Función auxiliar para normalizar y comparar fechas sin problemas de horas o UTC
-  const coincideFecha = (fechaEntregaStr: string, fechaFiltro: string) => {
-    if (!fechaEntregaStr) return false;
-    
-    // Extrae únicamente la parte YYYY-MM-DD
-    const soloFecha = fechaEntregaStr.includes('T') 
-      ? fechaEntregaStr.split('T')[0] 
-      : fechaEntregaStr.split(' ')[0];
-
-    return soloFecha === fechaFiltro;
-  };
-
   const renderDias = () => {
     const celdas = [];
+    const hoy = diaEntrega(new Date().toISOString());
 
     for (let i = 0; i < primerDiaMes; i++) {
       celdas.push(<div key={`vacia-${i}`} className="dia-celda vacia"></div>);
@@ -98,10 +85,9 @@ export const Calendario: React.FC = () => {
     for (let dia = 1; dia <= totalDiasMes; dia++) {
       const fechaString = `${año}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 
-      // Filtrado robusto
-      const tareasDelDia = tareas.filter((t) => coincideFecha(t.fecha_entrega, fechaString));
+      const tareasDelDia = tareas.filter((t) => diaEntrega(t.fecha_entrega) === fechaString);
 
-      const esHoy = new Date().toDateString() === new Date(año, mes, dia).toDateString();
+      const esHoy = hoy === fechaString;
 
       celdas.push(
         <div key={dia} className={`dia-celda ${esHoy ? 'hoy' : ''}`}>
@@ -109,13 +95,15 @@ export const Calendario: React.FC = () => {
           <div className="lista-eventos">
             {tareasDelDia.map((t) => {
               const estadoLimpio = (t.estado || 'pendiente').toLowerCase();
+              const esVencida = estadoLimpio !== 'completada' && t.vencida;
+              const claseEstado = esVencida ? 'estado-vencida': `estado-${estadoLimpio.replace(' ','_')}`;
               return (
                 <button
                   type="button"
                   key={t.id_tarea}
-                  className={`evento-badge estado-${estadoLimpio}`}
+                  className={`evento-badge ${claseEstado}`}
                   aria-label={`Ver detalles de ${t.nombre}`}
-                  title={`${t.nombre} (${estadoLimpio.replace('_', ' ')})`}
+                  title={`${t.nombre} (${esVencida ? 'vencida': estadoLimpio.replace('_', ' ')})`}
                   onClick={() => setTareaDetalle(t)}
                 >
                   {t.nombre}

@@ -1,0 +1,96 @@
+import React from 'react';
+import type { ProgresoGrupo } from '../../types/estadisticas';
+import type { Integrante } from '../../types/grupo';
+
+const PALETA=["#2f6fde", "#e07b00", "#1f9d6b", "#c2398b", "#7a4dd8", "#0e9aa7", "#b98f00", "#d64545"];
+const COLOR_DESCONOCIDO="#6b7280";
+
+export interface Props {
+    nombreGrupo: string;
+    progreso: ProgresoGrupo;
+    integrantes: Integrante[];
+}
+
+const nombreCorto=(correo:string)=>correo.split("@")[0];
+const colorDe =(color:string)=>({ "--c": color} as React.CSSProperties);
+
+export const ProgresoGrupoTira:React.FC<Props>=({nombreGrupo, progreso, integrantes})=>{
+    const ordenados=[...integrantes].sort((a,b)=>a.id_integrante - b.id_integrante);
+
+    const info =(idUsuario:number)=>{
+        const i =ordenados.findIndex((m)=>m.id_usuario===idUsuario);
+        if (i<0) return{nombre:"Ex integrante", color: COLOR_DESCONOCIDO};
+        return {nombre:nombreCorto(ordenados[i].correo_electronico), color:PALETA[i% PALETA.length]};
+    };
+    
+    const leyenda=ordenados.map((m)=>{
+        let asignadas=0;
+        let completado=0;
+        for (const t of progreso.tareas){
+            for (const p of t.integrantes){
+                if(p.id_usuario !==m.id_usuario)continue;
+                asignadas +=1;
+                if (p.completado) completado +=1;
+            }
+        }
+        return {id: m.id_usuario, ...info(m.id_usuario), asignadas, completado, correo:m.correo_electronico};
+});
+
+    const {total_tareas: total, tareas_completadas:completas}=progreso;
+    const porcentaje=total>0? Math.round((completas / total)* 100):0;
+
+    return (
+    <section className="stats-meta" aria-labelledby="stats-grupo-titulo">
+        <h2 id="stats-grupo-titulo" className="stats-meta-titulo">Progreso de {nombreGrupo}</h2>
+
+        {total === 0 ? (
+        <p className="stats-vacio">Este grupo aún no tiene tareas.</p>
+        ) : (
+        <>
+            <ul className="stats-grupo-tira">
+            {progreso.tareas.map((t) => {
+                const hechas = t.integrantes.filter((p) => p.completado);
+                const quienes = hechas.map((p) => info(p.id_usuario).nombre).join(", ");
+                const titulo =
+                t.integrantes.length === 0
+                    ? `${t.nombre}: sin integrantes asignados`
+                    : `${t.nombre}: ${hechas.length} de ${t.integrantes.length} partes completadas${quienes ? ` (${quienes})` : ""}`;
+                return (
+                <li key={t.id_tarea} className="stats-grupo-bloque" title={titulo} aria-label={titulo}>
+                    {t.integrantes.length === 0 ? (
+                    <span className="stats-grupo-franja stats-grupo-franja--pendiente" style={colorDe(COLOR_DESCONOCIDO)} />
+                    ) : (
+                    t.integrantes.map((p) => (
+                        <span
+                        key={p.id_usuario}
+                        className={`stats-grupo-franja${p.completado ? "" : " stats-grupo-franja--pendiente"}`}
+                        style={colorDe(info(p.id_usuario).color)}
+                        />
+                    ))
+                    )}
+                </li>
+                );
+            })}
+            </ul>
+
+            <p className="stats-meta-texto">
+            <strong>{completas} de {total}</strong> tareas completadas por todos sus asignados ({porcentaje} %).
+            </p>
+
+            <ul className="stats-grupo-leyenda">
+            {leyenda.map((l) => (
+                <li key={l.id} title={l.correo}>
+                <span className="stats-grupo-chip" style={colorDe(l.color)} />
+                {l.nombre}
+                <span className="stats-grupo-conteo">
+                    {l.asignadas === 0 ? "sin tareas" : `${l.completado}/${l.asignadas}`}
+                </span>
+                </li>
+            ))}
+            </ul>
+            <p className="stats-grupo-nota">Sólido: parte completada. Rayado: parte pendiente.</p>
+        </>
+        )}
+    </section>
+    );
+};

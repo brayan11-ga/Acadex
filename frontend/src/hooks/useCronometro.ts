@@ -1,136 +1,205 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  confirmarContinuar,
+  iniciarSesion,
+  obtenerEstadoCronometro,
+  pausarSesion,
+  reiniciarCronometro,
+  verificarLimite,
+  type EstadoCronometroTarea,
+} from "../services/sesionesCronometro";
+import { sonarAlarma } from "../utils/alarma";
 
-interface EstadoPersistido {
-  segundosAcumulados: number;
-  corriendo: boolean;
-  ultimaMarcaTiempo: number | null;
-}
+const INTERVALO_VERIFICACION_MS = 30_000;
+const mensajeDe = (e: unknown, defecto: string) =>
+  e instanceof Error ? e.message : defecto;
 
-const construirClave = (idTarea: number) => `cronometro:tarea:${idTarea}`;
+export function useCronometro(idTarea: number) {
+  const [segundos, setSegundos] = useState(0);
+  const [limiteSegundos, setLimiteSegundos] = useState(0);
+  const [idSesion, setIdSesion] = useState<number | null>(null);
+  const [pausadoPorLimite, setPausadoPorLimite] = useState(false);
+  const [segundosGracia, setSegundosGracia] = useState<number | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const avisoSonado = useRef(false);
+  const verificandoRef=useRef(false);
+  const ventanaRef = useRef(0);
+  const limiteRef = useRef(0);
+  
+  const corriendo = idSesion !== null;
 
-const persistirEstado = (idTarea: number, estado: EstadoPersistido) => {
-  try {
-    localStorage.setItem(construirClave(idTarea), JSON.stringify(estado));
-  } catch {
-  }
-};
-
-// Al montar o cambiar de tarea: recuperar estado guardado y
-// sumar el tiempo que pasó mientras la app estuvo cerrada (si estaba corriendo)
-function recuperarEstado(idTarea: number, limiteSegundos: number) {
-  let segundos = 0;
-  let corriendo = false;
-
-  try {
-    const guardado = localStorage.getItem(construirClave(idTarea));
-    if (guardado) {
-      const estado: EstadoPersistido = JSON.parse(guardado);
-      segundos = estado.segundosAcumulados;
-      corriendo = estado.corriendo;
-      if (corriendo && estado.ultimaMarcaTiempo) {
-        const transcurrido = Math.floor((Date.now() - estado.ultimaMarcaTiempo) / 1000);
-        segundos += Math.max(0, transcurrido);
-      }
-    }
-  } catch {
-  }
-
-  const pausadoPorLimite = segundos >= limiteSegundos;
-  return {
-    idTarea,
-    limiteSegundos,
-    segundos: pausadoPorLimite ? limiteSegundos : segundos,
-    corriendo: corriendo && !pausadoPorLimite,
-    pausadoPorLimite,
-    tickPendiente: null as EstadoPersistido | null,
-  };
-}
-
-export function useCronometro(idTarea: number, limiteSegundos = 25 * 60) {
-  const [estado, setEstado] = useState(() => recuperarEstado(idTarea, limiteSegundos));
-  const { segundos, corriendo, pausadoPorLimite, tickPendiente } = estado;
-
-  if (!Object.is(estado.idTarea, idTarea) || !Object.is(estado.limiteSegundos, limiteSegundos)) {
-    setEstado(recuperarEstado(idTarea, limiteSegundos));
-  }
-
-  useEffect(() => {
-    if (tickPendiente) persistirEstado(idTarea, tickPendiente);
-  }, [idTarea, tickPendiente]);
-
-  // Tick del cronómetro mientras está corriendo
-  useEffect(() => {
-    if (!corriendo) return;
-
-    const intervalo = window.setInterval(() => {
-      const marca = Date.now();
-      setEstado((previo) => {
-        if (!previo.corriendo || !Object.is(previo.idTarea, idTarea) || !Object.is(previo.limiteSegundos, limiteSegundos)) {
-          return previo;
+  const aplicarEstado = useCallback((e: EstadoCronometroTarea) => {
+    setSegundos(e.segundos_acumulados + e.segundos_sesion_actual);
+    setLimiteSegundos(e.limite_segundos);
+    setIdSesion(e.sesion?.id_sesion ?? null);
+    ventanaRef.current = e.sesion ? e.segundos_ventana : 0;
+    limiteRef.current = e.limite_segundos;
+  }, []);
+  
+  
+  
+  const cargar = useCallback(async () => {
+    const estado = await obtenerEstadoCronometro(idTarea);
+    aplicarEstado(estado);
+    return estado;
+  }, [idTarea, aplicarEstado]);
+  
+  const revisar = useCallback(
+    async (id: number) => {
+      const r = await verificarLimite(id);
+      if (r.estado === "aviso") {
+        setSegundosGracia(r.segundos_gracia_restantes);
+        if (!avisoSonado.current) {
+          avisoSonado.current = true;
+          sonarAlarma();
         }
-        const siguiente = previo.segundos + 1;
-        const alcanzoLimite = siguiente >= limiteSegundos;
-        return {
-          ...previo,
-          segundos: siguiente,
-          corriendo: !alcanzoLimite,
-          pausadoPorLimite: alcanzoLimite,
-          tickPendiente: {
-            segundosAcumulados: siguiente,
-            corriendo: !alcanzoLimite,
-            ultimaMarcaTiempo: alcanzoLimite ? null : marca,
-          },
-        };
-      });
+        return;
+      }
+      setSegundosGracia(null);
+      avisoSonado.current = false;
+      if (r.estado === "pausada_automaticamente") {
+        setPausadoPorLimite(true);
+        sonarAlarma();
+        await cargar();
+      } else if (r.estado === "cerrada") {
+        await cargar();
+      }
+    },
+    [cargar]
+  );
+  
+  // Carga inicial (y al cambiar de tarea). Si ya hay una sesión abierta, se revisa el límite de una vez.
+  useEffect(() => {
+    let vigente = true;
+    try {
+      localStorage.removeItem(`cronometro:tarea:${idTarea}`); // limpia el estado viejo local
+    } catch {
+      // sin acceso a localStorage
+    }
+
+    const iniciarCarga = async () => {
+      setCargando(true);
+      setError(null);
+      setPausadoPorLimite(false);
+      setSegundosGracia(null);
+      avisoSonado.current = false;
+      try {
+        const estado = await cargar();
+        if (vigente && estado.sesion) await revisar(estado.sesion.id_sesion);
+      } catch (e) {
+        if (vigente) setError(mensajeDe(e, "No se pudo cargar el cronómetro"));
+      } finally {
+        if (vigente) setCargando(false);
+      }
+    };
+    void iniciarCarga();
+
+    return () => {
+      vigente = false;
+    };
+  }, [idTarea, cargar, revisar]);
+  // Avance visual por segundo mientras hay una sesión abierta
+
+
+  useEffect(() => {
+    if (!corriendo || idSesion===null) return;
+    const id = window.setInterval(() => {
+      const limite=limiteRef.current;
+      if (limite>0 && ventanaRef.current >=limite){
+        // congelado reintenta cada setCargando hasta que el backend confirme la pausa
+        if (!verificandoRef.current){
+          verificandoRef.current=true;
+          revisar(idSesion)
+            .catch((e)=>setError(mensajeDe(e, "No se puede verificar el limite")))
+            .finally(()=>{verificandoRef.current=false;});
+        }
+        return;
+      }
+      ventanaRef.current+=1;
+      setSegundos((s) => s + 1);
+      setSegundosGracia((g) => (g === null ? null : Math.max(0, g - 1)));
+
+      const avisoEn=limite- Math.min(60,Math.floor(limite/2));
+      if (limite>0 && (ventanaRef.current ===avisoEn)){
+        window.setTimeout(()=>{
+          revisar(idSesion).catch((e)=>
+          setError(mensajeDe(e,"no se pudo verificar el limite"))
+        );
+        },1000);
+      }
     }, 1000);
+    return () => window.clearInterval(id);
+  }, [corriendo, idSesion, revisar]);
 
-    return () => window.clearInterval(intervalo);
-  }, [corriendo, idTarea, limiteSegundos]);
+  // Consulta periódica del límite al backend
+  useEffect(() => {
+    if (idSesion === null) return;
+    const id = window.setInterval(() => {
+      revisar(idSesion).catch((e) =>
+        setError(mensajeDe(e, "No se pudo verificar el límite"))
+      );
+    }, INTERVALO_VERIFICACION_MS);
+    return () => window.clearInterval(id);
+  }, [idSesion, revisar]);
 
-  const iniciar = () => {
-    if (segundos >= limiteSegundos) return;
-    setEstado((previo) => ({ ...previo, pausadoPorLimite: false, corriendo: true, tickPendiente: null }));
-    persistirEstado(idTarea, {
-      segundosAcumulados: segundos,
-      corriendo: true,
-      ultimaMarcaTiempo: Date.now(),
-    });
+  const ejecutar = async (accion: () => Promise<void>, defecto: string) => {
+    setError(null);
+    try {
+      await accion();
+    } catch (e) {
+      setError(mensajeDe(e, defecto));
+    }
   };
 
-  const pausar = () => {
-    setEstado((previo) => ({ ...previo, corriendo: false, tickPendiente: null }));
-    persistirEstado(idTarea, {
-      segundosAcumulados: segundos,
-      corriendo: false,
-      ultimaMarcaTiempo: null,
-    });
-  };
+  const iniciar = () =>
+    ejecutar(async () => {
+      setPausadoPorLimite(false);
+      const sesion = await iniciarSesion(idTarea);
+      setIdSesion(sesion.id_sesion);
+      await cargar();
+    }, "No se pudo iniciar el cronómetro");
+
+  const pausar = () =>
+    ejecutar(async () => {
+      if (idSesion === null) return;
+      await pausarSesion(idSesion);
+      sonarAlarma();
+      setSegundosGracia(null);
+      avisoSonado.current = false;
+      await cargar(); // sincroniza con lo que guardó el backend
+    }, "No se pudo pausar el cronómetro");
 
   const alternar = () => (corriendo ? pausar() : iniciar());
+  
+  const confirmar = () =>
+    ejecutar(async () => {
+      if (idSesion === null) return;
+      await confirmarContinuar(idSesion);
+      setSegundosGracia(null);
+      avisoSonado.current = false;
+      await cargar();
+    }, "No se pudo confirmar");
 
-  const reiniciar = () => {
-    setEstado((previo) => ({
-      ...previo,
-      segundos: 0,
-      corriendo: false,
-      pausadoPorLimite: false,
-      tickPendiente: null,
-    }));
-    persistirEstado(idTarea, {
-      segundosAcumulados: 0,
-      corriendo: false,
-      ultimaMarcaTiempo: null,
-    });
-  };
+  const reiniciar = () =>
+    ejecutar(async () => {
+      const estado = await reiniciarCronometro(idTarea);
+      aplicarEstado(estado);
+      setPausadoPorLimite(false);
+      setSegundosGracia(null);
+      avisoSonado.current = false;
+    }, "No se pudo reiniciar el cronómetro");
 
   return {
     segundos,
     corriendo,
+    cargando,
+    error,
     pausadoPorLimite,
+    segundosGracia,
     limiteSegundos,
-    iniciar,
-    pausar,
     alternar,
+    confirmar,
     reiniciar,
   };
 }

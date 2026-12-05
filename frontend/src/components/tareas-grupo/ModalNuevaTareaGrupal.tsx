@@ -23,6 +23,7 @@ export default function ModalNuevaTareaGrupal({
   onCreada,
 }: ModalNuevaTareaGrupalProps) {
   const [enviando, setEnviando] = useState(false);
+  const [envioPermitido, setEnvioPermitido] = useState(false);
   const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
   const descartarRef = useRef<HTMLButtonElement>(null);
 
@@ -101,6 +102,7 @@ export default function ModalNuevaTareaGrupal({
             onDescartar={onCerrar}
             onTareaCreada={onCreada}
             onEstadoEnvioChange={setEnviando}
+            onEnvioPermitidoChange={setEnvioPermitido}
           />
         </fieldset>
 
@@ -110,7 +112,7 @@ export default function ModalNuevaTareaGrupal({
             type="submit"
             form={FORM_ID}
             className="tareas-grupo-boton tareas-grupo-boton--primario tareas-grupo-boton--display"
-            disabled={enviando}
+            disabled={!envioPermitido}
           >
             {enviando ? "Creando…" : "Crear tarea →"}
           </button>
