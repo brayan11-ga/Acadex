@@ -104,7 +104,7 @@ Para esta modalidad, Gmail documenta el servidor `smtp.gmail.com` y el puerto `5
 | Fallo de envío | La regresión simula un fallo SMTP y comprueba que el enlace se invalida y que la respuesta pública conserva el mismo mensaje. |
 | Cuenta y correo de ensayo autorizados, revisión y tiempos | La confirmación registra la hora del resultado y lo sitúa en el corte del PR #184 (`9b662d7`). Queda documentar que se usaron una cuenta y un correo de ensayo autorizados, los tiempos por paso y la revisión exacta del backend activo. |
 
-La repetición aislada de las suites de recuperación y correo aprobó 10 pruebas y 2 subpruebas. La issue sigue abierta para completar el registro operativo. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Criterios #166](https://github.com/brayan11-ga/Acadex/issues/166)
+La repetición aislada de las suites de recuperación y correo aprobó 10 pruebas y 2 subpruebas. La issue sigue abierta en `In review / QA` para completar el registro operativo. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Registro de verificación de #166](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393)
 
 ## Seguridad, usuarios y permisos
 

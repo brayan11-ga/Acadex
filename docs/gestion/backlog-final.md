@@ -1,24 +1,24 @@
 # 📋 Backlog de Acadex
 
-El corte de Acadex Web y API reúne **93 actividades**, con **61 en Done y 32 en otros estados**. Se cuentan issues únicas y los PR sirven como evidencia. [Tablero de Acadex](https://github.com/users/brayan11-ga/projects/2/views/7)
+El corte de Acadex Web y API reúne **93 actividades**, con **66 en Done y 27 en otros estados**. Se cuentan issues únicas y los PR sirven como evidencia. [Tablero de Acadex](https://github.com/users/brayan11-ga/projects/2/views/7)
 
-[Avance del proyecto](#avance-del-proyecto) · [Entregas principales](#entregas-principales) · [Criterios acreditados](#criterios-acreditados) · [Pendientes por módulo](#pendientes-por-módulo) · [Estado en producción](#estado-en-producción)
+[Avance del proyecto](#avance-del-proyecto) · [Entregas principales](#entregas-principales) · [Issues completadas](#issues-completadas) · [Pendientes por módulo](#pendientes-por-módulo) · [Estado en producción](#estado-en-producción)
 
 ---
 
 ## Avance del proyecto
 
-![Avance de Acadex Web y API al 5 de diciembre de 2026. Actividades en Done 65,59 %, requisitos funcionales completos 64,38 % y requisitos no funcionales completos 23,53 %.](assets/avance.svg)
+![Avance de Acadex Web y API al 5 de diciembre de 2026. Actividades en Done 70,97 %, requisitos funcionales completos 64,38 % y requisitos no funcionales completos 23,53 %.](assets/avance.svg)
 
-El **65,59 %** mide el estado Done observado en el tablero. Las issues con criterios acreditados conservan su estado actual.
+El **70,97 %** mide el estado Done observado en Projects el 5 de diciembre de 2026, después de consolidar las tres fases.
 
 | Estado del tablero | Actividades |
 | --- | ---: |
-| Done | 61 |
-| In review / QA | 1 |
+| Done | 66 |
+| In review / QA | 2 |
 | In progress | 4 |
-| Sprint Backlog / todo | 8 |
-| Product Backlog | 19 |
+| Sprint Backlog / todo | 5 |
+| Product Backlog | 16 |
 | **Total** | **93** |
 
 El **64,38 %** mide los requisitos funcionales completos y el **23,53 %** los no funcionales. En total, main acredita **55 de 107 (51,40 %)**. [Matriz actualizada](../calidad/matriz-cumplimiento.md) · [PR #184](https://github.com/brayan11-ga/Acadex/pull/184)
@@ -35,6 +35,8 @@ RF-033 y RNF-025 quedaron cubiertos por RF-032 y RNF-023. RNF-003 salió del alc
 
 ## Entregas principales
 
+![Hitos de Acadex en 2026, desde el inicio del repositorio en mayo hasta la integración del PR #184 y la confirmación de recuperación en diciembre.](assets/hitos.svg)
+
 | Módulo | Qué quedó integrado |
 | --- | --- |
 | Cuenta y sesión | Registro por correo, inicio de sesión con JWT, bloqueo de cuenta y edición de datos básicos del perfil. [Integración de autenticación](https://github.com/brayan11-ga/Acadex/pull/17) · [Controles de seguridad](https://github.com/brayan11-ga/Acadex/pull/38) |
@@ -45,19 +47,17 @@ RF-033 y RNF-025 quedaron cubiertos por RF-032 y RNF-023. RNF-003 salió del alc
 
 ---
 
-## Criterios acreditados
+## Issues completadas
 
-Las siguientes issues siguen abiertas. Sus criterios de software se comprobaron en el árbol integrado, con CI y datos sintéticos. El recuento del tablero conserva sus estados.
+GitHub registra estas issues como completadas y Projects las muestra en `Done`. Los comentarios documentan los criterios verificados con CI y datos sintéticos del árbol integrado.
 
 | Issue | Evidencia |
 | --- | --- |
-| [Resumen individual · #119](https://github.com/brayan11-ga/Acadex/issues/119) | Endpoint, meta y estados verificados con datos sintéticos autenticados. Resumen vacío, clasificación de tres tareas y aislamiento entre cuentas comprobados. |
-| [Tipos del frontend · #120](https://github.com/brayan11-ga/Acadex/issues/120) | Lint, TypeScript y build aprobados. Las regresiones de componentes conservan la navegación y representación de la vista. |
-| [Retrasos y vencimientos · #121](https://github.com/brayan11-ga/Acadex/issues/121) | Ambos conteos coinciden con los datos conocidos. Ceros, tareas sin tiempo, reaperturas y aislamiento verificados. |
-| [Aviso de dificultad · #122](https://github.com/brayan11-ga/Acadex/issues/122) | Se genera desde tres tareas medidas con la preferencia activa, incluye categoría y diferencia y evita duplicados, también con concurrencia. |
-| [Dificultad real · #123](https://github.com/brayan11-ga/Acadex/issues/123) | Escala de 1 a 5, cuatro escalones y ausencia de tiempo probados. Prioridad y estadísticas comparten el resultado del historial. |
-| [Prioridad y desempate · #137](https://github.com/brayan11-ga/Acadex/issues/137) | Cinco tramos, ajustes de los tres tipos desde el mínimo de historial y desempate por fecha y dificultad comprobados. |
-| [Administración por rol y copia · #177](https://github.com/brayan11-ga/Acadex/issues/177) | Prueba sintética con visitante, miembro y administrador en menú, ruta y API. Listado de grupos e integrantes y copia del código real verificados. |
+| [Retrasos y vencimientos · #121](https://github.com/brayan11-ga/Acadex/issues/121) | Ambos conteos coinciden con los datos conocidos. Ceros, tareas sin tiempo, reaperturas y aislamiento verificados. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/121#issuecomment-7439195420) |
+| [Aviso de dificultad · #122](https://github.com/brayan11-ga/Acadex/issues/122) | Se genera desde tres tareas medidas con la preferencia activa, incluye categoría y diferencia y evita duplicados, también con concurrencia. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/122#issuecomment-7439196392) |
+| [Dificultad real · #123](https://github.com/brayan11-ga/Acadex/issues/123) | Escala de 1 a 5, cuatro escalones y ausencia de tiempo probados. Prioridad y estadísticas comparten el resultado del historial. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/123#issuecomment-7439197905) |
+| [Prioridad y desempate · #137](https://github.com/brayan11-ga/Acadex/issues/137) | Cinco tramos, ajustes de los tres tipos desde el mínimo de historial y desempate por fecha y dificultad comprobados. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/137#issuecomment-7439197184) |
+| [Administración por rol y copia · #177](https://github.com/brayan11-ga/Acadex/issues/177) | Prueba sintética con visitante, miembro y administrador en menú, ruta y API. Listado de grupos e integrantes y copia del código real verificados. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/177#issuecomment-7439198534) |
 
 [Evidencias de la matriz](../calidad/matriz-cumplimiento.md#evidencias-de-verificación) · [CI de main](https://github.com/brayan11-ga/Acadex/actions/runs/47523963665)
 
@@ -65,13 +65,13 @@ Las siguientes issues siguen abiertas. Sus criterios de software se comprobaron 
 
 ## Pendientes por módulo
 
-El tablero conserva 32 actividades fuera de Done, incluidas las issues con criterios acreditados arriba. Esta sección recoge el trabajo que todavía requiere evidencia, decisión o implementación. Las de mayor prioridad en el tablero son permisos de grupos, integridad de datos e implantación.
+El tablero conserva 27 actividades fuera de Done. Esta sección recoge el trabajo que todavía requiere evidencia, decisión o implementación. Las de mayor prioridad en el tablero son permisos de grupos, integridad de datos e implantación.
 
 ### Cuenta y administración
 
 | Actividad | Trabajo pendiente |
 | --- | --- |
-| [Recuperación de contraseña · #166](https://github.com/brayan11-ga/Acadex/issues/166) | Flujo confirmado en producción el 5 de diciembre a las 08:46 COL. Para el cierre queda completar el registro de la cuenta de ensayo autorizada, los tiempos por paso y la revisión exacta del backend activo. [Evidencia de correo](../despliegue-nube.md#evidencia-para-el-cierre-de-166) |
+| [Recuperación de contraseña · #166](https://github.com/brayan11-ga/Acadex/issues/166) | **In review / QA.** Flujo confirmado en producción el 5 de diciembre a las 08:46 COL. Para el cierre queda completar el registro de la cuenta de ensayo autorizada, los tiempos por paso y la revisión exacta del backend activo. [Evidencia de correo](../despliegue-nube.md#evidencia-para-el-cierre-de-166) · [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393) |
 | [Foto de perfil · #168](https://github.com/brayan11-ga/Acadex/issues/168) | **Desarrollo.** Conectar el cambio de foto y comprobar que se conserva después de recargar. |
 
 ### Tareas y calendario
@@ -103,6 +103,8 @@ El tablero conserva 32 actividades fuera de Done, incluidas las issues con crite
 | Actividad | Trabajo pendiente |
 | --- | --- |
 | [Tendencia por categoría · #61](https://github.com/brayan11-ga/Acadex/issues/61) | La meta, las barras de rendimiento, la línea y la recomendación están acreditadas. La recomendación se muestra en la tabla y el aviso se genera al completar la tarea. El criterio original de la tarjeta que dispara el aviso y el ensayo visual con los datos SQL previstos quedan por acreditar. |
+| [Resumen individual · #119](https://github.com/brayan11-ga/Acadex/issues/119) | **In progress.** La API autenticada y la representación web tienen evidencia por separado. Queda verificar el recorrido autenticado completo y confirmar si el cumplimiento dentro de la tabla satisface el tercer widget del criterio original. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/119#issuecomment-7439193425) |
+| [Tipos del frontend · #120](https://github.com/brayan11-ga/Acadex/issues/120) | **In review / QA.** Lint, TypeScript y build aprobados. Queda acreditar que la corrección histórica preservó la presentación y el comportamiento previos de Estadísticas. [Registro de verificación](https://github.com/brayan11-ga/Acadex/issues/120#issuecomment-7439194410) |
 
 ### Estadísticas grupales y detalle
 
