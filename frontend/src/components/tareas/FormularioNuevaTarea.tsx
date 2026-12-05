@@ -106,6 +106,7 @@ function FormularioNuevaTarea({
   const [ahora, setAhora] = useState(Date.now);
   const [sugeridos, setSugeridos] = useState<Campo[]>([]);
   const [huboSugerencia, setHuboSugerencia] = useState(false);
+  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
 
   const [archivoIA, setArchivoIA] = useState<File | null>(null);
   const [analizando, setAnalizando] = useState(false);
@@ -231,26 +232,10 @@ function FormularioNuevaTarea({
     setError(err instanceof Error ? err.message : mensaje);
   }
 
-  const limpiarNumero = (valor: string, largo: number, maximo?: number) => {
-    const d = valor.replace(/\D/g, "").slice(0, largo);
-    return d !== "" && maximo !== undefined && Number(d) > maximo
-      ? String(maximo)
-      : d;
-  };
-
-  const totalMin = Number(horasEst || 0) * 60 + Number(minEst || 0);
-  const tituloInvalido = intentoEnvio && !titulo.trim();
-  const categoriaInvalida = intentoEnvio && idCategoria === null;
-  const fechaInvalida = intentoEnvio && !fecha;
-  const tiempoInvalido = intentoEnvio && totalMin <= 0;
-  const maxArchivosNum = Number(maxArchivos);
-  const maxArchivosInvalido =
-    intentoEnvio &&
-    esGrupal &&
-    !!tareaAEditar &&
-    (!maxArchivos.trim() ||
-      maxArchivosNum < 1 ||
-      maxArchivosNum > MAX_ARCHIVOS_SISTEMA);
+  const totalMin = tiempoEstimadoNum;
+  const tituloInvalido = Boolean(errores.nombre);
+  const fechaInvalida = Boolean(errores.fecha_entrega);
+  const maxArchivosInvalido = Boolean(errores.max_archivos);
   const cls = (invalido: boolean) =>
     `pixel-input${invalido ? " pixel-input-error" : ""}`;
 
@@ -486,7 +471,6 @@ function FormularioNuevaTarea({
         onTareaCreada();
         return;
       }
-      setIntentoEnvio(true);
       marcarEnviando(true);
       try {
         const subidasCorrectas = await subirAdjuntosPendientes(

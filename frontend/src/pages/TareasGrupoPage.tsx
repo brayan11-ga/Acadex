@@ -18,7 +18,6 @@ import { obtenerIdUsuarioActual } from "../utils/jwt";
 import { TarjetaTarea } from "../components/tareas/TarjetaTarea";
 import { ToggleVista } from "../components/ui/ToggleVista";
 import { useModoVista } from "../hooks/useModoVista";
-import { formatearEntrega as formatearFecha } from "../utils/fechaEntrega";
 import "../styles/tareas-grupo.css";
 import "../styles/difuminado.css";
 
