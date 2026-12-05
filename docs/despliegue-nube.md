@@ -81,13 +81,29 @@ Compose toma la interpolación de `.env` y configura los servicios. La API y Ale
 | `ATTACHMENTS_ENABLED`, `ATTACHMENTS_STORAGE_BACKEND` | No | `false` y `local` para el arranque básico | `true` y `supabase` con `APP_ENV=production` | Producción rechaza el arranque si la combinación es incorrecta. |
 | `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET` | No | Solo al probar Storage en un ambiente autorizado | Origen HTTPS del proyecto y bucket privado `acadex-adjuntos` en Render | Producción valida la forma del origen. Un bucket erróneo o público falla en readiness. |
 | `SUPABASE_SECRET_KEY` o `SUPABASE_SERVICE_ROLE_KEY` | Sí | Solo para un ensayo con Storage aislado | Solo en backend de Render | Producción requiere una de estas claves para adjuntos. |
-| `PASSWORD_RESET_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_STARTTLS`, `MAIL_FROM` | No | Mailpit en Compose. Desactiva la recuperación si el ensayo manual carece de SMTP. | Configuración de Render si se habilita recuperación | La función queda desactivada por defecto en el código. Con ella activa, producción exige host, remitente y STARTTLS. |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | Contraseña sí | Vacíos para Mailpit | Credenciales del proveedor SMTP, si se usan | Cuando se usa autenticación SMTP con recuperación activa, deben configurarse juntos. |
+| `PASSWORD_RESET_ENABLED`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_STARTTLS`, `MAIL_FROM` | No | Mailpit en Compose. Desactiva la recuperación si el ensayo manual carece de SMTP. | Gmail SMTP con STARTTLS en Render. [Correo de producción](#correo-de-recuperación-en-producción) | La función queda desactivada por defecto en el código. Con ella activa, producción exige host, remitente y STARTTLS. |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Contraseña sí | Vacíos para Mailpit | Autenticación de Gmail con contraseña de aplicación en Render | Cuando se usa autenticación SMTP con recuperación activa, deben configurarse juntos. |
 | `GEMINI_API_KEY`, `GROQ_API_KEY` | Sí | Vacías en el entorno básico | Secretos de Render si se usan esas integraciones | Las funciones que dependen de la clave quedan indisponibles. |
 | `GROQ_MODEL`, `GEMINI_USER_DAILY_LIMIT`, `GEMINI_GLOBAL_DAILY_LIMIT` | No | Defaults de la aplicación o valores de ensayo | Configuración de Render si se requiere ajustar la integración | Se aplican los defaults y validaciones del backend. |
 | `ACADEX_DB_PORT`, `ACADEX_API_PORT`, `ACADEX_FRONTEND_PORT`, `ACADEX_MAILPIT_UI_PORT`, `ACADEX_MAILPIT_SMTP_PORT` | No | `.env` raíz | No aplican a servicios gestionados | Compose aplica sus puertos publicados por defecto. |
 
 El workflow de copia lee `SUPABASE_DB_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY` desde GitHub Actions Secrets. Usa los nombres del workflow y conserva los valores en su almacén protegido. [Configuración del respaldo](../.github/workflows/backup.yml).
+
+## Correo de recuperación en producción
+
+El backend de Render envía los correos de recuperación por Gmail SMTP. Usa `smtp.gmail.com`, puerto `587`, STARTTLS y una contraseña de aplicación. Configura el servicio con las variables SMTP de Render y guarda la contraseña como secreto. Para desarrollo local, Compose usa Mailpit. [Configuración de Gmail](https://support.google.com/mail/answer/7104828) · [Correo local](inicio-docker.md) · [Servicio de correo](../backend/app/services/email_service.py)
+
+Gmail SMTP sustituyó a Brevo mediante un cambio de configuración. La prueba del **5 de diciembre de 2026 a las 08:46 COL** confirmó la recuperación de contraseña en producción. [Seguimiento #166](https://github.com/brayan11-ga/Acadex/issues/166)
+
+### Comprobaciones de recuperación
+
+| Caso | Resultado |
+| --- | --- |
+| Recepción y cambio de contraseña | La prueba en producción confirmó el flujo. Con Mailpit también se comprobó la recepción del enlace, el cambio de contraseña y el inicio de sesión. |
+| Enlace vencido o reutilizado | Las pruebas aisladas rechazaron ambos enlaces. La interfaz permite solicitar otro. |
+| Fallo de envío | Al simular un fallo SMTP, la API invalida el enlace y mantiene el mismo mensaje público. |
+
+Las suites aisladas de recuperación y correo aprobaron 10 pruebas y 2 subpruebas. #166 sigue en `In review / QA` hasta registrar la autorización de la cuenta y el correo de ensayo, los tiempos por paso y la revisión del backend que atendió la prueba en producción. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Registro de #166](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393)
 
 ## Seguridad, usuarios y permisos
 
