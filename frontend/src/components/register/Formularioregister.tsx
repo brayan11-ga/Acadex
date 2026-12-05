@@ -7,7 +7,9 @@ import { LONGITUD_MINIMA_CONTRASENA } from '../../utils/contrasena';
 import '../../styles/register.css';
 import '../../styles/register-form.css';
 import ConsentimientoRegistro from './ConsentimientoRegistro';
-import PasswordField from './PasswordField';
+import PasswordField from '../auth/PasswordField';
+import { Turnstile } from '../auth/Turnstile';
+import { useTurnstile } from '../../hooks/useTurnstile';
 
 export const FormularioRegistro = () => {
   const [email, setEmail] = useState('');
@@ -19,10 +21,12 @@ export const FormularioRegistro = () => {
   const [website, setWebsite] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const turnstile = useTurnstile();
   const navigate = useNavigate();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading || !turnstile.listo) return;
     setError(null);
     if (password !== confirmPassword) {
       setError('Las contraseñas no coinciden');
@@ -35,13 +39,14 @@ export const FormularioRegistro = () => {
 
     setLoading(true);
     try {
-      await registrarUsuario(email, username, password, aceptaTratamiento, confirmaAviso, website);
+      await registrarUsuario(email, username, password, aceptaTratamiento, confirmaAviso, website, turnstile.token);
       navigate('/iniciarSesion', {
         state: { mensajeExito: '¡Tu cuenta se creó correctamente! Ya puedes iniciar sesión.' },
       });
     } catch (err) {
       setError(obtenerMensajeErrorRegistro(err));
     } finally {
+      turnstile.reiniciar();
       setLoading(false);
     }
   };
@@ -78,7 +83,8 @@ export const FormularioRegistro = () => {
 
           {error && <p className="form-error" role="alert">{error}</p>}
           {!consentimientosCompletos && <p className="register-consent-hint">Acepta los avisos para habilitar el registro.</p>}
-          <button className="button-iniciar" type="submit" style={{ marginTop: '8px' }} disabled={loading || !consentimientosCompletos}>
+          <Turnstile key={turnstile.intento} accion="register" onToken={turnstile.setToken} />
+          <button className="button-iniciar" type="submit" style={{ marginTop: '8px' }} disabled={loading || !consentimientosCompletos || !turnstile.listo}>
             {loading ? 'Registrando...' : 'Registrarse'}
           </button>
         </form>

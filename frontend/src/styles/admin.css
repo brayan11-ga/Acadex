@@ -909,3 +909,80 @@ html, body {
 .ranking-lista strong {
     color: var(--pixel-ink);
 }
+
+/* ===== Lista y detalle (grupos y usuarios) ===== */
+.grupo-detalle .stats-cat-detalle,
+.usuarios-admin.stats-cat-detalle {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+}
+
+.grupo-detalle .stats-cat-lista,
+.usuarios-admin .stats-cat-lista {
+    gap: 0.4rem;
+}
+
+.grupo-detalle .stats-cat-item,
+.usuarios-admin .stats-cat-item {
+    min-height: 0;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.grupo-detalle .stats-chip,
+.usuarios-admin .stats-chip {
+    padding: 0.1rem 0.55rem;
+    font-size: 0.75rem;
+}
+
+.usuarios-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+@media (width <= 768px) {
+    .grupo-detalle .stats-cat-detalle,
+    .usuarios-admin.stats-cat-detalle {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Lista y detalle (grupos y usuarios) ===== */
+.grupo-detalle .stats-cat-detalle,
+.usuarios-admin.stats-cat-detalle {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    gap: 1.5rem;
+}
+
+.grupo-detalle .stats-cat-lista,
+.usuarios-admin .stats-cat-lista {
+    gap: 0.75rem;
+}
+
+.grupo-detalle .stats-cat-item,
+.usuarios-admin .stats-cat-item {
+    min-height: 3.25rem;
+    padding: 0.85rem 1.1rem;
+    font-size: 1rem;
+}
+
+.grupo-detalle .stats-chip,
+.usuarios-admin .stats-chip {
+    padding: 0.25rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.usuarios-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+@media (width <= 768px) {
+    .grupo-detalle .stats-cat-detalle,
+    .usuarios-admin.stats-cat-detalle {
+        grid-template-columns: 1fr;
+    }
+}

@@ -4,9 +4,11 @@ Esta área reúne los documentos que el equipo utiliza para planificar las prueb
 
 ## Documentos
 
-El [plan de aseguramiento de calidad](plan-aseguramiento-calidad.md) describe el proceso de QA, las responsabilidades, los criterios de calidad, las métricas y las condiciones de aprobación.
-
-El plan de pruebas, el catálogo de casos, el reporte de defectos, el informe de métricas, el informe final de verificación y el acta de liberación complementarán el plan a medida que se preparen para cada entrega.
+| Documento | Qué contiene |
+| --- | --- |
+| [Plan de aseguramiento de calidad](plan-aseguramiento-calidad.md) | Alcance, responsabilidades, procedimientos de prueba y criterios de aceptación. |
+| [Informe final de verificación](informe-final-calidad.md) | Resultados de v0.2.0, mediciones históricas, defectos resueltos y pendientes. |
+| [Matriz de cumplimiento](matriz-cumplimiento.md) | Estado por requisito funcional y no funcional, con pruebas y seguimiento. |
 
 ## Guías relacionadas
 

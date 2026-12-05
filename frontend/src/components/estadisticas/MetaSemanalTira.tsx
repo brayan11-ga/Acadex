@@ -15,8 +15,8 @@ export const MetaSemanalTira:React.FC<Props>=({data})=>{
     return (
     <section className="stats-meta" aria-labelledby="stats-meta-titulo">
         <h2 id="stats-meta-titulo" className="stats-meta-titulo">Esta semana</h2>
-        {total === 0 ? (
-        <p className="stats-vacio">No tienes tareas con entrega esta semana.</p>
+        {total === 0 || porcentaje === null ? (
+        <p className="stats-vacio">— · No tienes tareas con entrega esta semana.</p>
         ) : (
         <>
             <div
@@ -33,8 +33,8 @@ export const MetaSemanalTira:React.FC<Props>=({data})=>{
             ))}
             </div>
             <p className="stats-meta-texto">
-            <strong>{completadas} de {total}</strong> tareas completadas ({Math.round(porcentaje)} %).
-            {tendencia ? ` ${tendencia}` : ''}
+            <strong>{completadas} de {total}</strong> tareas completadas ({porcentaje} %).
+            {tendencia ? ` ${tendencia}` : <span aria-label="Sin datos de la semana anterior"> —</span>}
             </p>
         </>
         )}

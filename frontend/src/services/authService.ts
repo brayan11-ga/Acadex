@@ -24,6 +24,7 @@ export async function registrarUsuario(
     aceptaTratamientoDatos: boolean,
     confirmaAvisoAlmacenamiento: boolean,
     honeypot: string,
+    turnstileToken?: string,
 ) {
     const res = await fetch(`${API_BASE_URL}/usuarios/`, {
     method: 'POST',
@@ -35,6 +36,7 @@ export async function registrarUsuario(
         acepta_tratamiento_datos: aceptaTratamientoDatos,
         confirma_aviso_almacenamiento: confirmaAvisoAlmacenamiento,
         sitio_web: honeypot,
+        turnstile_token: turnstileToken,
     }),
 });
 
@@ -44,13 +46,14 @@ export async function registrarUsuario(
     return res.json();
 }
 
-export async function iniciarSesion(email: string, password: string) {
+export async function iniciarSesion(email: string, password: string, turnstileToken?: string) {
     const res = await fetch(`${API_BASE_URL}/usuarios/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
     correo_electronico: email,
     contrasena: password,
+        turnstile_token: turnstileToken,
     }),
 });
 
@@ -61,11 +64,11 @@ export async function iniciarSesion(email: string, password: string) {
   return res.json(); // { access_token, token_type }
 }
 
-export async function solicitarRestablecimiento(email: string) {
+export async function solicitarRestablecimiento(email: string, turnstileToken?: string) {
     const res = await fetch(`${API_BASE_URL}/usuarios/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ correo_electronico: email }),
+        body: JSON.stringify({ correo_electronico: email, turnstile_token: turnstileToken }),
     });
 
     if (!res.ok) {
@@ -73,6 +76,8 @@ export async function solicitarRestablecimiento(email: string) {
     }
     return res.json();
 }
+
+export class EnlaceRecuperacionInvalido extends Error {}
 
 export async function restablecerContrasena(token: string, nuevaContrasena: string) {
     const res = await fetch(`${API_BASE_URL}/usuarios/reset-password`, {
@@ -82,7 +87,9 @@ export async function restablecerContrasena(token: string, nuevaContrasena: stri
     });
 
     if (!res.ok) {
-        throw new Error(await obtenerMensajeError(res, 'No se pudo restablecer la contraseña'));
+        const mensaje = await obtenerMensajeError(res, 'No se pudo restablecer la contraseña');
+        if (res.status === 400) throw new EnlaceRecuperacionInvalido(mensaje);
+        throw new Error(mensaje);
     }
     return res.json();
 }

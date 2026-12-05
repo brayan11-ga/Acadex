@@ -227,3 +227,21 @@
 .light-mode .detail-view :is(.detail-btn-danger, .member-kick, .detail-error) {
   color: var(--pixel-vencida);
 }
+
+/* Separa el botón de volver del título */
+.detail-back {
+  margin-bottom: 1.25rem;
+}
+
+/* Botones del código de acceso: mismo estilo que los de Mis grupos, más compactos */
+.detail-btn--compacto {
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.detail-code {
+  align-items: center;
+}

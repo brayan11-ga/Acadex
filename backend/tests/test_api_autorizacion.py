@@ -230,11 +230,13 @@ class AutorizacionServiciosTests(unittest.TestCase):
 
     def test_listado_de_grupo_exige_pertenencia(self):
         db=MagicMock()
+        ahora = datetime(2026, 12, 5, 9)
         tarea = SimpleNamespace(id_tarea=4, id_grupo=7)
         with (
             patch.object(tarea_service.grupo_repository, "obtener_integrante", side_effect=[SimpleNamespace(rol="miembro"), None]),
             patch.object(tarea_service.tarea_repository, "obtener_tareas_por_grupo", return_value=[tarea]) as listar,
-            patch.object(tarea_service.prioridad_service, "recalcular_visibles"),
+            patch.object(tarea_service, "ahora_entrega", return_value=ahora),
+            patch.object(tarea_service.prioridad_service, "recalcular_visibles") as recalcular,
             patch.object(tarea_service, "_adjuntar_total_archivos", side_effect=lambda _db, tareas: tareas),
         ):
             self.assertEqual(tarea_service.listar_tareas_de_grupo(db, 7, 12), [tarea])
@@ -242,7 +244,8 @@ class AutorizacionServiciosTests(unittest.TestCase):
                 tarea_service.listar_tareas_de_grupo(db, 7, 13)
         self.assertEqual(error.exception.status_code, 403)
         self.assertEqual(listar.call_count, 2)
-        listar.assert_called_with(db, 7)
+        listar.assert_called_with(db, 7, ahora=ahora)
+        recalcular.assert_called_once_with(db, [tarea], ahora=ahora)
 
     def test_calendario_no_acepta_id_de_otro_usuario(self):
         with patch.object(tarea_service.tarea_repository, "obtener_tareas_por_rango") as consultar:

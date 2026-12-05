@@ -5,12 +5,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { iniciarSesion } from '../../services/authService';
 import { fetchUsuarioActual } from '../../store/authSlice';
 import { useAppDispatch } from '../../hooks/hooks';
+import PasswordField from '../auth/PasswordField';
+import { Turnstile } from '../auth/Turnstile';
+import { useTurnstile } from '../../hooks/useTurnstile';
 
 export const FormularioLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const turnstile = useTurnstile();
   const location = useLocation();
   const estadoNavegacion = location.state as { mensajeExito?: unknown } | null;
   const mensajeDeNavegacion = estadoNavegacion?.mensajeExito;
@@ -29,11 +33,12 @@ export const FormularioLogin = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading || !turnstile.listo) return;
     setError(null);
     setLoading(true);
 
     try {
-      const data = await iniciarSesion(email, password);
+      const data = await iniciarSesion(email, password, turnstile.token);
       localStorage.setItem('access_token', data.access_token);
 
       const resultado = await dispatch(fetchUsuarioActual()).unwrap();
@@ -46,6 +51,7 @@ export const FormularioLogin = () => {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error inesperado');
     } finally {
+      turnstile.reiniciar();
       setLoading(false);
     }
   };
@@ -69,14 +75,12 @@ export const FormularioLogin = () => {
               required
             />
 
-            <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
+            <PasswordField
               id="password"
+              label="Contraseña"
               value={password}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+              onChange={setPassword}
               placeholder="Ingresa tu contraseña"
-              required
             />
           </div>
 
@@ -87,7 +91,8 @@ export const FormularioLogin = () => {
           {mensajeExito && <p className="form-success" role="status">{mensajeExito}</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
 
-          <button className="button-iniciar" type="submit" disabled={loading}>
+          <Turnstile key={turnstile.intento} accion="login" onToken={turnstile.setToken} />
+          <button className="button-iniciar" type="submit" disabled={loading || !turnstile.listo}>
             {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
           </button>
         </form>

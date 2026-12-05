@@ -61,13 +61,39 @@ describe('acciones del panel administrativo', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Usuarios' }));
 
-    const records = await screen.findByRole('region', { name: 'Usuarios' });
-    expect(records).toHaveAttribute('tabindex', '0');
+    expect(await screen.findByRole('region', { name: 'Usuarios' })).toBeInTheDocument();
     expect(await screen.findByText('estudiante@example.test')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '+ Nuevo' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /estudiante@example\.test/ }));
+
     expect(screen.queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Eliminar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Restablecer contraseña' })).toBeInTheDocument();
+  });
+
+  test('copia el código real de la tarjeta de grupo', async () => {
+    listarMock.mockImplementation(async (entidad: string) => entidad === 'grupos' ? [{
+      id_grupo: 7,
+      nombre_grupo: 'Grupo de prueba',
+      descripcion: 'Descripción',
+      codigo_acceso: 'REAL1234',
+      fecha_creacion: '2026-12-01',
+    }] : []);
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      renderPanel();
+      fireEvent.click(screen.getByRole('button', { name: 'Grupos' }));
+      expect(await screen.findByText('Grupo de prueba')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Copiar codigo REAL1234' }));
+      expect(writeText).toHaveBeenCalledExactlyOnceWith('REAL1234');
+      expect(await screen.findByRole('button', { name: 'Codigo copiado' })).toBeInTheDocument();
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
   });
 
   test('categorías se muestran en modo de solo lectura', async () => {
@@ -113,19 +139,15 @@ describe('acciones del panel administrativo', () => {
       valor_token: 'token-sintetico-de-prueba',
       fecha_expiracion: '2026-10-17T15:00:00Z',
     });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const prompt = vi.spyOn(window, 'prompt').mockReturnValue(null);
     renderPanel();
 
     fireEvent.click(screen.getByRole('button', { name: 'Usuarios' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Restablecer contraseña' }));
+    fireEvent.click(await screen.findByRole('button', { name: /estudiante@example\.test/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Restablecer contraseña' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirmar' }));
 
-    expect(restablecerMock).toHaveBeenCalledWith(7);
-    await waitFor(() => {
-      expect(prompt).toHaveBeenCalledWith(
-        expect.stringContaining('Envíalo solo al usuario por un canal seguro.'),
-        'token-sintetico-de-prueba',
-      );
-    });
+    await waitFor(() => expect(restablecerMock).toHaveBeenCalledWith(7));
+    expect(await screen.findByText(/token-sintetico-de-prueba/)).toBeInTheDocument();
+    expect(screen.getByText(/Envíalo solo al usuario por un canal seguro\./)).toBeInTheDocument();
   });
 });

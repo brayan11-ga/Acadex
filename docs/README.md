@@ -27,6 +27,9 @@ Empieza por el [README](../README.md). Para ejecutar el proyecto, elige Docker o
 | [Laboratorio de implantación](laboratorio-implantacion.md) | Práctica en tres computadores y fichas de red y estrés |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Requisitos del ensayo, clon limpio, humo, entorno aislado de PostgreSQL y alcance de CI |
 | [Aseguramiento de calidad](calidad/README.md) | Plan de QA, criterios de aceptación, métricas y guías de verificación |
+| [Informe final de verificación](calidad/informe-final-calidad.md) | Resultados de v0.2.0, cobertura y rendimiento históricos, defectos resueltos y pendientes |
+| [Matriz de cumplimiento](calidad/matriz-cumplimiento.md) | Estado de los requisitos de Acadex Web y API y pruebas que lo respaldan |
+| [Product Backlog](gestion/backlog-final.md) | Avance de las actividades, entregas y trabajo pendiente por módulo |
 | [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
 | [Smoke de aceptación](smoke-aceptacion.md) | Verificación posterior al despliegue, evidencias y revisión visual |
 | [Diseño frontend](diseno-frontend.md) | Tokens, estilos y convenciones de interfaz existentes |

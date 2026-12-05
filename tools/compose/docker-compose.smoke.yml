@@ -9,6 +9,7 @@ services:
       ATTACHMENTS_ENABLED: "true"
       ATTACHMENTS_STORAGE_BACKEND: local
       PASSWORD_RESET_ENABLED: "false"
+      TURNSTILE_ENABLED: "false"
       CORS_ORIGINS: http://localhost:4173
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
@@ -29,6 +30,7 @@ services:
     environment:
       VITE_API_URL: http://localhost:8000
       VITE_ATTACHMENTS_ENABLED: "true"
+      VITE_TURNSTILE_ENABLED: "false"
       __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: smoke-frontend
     command: ["sh", "-ec", "pnpm exec vite build && pnpm preview --host 0.0.0.0 --port 4173 --strictPort"]
     networks: [test-only]

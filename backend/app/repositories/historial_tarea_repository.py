@@ -2,9 +2,47 @@
 from datetime import datetime
 from typing import List, Optional
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import Subquery
 
 from app.models.historial_tarea import HistorialTarea
+from app.models.tarea import Tarea
+
+
+def ultimas_finalizaciones_individuales(
+    id_usuario: int, *, id_categoria: int | None = None, con_tiempo: bool = False
+) -> Subquery:
+    """Selecciona una finalización por tarea propia que sigue completada."""
+    consulta = (
+        select(
+            HistorialTarea.id_historial,
+            HistorialTarea.fechahora_fin,
+            Tarea.id_tarea,
+            Tarea.id_categoria,
+            func.row_number().over(
+                partition_by=Tarea.id_tarea,
+                order_by=(HistorialTarea.fechahora_fin.desc(), HistorialTarea.id_historial.desc()),
+            ).label("orden"),
+        )
+        .join(Tarea, Tarea.id_tarea == HistorialTarea.id_tarea)
+        .where(
+            HistorialTarea.id_usuario == id_usuario,
+            HistorialTarea.id_grupo.is_(None),
+            Tarea.id_usuario == id_usuario,
+            Tarea.id_grupo.is_(None),
+            func.lower(Tarea.estado) == "completada",
+        )
+    )
+    if id_categoria is not None:
+        consulta = consulta.where(Tarea.id_categoria == id_categoria)
+    if con_tiempo:
+        consulta = consulta.where(HistorialTarea.tiempo_real > 0)
+
+    ranking = consulta.subquery()
+    return select(
+        ranking.c.id_historial, ranking.c.fechahora_fin, ranking.c.id_tarea, ranking.c.id_categoria,
+    ).where(ranking.c.orden == 1).subquery()
 
 
 def obtener_fila(

@@ -4,6 +4,10 @@ from sqlalchemy.orm import Session
 from app.models.notificacion import Notificacion
 
 
+def existe_notificacion_tipo(db: Session, id_usuario: int, tipo: str) -> bool:
+    return db.query(Notificacion.id_notificacion).filter_by(id_usuario=id_usuario, tipo=tipo).first() is not None
+
+
 def crear_notificacion(
     db: Session,
     titulo: str,

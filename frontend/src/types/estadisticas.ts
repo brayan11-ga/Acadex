@@ -13,28 +13,31 @@ export interface IntegranteProgreso{
 export interface TareaProgreso{
   id_tarea:number;
   nombre:string;
+  fecha_entrega:string;
+  vencida:boolean;
   integrantes:IntegranteProgreso[];
 }
 
 export interface ProgresoGrupo{
-  id_usuario:number;
+  id_grupo:number;          // antes id_usuario; el backend envía id_grupo
   total_tareas:number;
   tareas_completadas:number;
+  tareas_vencidas:number;
   tareas:TareaProgreso[];
 }
 
 export interface MetaSemanal {
-  porcentaje: number;
+  porcentaje: number | null;
   completadas: number;
   total: number;
-  tendencia: string;
+  tendencia: string | null;
 }
 
 
 export interface RendimientoCategoria{
   id_categoria:number;
   completadas_con_retraso?:number;
-  vencidas_sin_completar: number;
+  vencidas_sin_completar?: number;
   categoria:string;
   total_tareas:number;
   tiempo_estimado_prom:number;
@@ -44,6 +47,7 @@ export interface RendimientoCategoria{
   estado:EstadoCategoria;
   mejora_tiempo:MejoraTiempo|null;
   variacion_tiempo_pct:number|null;
+  serie_tiempos_min?:number[];
   recomendacion:RecomendacionDificultad;
 }
 

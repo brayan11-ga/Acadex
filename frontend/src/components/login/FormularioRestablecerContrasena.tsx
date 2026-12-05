@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { restablecerContrasena } from '../../services/authService';
+import { EnlaceRecuperacionInvalido, restablecerContrasena } from '../../services/authService';
+import PasswordField from '../auth/PasswordField';
 
 export const FormularioRestablecerContrasena = () => {
   const [searchParams] = useSearchParams();
@@ -9,7 +10,7 @@ export const FormularioRestablecerContrasena = () => {
 
   const [password, setPassword] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
   const [exito, setExito] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -20,7 +21,7 @@ export const FormularioRestablecerContrasena = () => {
     setError(null);
 
     if (password !== confirmacion) {
-      setError('Las contraseñas no coinciden');
+      setError(new Error('Las contraseñas no coinciden'));
       return;
     }
 
@@ -30,7 +31,7 @@ export const FormularioRestablecerContrasena = () => {
       setExito(true);
       setTimeout(() => navigate('/iniciarSesion'), 2500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error inesperado');
+      setError(err instanceof Error ? err : new Error('Error inesperado'));
     } finally {
       setLoading(false);
     }
@@ -59,30 +60,29 @@ export const FormularioRestablecerContrasena = () => {
         ) : (
           <form onSubmit={handleSubmit}>
             <div className="input-container">
-              <label htmlFor="password">Nueva contraseña</label>
-              <input
-                type="password"
+              <PasswordField
                 id="password"
+                label="Nueva contraseña"
                 value={password}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                onChange={setPassword}
                 placeholder="Mínimo 8 caracteres"
                 minLength={8}
-                required
               />
 
-              <label htmlFor="confirmacion">Confirmar contraseña</label>
-              <input
-                type="password"
+              <PasswordField
                 id="confirmacion"
+                label="Confirmar contraseña"
                 value={confirmacion}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setConfirmacion(e.target.value)}
+                onChange={setConfirmacion}
                 placeholder="Repite la contraseña"
                 minLength={8}
-                required
               />
             </div>
 
-            {error && <p className="form-error" role="alert">{error}</p>}
+            {error && <p className="form-error" role="alert">{error.message}</p>}
+            {error instanceof EnlaceRecuperacionInvalido && (
+              <Link to="/olvide-contrasena">Solicitar un enlace nuevo</Link>
+            )}
 
             <button className="button-iniciar" type="submit" disabled={loading}>
               {loading ? 'Guardando...' : 'Cambiar contraseña'}
