@@ -1,7 +1,9 @@
 # app/services/panel_service.py
 from sqlalchemy.orm import Session
 from datetime import datetime
+from app.core.fechas_tarea import ahora_entrega
 from app.repositories.panel_repository import panel_repository
+from app.services import prioridad_service
 from app.schemas.panel_schema import DatosPanelResponse, TareaPanelSchema, ProgresoDiarioSchema, DiaProgresoSchema
 from app.models.tarea import Tarea
 
@@ -11,7 +13,7 @@ class PanelService:
         if not fecha:
             return ""
         
-        hoy = datetime.now().date()
+        hoy = ahora_entrega().date()
         fecha_tarea = fecha.date()
         delta = (fecha_tarea - hoy).days
         
@@ -27,36 +29,20 @@ class PanelService:
         return f"{fecha.strftime('%d/%m/%Y')} {hora}"
 
     def obtener_datos_panel(self, db: Session, id_usuario: int) -> DatosPanelResponse:
-        # 1. Procesar la Tarea Prioritaria
-        tupla_prioritaria = panel_repository.obtener_tarea_prioritaria(db, id_usuario)
-        tarea_prioritaria = None
-        exclude_id = None
-        
-        if tupla_prioritaria:
-            tarea_db, nombre_categoria = tupla_prioritaria
-            exclude_id = tarea_db.id_tarea
-            tarea_prioritaria = TareaPanelSchema(
-                id=tarea_db.id_tarea,
-                titulo=tarea_db.nombre,
-                descripcion=tarea_db.descripcion,
-                estado=tarea_db.estado,
-                fechaVencimiento=self._formatear_fecha(tarea_db.fecha_entrega),
-                etiqueta=nombre_categoria.upper()
+        vigentes = panel_repository.obtener_tareas_vigentes(db, id_usuario)
+        prioridad_service.recalcular_visibles(db, [tarea for tarea, _ in vigentes])
+        db.flush()
+        tarjetas = [
+            TareaPanelSchema(
+                id=tarea.id_tarea,
+                titulo=tarea.nombre,
+                descripcion=tarea.descripcion,
+                estado=tarea.estado,
+                fechaVencimiento=self._formatear_fecha(tarea.fecha_entrega),
+                etiqueta=categoria.upper(),
             )
-
-        # 2. Procesar las Próximas Tareas
-        tuplas_proximas = panel_repository.obtener_proximas_tareas(db, id_usuario, exclude_id)
-        proximas_tareas = []
-        
-        for tarea_db, nombre_categoria in tuplas_proximas:
-            proximas_tareas.append(TareaPanelSchema(
-                id=tarea_db.id_tarea,
-                titulo=tarea_db.nombre,
-                descripcion=tarea_db.descripcion,
-                estado=tarea_db.estado,
-                fechaVencimiento=self._formatear_fecha(tarea_db.fecha_entrega),
-                etiqueta=nombre_categoria.upper()
-            ))
+            for tarea, categoria in panel_repository.obtener_tareas_vigentes(db, id_usuario, limite=4)
+        ]
 
         # 3. Procesar el Progreso Diario y Totales reales de la BD
         historial = panel_repository.obtener_historial_semana(db, id_usuario)
@@ -100,9 +86,9 @@ class PanelService:
 
         # Retornar el objeto consolidado final
         return DatosPanelResponse(
-            tareaPrioritaria=tarea_prioritaria,
+            tareaPrioritaria=tarjetas[0] if tarjetas else None,
             progreso=progreso,
-            proximasTareas=proximas_tareas
+            proximasTareas=tarjetas[1:]
         )
 
 panel_service = PanelService()

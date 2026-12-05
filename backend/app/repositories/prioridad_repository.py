@@ -22,8 +22,8 @@ def obtener_historial(db:Session,id_categoria,id_usaurio,id_grupo,limite:int=10)
         return _historial_grupal(db, id_categoria, id_grupo, limite)
     filas=(db.query(Tarea.tiempo_estimado,Tarea.dificultad_estimada,HistorialTarea.tiempo_real,HistorialTarea.dificultad_real)
         .join(Tarea,Tarea.id_tarea==HistorialTarea.id_tarea)
-        .filter(Tarea.id_categoria==id_categoria,HistorialTarea.tiempo_real.isnot(None),*_alcance_historial(id_usaurio, id_grupo))
-        .order_by(HistorialTarea.fechahora_fin.desc())
+        .filter(Tarea.id_categoria==id_categoria,HistorialTarea.tiempo_real.isnot(None),*_alcance_historial(id_usaurio, id_grupo), func.lower(Tarea.estado) == "completada")
+        .order_by(HistorialTarea.fechahora_fin.desc(), HistorialTarea.id_historial.desc())
         .limit(limite)
         .all()
     )
@@ -38,9 +38,10 @@ def _historial_grupal(db:Session, id_categoria, id_grupo, limite:int)->list[dict
             .join(Tarea, Tarea.id_tarea==HistorialTarea.id_tarea)
             .filter(Tarea.id_categoria==id_categoria,
                     HistorialTarea.tiempo_real.isnot(None),
-                    HistorialTarea.id_grupo==id_grupo)
+                    HistorialTarea.id_grupo==id_grupo,
+                    func.lower(Tarea.estado) == "completada")
                 .group_by(Tarea.id_tarea, Tarea.tiempo_estimado, Tarea.dificultad_estimada)
-                .order_by(ultimo_fin.desc())
+                .order_by(ultimo_fin.desc(), Tarea.id_tarea.desc())
                 .limit(limite)
                 .all()
     )

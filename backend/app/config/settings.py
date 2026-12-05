@@ -1,7 +1,7 @@
 import re
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     app_env: str = "development"
     cors_origins: str = "http://localhost:5173"
     frontend_url: str = "http://localhost:5173"
+
+    turnstile_enabled: bool = False
+    turnstile_secret_key: SecretStr = SecretStr("")
+    turnstile_allowed_hostnames: str = ""
 
     password_reset_enabled: bool = False
     attachments_enabled: bool = False
@@ -97,6 +101,24 @@ class Settings(BaseSettings):
             if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.path:
                 raise ValueError("Cada CORS_ORIGINS debe ser un origen HTTP(S), sin ruta")
         return ",".join(origenes)
+
+    @property
+    def turnstile_hostnames(self) -> set[str]:
+        return {host.strip().lower() for host in self.turnstile_allowed_hostnames.split(",") if host.strip()}
+
+    def validar_configuracion_turnstile(self) -> None:
+        if not self.turnstile_enabled:
+            return
+        clave = self.turnstile_secret_key.get_secret_value().strip()
+        if not clave:
+            raise RuntimeError("Turnstile requiere TURNSTILE_SECRET_KEY")
+        if self.app_env == "production" and re.fullmatch(r"[123]x0{31}AA", clave):
+            raise RuntimeError("Turnstile en producción requiere una clave de producción")
+        if not self.turnstile_hostnames or any(
+            not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*", host)
+            for host in self.turnstile_hostnames
+        ):
+            raise RuntimeError("TURNSTILE_ALLOWED_HOSTNAMES debe listar hostnames explícitos")
 
     def validar_configuracion_produccion(self) -> None:
         if self.app_env.strip().lower() == "production":

@@ -1,5 +1,7 @@
 // Ruta: frontend/src/components/tareas/FormularioNuevaTarea.tsx
-import { useState, useEffect } from "react";
+import { useEffect, useId, useState } from "react";
+import { ErrorApi } from "../../services/api";
+import { fechaEntregaParaApi, fechaEntregaParaCampo, instanteEntrega } from "../../utils/fechaEntrega";
 import caraNivel1 from "../../assets/icons/dificultad/1.png";
 import caraNivel2 from "../../assets/icons/dificultad/2.png";
 import caraNivel3 from "../../assets/icons/dificultad/3.png";
@@ -37,6 +39,14 @@ const NIVELES_DIFICULTAD = [
 
 // Tope fijo del sistema, igual que MAX_ARCHIVOS_POR_TAREA en el backend.
 const MAX_ARCHIVOS_SISTEMA = 10;
+const MAX_MINUTOS = 2147483647;
+const CAMPOS = [
+  "nombre", "descripcion", "id_categoria", "fecha_entrega", "dificultad_estimada",
+  "horas", "minutos", "tiempo_estimado", "max_archivos", "ids_usuarios",
+] as const;
+type Campo = typeof CAMPOS[number];
+type Errores = Partial<Record<Campo, string>>;
+
 
 interface FormularioProps {
   onDescartar: () => void;
@@ -47,9 +57,9 @@ interface FormularioProps {
   integrantes?: IntegranteAsignable[];
   usuarioActualId?: number | null;
   embebidoEnModal?: boolean;
-  enviandoExterno?: boolean;
   onEstadoEnvioChange?: (enviando: boolean) => void;
   onHayCambiosChange?: (hayCambios: boolean) => void;
+  onEnvioPermitidoChange?: (permitido: boolean) => void;
   formId?: string;
 }
 
@@ -64,35 +74,22 @@ function FormularioNuevaTarea({
   embebidoEnModal = false,
   onEstadoEnvioChange,
   onHayCambiosChange,
+  onEnvioPermitidoChange,
   formId,
 }: FormularioProps) {
   const esGrupal = modo === "grupal";
+  const prefijo = useId();
+  const fechaOriginal = tareaAEditar ? fechaEntregaParaCampo(tareaAEditar.fecha_entrega) : "";
   const [tareaAnterior, setTareaAnterior] = useState(tareaAEditar);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [titulo, setTitulo] = useState(tareaAEditar?.nombre ?? "");
-  const [intentoEnvio, setIntentoEnvio] = useState(false);
-  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
-  const [idCategoria, setIdCategoria] = useState<number | null>(
-    tareaAEditar?.id_categoria ?? null,
-  );
-  const [fecha, setFecha] = useState(
-    tareaAEditar?.fecha_entrega.slice(0, 16) ?? "",
-  );
-  const [dificultad, setDificultad] = useState(
-    tareaAEditar?.dificultad_estimada ?? 3,
-  );
-  const [horasEst, setHorasEst] = useState(
-    tareaAEditar ? String(Math.floor(tareaAEditar.tiempo_estimado / 60)) : "",
-  );
-  const [minEst, setMinEst] = useState(
-    tareaAEditar ? String(tareaAEditar.tiempo_estimado % 60) : "",
-  );
-  const [maxArchivos, setMaxArchivos] = useState(
-    tareaAEditar ? String(tareaAEditar.max_archivos) : "3",
-  );
-  const [descripcion, setDescripcion] = useState(
-    tareaAEditar?.descripcion ?? "",
-  );
+  const [idCategoria, setIdCategoria] = useState<number | null>(tareaAEditar?.id_categoria ?? null);
+  const [fecha, setFecha] = useState(fechaOriginal);
+  const [dificultad, setDificultad] = useState<number | null>(tareaAEditar?.dificultad_estimada ?? null);
+  const [horasEst, setHorasEst] = useState(tareaAEditar ? String(Math.floor(tareaAEditar.tiempo_estimado / 60)) : "0");
+  const [minEst, setMinEst] = useState(tareaAEditar ? String(tareaAEditar.tiempo_estimado % 60) : "0");
+  const [maxArchivos, setMaxArchivos] = useState(tareaAEditar ? String(tareaAEditar.max_archivos) : "3");
+  const [descripcion, setDescripcion] = useState(tareaAEditar?.descripcion ?? "");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorSubidaAdjuntos, setErrorSubidaAdjuntos] = useState<string | null>(
@@ -105,7 +102,10 @@ function FormularioNuevaTarea({
   const [adjuntosGuardados, setAdjuntosGuardados] = useState(false);
   const [idTareaCreada, setIdTareaCreada] = useState<number | null>(null);
   const [asignados, setAsignados] = useState<number[]>([]);
-  const [errorAsignados, setErrorAsignados] = useState<string | undefined>();
+  const [erroresApi, setErroresApi] = useState<Errores>({});
+  const [ahora, setAhora] = useState(Date.now);
+  const [sugeridos, setSugeridos] = useState<Campo[]>([]);
+  const [huboSugerencia, setHuboSugerencia] = useState(false);
 
   const [archivoIA, setArchivoIA] = useState<File | null>(null);
   const [analizando, setAnalizando] = useState(false);
@@ -123,7 +123,113 @@ function FormularioNuevaTarea({
     archivoIA.size > 0 &&
     archivoIA.size <= TAMANO_MAXIMO_ADJUNTO,
   );
-  const nivelActual = NIVELES_DIFICULTAD.find((n) => n.nivel === dificultad)!;
+  const nivelActual = NIVELES_DIFICULTAD.find((n) => n.nivel === dificultad);
+  const fechaCambiada = !tareaAEditar || fechaOriginal !== fecha;
+  const instante = instanteEntrega(fecha);
+  const horas = Number(horasEst || 0);
+  const minutos = Number(minEst || 0);
+  const tiempoEstimadoNum = horas * 60 + minutos;
+  const maxArchivosNum = Number(maxArchivos);
+  const validar = (referencia: number): Errores => {
+    const errores: Errores = {};
+    if (!titulo.trim()) errores.nombre = "Escribe un título.";
+    else if (Array.from(titulo.trim()).length > 100) errores.nombre = "Usa como máximo 100 caracteres.";
+    if (!descripcion.trim()) errores.descripcion = "Escribe una descripción.";
+    if (!categorias.some((categoria) => categoria.id_categoria === idCategoria)) {
+      errores.id_categoria = "Elige una categoría.";
+    }
+    if (!Number.isFinite(instante)) errores.fecha_entrega = "Indica la fecha y hora de entrega.";
+    else if (fechaCambiada && instante <= referencia) errores.fecha_entrega = "La entrega debe ser futura.";
+    if (!nivelActual) errores.dificultad_estimada = "Elige una dificultad del 1 al 5.";
+    if (!horasEst || !Number.isInteger(horas) || horas < 0) errores.horas = "Indica horas enteras no negativas.";
+    if (!minEst || !Number.isInteger(minutos) || minutos < 0 || minutos > 59) {
+      errores.minutos = "Indica minutos enteros entre 0 y 59.";
+    }
+    if (!errores.horas && !errores.minutos) {
+      if (tiempoEstimadoNum <= 0) errores.tiempo_estimado = "Indica una duración mayor a cero.";
+      else if (tiempoEstimadoNum > MAX_MINUTOS) errores.tiempo_estimado = "La duración supera el máximo permitido.";
+    }
+    if (esGrupal && tareaAEditar && (
+      !Number.isInteger(maxArchivosNum) || maxArchivosNum < 1 || maxArchivosNum > MAX_ARCHIVOS_SISTEMA
+    )) {
+      errores.max_archivos = `El máximo de archivos debe ser un número entero entre 1 y ${MAX_ARCHIVOS_SISTEMA}.`;
+    }
+    if (esGrupal && !tareaAEditar) {
+      const errorAsignados = validarAsignados(asignados);
+      if (errorAsignados) errores.ids_usuarios = errorAsignados;
+      else if (asignados.some((id) => !integrantes.some((integrante) => integrante.id_usuario === id))) {
+        errores.ids_usuarios = "Elige integrantes del grupo.";
+      }
+    }
+    return errores;
+  };
+  const erroresLocales = validar(ahora);
+  const errores = { ...erroresLocales, ...erroresApi };
+  const puedeEnviar = !enviando && !analizando && (
+    idTareaCreada !== null || (Object.keys(errores).length === 0 && (!esGrupal || idGrupo != null))
+  );
+  const camposBloqueados = enviando || analizando || idTareaCreada !== null;
+
+  useEffect(() => {
+    if (!fechaCambiada || !Number.isFinite(instante) || instante <= ahora || idTareaCreada !== null) return;
+    const espera = Math.min(Math.max(0, instante - Date.now()), MAX_MINUTOS);
+    const reloj = window.setTimeout(() => setAhora(Date.now()), espera);
+    return () => window.clearTimeout(reloj);
+  }, [ahora, fechaCambiada, instante, idTareaCreada]);
+
+  useEffect(() => {
+    onEnvioPermitidoChange?.(puedeEnviar);
+  }, [onEnvioPermitidoChange, puedeEnviar]);
+
+  const editarCampo = (campo: Campo, actualizar: () => void) => {
+    actualizar();
+    setErroresApi((actuales) => {
+      const nuevos = { ...actuales };
+      delete nuevos[campo];
+      if (campo === "horas" || campo === "minutos") delete nuevos.tiempo_estimado;
+      return nuevos;
+    });
+    setSugeridos((actuales) => actuales.filter((valor) =>
+      valor !== campo && !(valor === "tiempo_estimado" && (campo === "horas" || campo === "minutos"))
+    ));
+  };
+
+  const idCampo = (campo: Campo) => `${prefijo}-${campo}`;
+  const atributosCampo = (campo: Campo, extra?: string) => ({
+    id: idCampo(campo),
+    "aria-invalid": Boolean(errores[campo] || ((campo === "horas" || campo === "minutos") && errores.tiempo_estimado)),
+    "aria-describedby": [
+      errores[campo] && `${idCampo(campo)}-error`,
+      sugeridos.includes(campo) && `${idCampo(campo)}-ia`,
+      extra,
+    ].filter(Boolean).join(" ") || undefined,
+  });
+  const errorCampo = (campo: Campo) => errores[campo] && (
+    <p className="pixel-tarea-error-campo" id={`${idCampo(campo)}-error`} role="alert">{errores[campo]}</p>
+  );
+  const marcaIA = (campo: Campo) => sugeridos.includes(campo) && (
+    <span className="pixel-tarea-marca-ia" id={`${idCampo(campo)}-ia`}>Sugerido por IA</span>
+  );
+
+  function mostrarError(err: unknown, mensaje: string) {
+    if (err instanceof ErrorApi) {
+      const campos = Object.fromEntries(CAMPOS.filter((campo) => err.campos[campo])
+        .map((campo) => [campo, err.campos[campo]]));
+      const primero = Object.keys(campos)[0];
+      if (primero) {
+        setErroresApi(campos);
+        const objetivo = primero === "tiempo_estimado" ? "horas" : primero;
+        const control = document.getElementById(`${prefijo}-${objetivo}`);
+        const enfocable = control?.matches("fieldset")
+          ? control.querySelector<HTMLElement>("button, input")
+          : control;
+        // El control vuelve a estar disponible al terminar el envío.
+        if (enfocable) requestAnimationFrame(() => enfocable.focus());
+        return;
+      }
+    }
+    setError(err instanceof Error ? err.message : mensaje);
+  }
 
   const limpiarNumero = (valor: string, largo: number, maximo?: number) => {
     const d = valor.replace(/\D/g, "").slice(0, largo);
@@ -260,9 +366,6 @@ function FormularioNuevaTarea({
       .then((datos) => {
         if (!activo) return;
         setCategorias(datos);
-        if (!tareaAEditar && datos.length > 0) {
-          setIdCategoria(datos[0].id_categoria);
-        }
       })
       .catch(() => {
         if (activo) setError("No se pudieron cargar las categorías");
@@ -277,7 +380,7 @@ function FormularioNuevaTarea({
     if (tareaAEditar) {
       setTitulo(tareaAEditar.nombre);
       setIdCategoria(tareaAEditar.id_categoria);
-      setFecha(tareaAEditar.fecha_entrega.slice(0, 16));
+      setFecha(fechaOriginal);
       setDificultad(tareaAEditar.dificultad_estimada);
       asignarTiempoEstimado(tareaAEditar.tiempo_estimado);
       setMaxArchivos(String(tareaAEditar.max_archivos));
@@ -286,6 +389,7 @@ function FormularioNuevaTarea({
   }
 
   const manejarAutocompletadoIA = async () => {
+    if (analizando || enviando) return;
     if (!archivoIA || !archivoIA.name.toLowerCase().endsWith(".pdf")) {
       setErrorIA(null);
       setAvisoIA(
@@ -317,23 +421,42 @@ function FormularioNuevaTarea({
     try {
       const propuesta = await analizarDocumentoIA(archivoIA);
 
-      setTitulo(propuesta.titulo);
-      setDescripcion(propuesta.descripcion);
-      setDificultad(propuesta.dificultad_estimada);
-      asignarTiempoEstimado(propuesta.tiempo_estimado);
-
-      if (
-        propuesta.id_categoria &&
-        categorias.some((c) => c.id_categoria === propuesta.id_categoria)
-      ) {
-        setIdCategoria(propuesta.id_categoria);
+      const nuevos: Campo[] = [];
+      if (propuesta.titulo?.trim()) {
+        setTitulo(propuesta.titulo);
+        nuevos.push("nombre");
+      } else if (sugeridos.includes("nombre")) setTitulo("");
+      if (propuesta.descripcion?.trim()) {
+        setDescripcion(propuesta.descripcion);
+        nuevos.push("descripcion");
+      } else if (sugeridos.includes("descripcion")) setDescripcion("");
+      if (NIVELES_DIFICULTAD.some(({ nivel }) => nivel === propuesta.dificultad_estimada)) {
+        setDificultad(propuesta.dificultad_estimada);
+        nuevos.push("dificultad_estimada");
+      } else if (sugeridos.includes("dificultad_estimada")) setDificultad(null);
+      if (propuesta.tiempo_estimado !== null && Number.isInteger(propuesta.tiempo_estimado)
+        && propuesta.tiempo_estimado > 0 && propuesta.tiempo_estimado <= MAX_MINUTOS) {
+        asignarTiempoEstimado(propuesta.tiempo_estimado);
+        nuevos.push("tiempo_estimado");
+      } else if (sugeridos.includes("tiempo_estimado")) {
+        setHorasEst("");
+        setMinEst("");
       }
+      if (categorias.some((categoria) => categoria.id_categoria === propuesta.id_categoria)) {
+        setIdCategoria(propuesta.id_categoria);
+        nuevos.push("id_categoria");
+      } else if (sugeridos.includes("id_categoria")) setIdCategoria(null);
+      setSugeridos(nuevos);
+      setHuboSugerencia(true);
+      setErroresApi({});
 
-      setAvisoIA(
-        adjuntosHabilitados()
+      if (nuevos.length === 0) {
+        setAvisoIA("El PDF no aportó sugerencias. Puedes completar la tarea manualmente.");
+      } else {
+        setAvisoIA(adjuntosHabilitados()
           ? "Listo. Completé los campos con sugerencias del PDF; se adjuntará al guardar."
-          : "Listo. Completé los campos con sugerencias del PDF. El documento no se guardó como adjunto.",
-      );
+          : "Listo. Completé los campos con sugerencias del PDF. El documento no se guardó como adjunto.");
+      }
     } catch (err) {
       setAvisoIA(null);
       setErrorIA(
@@ -354,8 +477,9 @@ function FormularioNuevaTarea({
 
   const manejarEnvio = async (evento: React.FormEvent) => {
     evento.preventDefault();
+    if (analizando || enviando) return;
     setError(null);
-    setErrorAsignados(undefined);
+    setErroresApi({});
 
     if (!esGrupal && idTareaCreada !== null) {
       if (archivosAdjuntosPendientes.length === 0) {
@@ -376,86 +500,36 @@ function FormularioNuevaTarea({
       return;
     }
 
-    if (!titulo.trim() || !fecha || idCategoria === null) {
-      setError("Completa título, fecha y categoría");
+    const momento = Date.now();
+    setAhora(momento);
+    const erroresVigentes = validar(momento);
+    if (Object.keys(erroresVigentes).length || Object.keys(erroresApi).length
+      || idCategoria === null || dificultad === null) return;
+    if (esGrupal && idGrupo == null) {
+      setError("Falta el grupo para guardar la tarea.");
       return;
     }
 
-    const horas = Number(horasEst || 0);
-    const minutos = Number(minEst || 0);
-    const tiempoEstimadoNum = horas * 60 + minutos;
-    if (
-      !Number.isInteger(horas) ||
-      !Number.isInteger(minutos) ||
-      horas < 0 ||
-      minutos < 0 ||
-      minutos > 59 ||
-      tiempoEstimadoNum <= 0
-    ) {
-      setError("El tiempo estimado debe ser mayor a 0 (minutos entre 0 y 59).");
-      return;
-    }
-
-    if (
-      esGrupal &&
-      tareaAEditar &&
-      (!maxArchivos.trim() ||
-        !Number.isInteger(maxArchivosNum) ||
-        maxArchivosNum < 1 ||
-        maxArchivosNum > MAX_ARCHIVOS_SISTEMA)
-    ) {
-      setError(
-        `El máximo de archivos debe ser un número entero entre 1 y ${MAX_ARCHIVOS_SISTEMA}`,
-      );
-      return;
-    }
-
-    if (esGrupal && !tareaAEditar) {
-      const errorAsignacion = validarAsignados(asignados);
-      if (errorAsignacion) {
-        setErrorAsignados(errorAsignacion);
-        return;
-      }
-      if (idGrupo == null) {
-        setError("Falta el grupo para crear la tarea.");
-        return;
-      }
-    }
-
+    const datosTarea = {
+      nombre: titulo.trim(),
+      descripcion: descripcion.trim(),
+      fecha_entrega: fechaEntregaParaApi(fecha),
+      dificultad_estimada: dificultad,
+      tiempo_estimado: tiempoEstimadoNum,
+      id_categoria: idCategoria,
+    };
     marcarEnviando(true);
     try {
       if (esGrupal && idGrupo != null && !tareaAEditar) {
-        await crearTareaGrupal(idGrupo, {
-          nombre: titulo,
-          descripcion,
-          fecha_entrega: fecha,
-          dificultad_estimada: dificultad,
-          tiempo_estimado: tiempoEstimadoNum,
-          id_categoria: idCategoria,
-          ids_usuarios: asignados,
-        });
+        await crearTareaGrupal(idGrupo, { ...datosTarea, ids_usuarios: asignados });
         onTareaCreada();
       } else if (tareaAEditar) {
-        const datosActualizar: ActualizarTareaPayload = {
-          nombre: titulo,
-          descripcion,
-          fecha_entrega: fecha,
-          dificultad_estimada: dificultad,
-          tiempo_estimado: tiempoEstimadoNum,
-          id_categoria: idCategoria,
-        };
+        const datosActualizar: ActualizarTareaPayload = { ...datosTarea };
+        if (!fechaCambiada) delete datosActualizar.fecha_entrega;
         if (esGrupal) datosActualizar.max_archivos = maxArchivosNum;
         await actualizarTarea(tareaAEditar.id_tarea, datosActualizar);
         onTareaCreada();
       } else {
-        const datosTarea = {
-          nombre: titulo,
-          descripcion,
-          fecha_entrega: fecha,
-          dificultad_estimada: dificultad,
-          tiempo_estimado: tiempoEstimadoNum,
-          id_categoria: idCategoria,
-        };
         const guardarPdfConTarea = Boolean(
           adjuntosHabilitados() &&
           archivoPdfAnalizable &&
@@ -469,12 +543,9 @@ function FormularioNuevaTarea({
           try {
             nuevaTarea = await crearTareaConPdf(datosTarea, archivoIA);
           } catch (err) {
-            const detalle =
-              err instanceof Error ? err.message : "Error al guardar el PDF.";
-            setError(
-              `No se pudo confirmar el guardado conjunto de la tarea y su PDF. ${detalle}`,
-            );
-            return;
+            if (err instanceof ErrorApi && Object.keys(err.campos).length > 0) throw err;
+            const detalle = err instanceof Error ? err.message : "Error al guardar el PDF.";
+            throw new Error(`No se pudo confirmar el guardado conjunto de la tarea y su PDF. ${detalle}`, { cause: err });
           }
         } else {
           nuevaTarea = await crearTarea(datosTarea);
@@ -499,9 +570,7 @@ function FormularioNuevaTarea({
         onTareaCreada();
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al guardar la tarea",
-      );
+      mostrarError(err, "Error al guardar la tarea.");
     } finally {
       marcarEnviando(false);
     }
@@ -576,60 +645,82 @@ function FormularioNuevaTarea({
         </p>
       )}
 
-      <label className="pixel-field">
-        <span className="pixel-field-label">Título</span>
+      {huboSugerencia && (
+        <p className="pixel-tarea-nota" role="status">
+          Contenido sugerido por IA. Revisa los datos y completa los campos faltantes antes de guardar.
+        </p>
+      )}
+
+      <div className="pixel-field">
+        <label className="pixel-field-label" htmlFor={idCampo("nombre")}>Título</label>
+        {marcaIA("nombre")}
         <input
+          {...atributosCampo("nombre")}
           type="text"
           className={cls(tituloInvalido)}
           aria-invalid={tituloInvalido}
           autoFocus
-          disabled={idTareaCreada !== null}
+          required
+          disabled={camposBloqueados}
           placeholder="¿Qué hay que hacer?"
           value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
+          onChange={(e) => editarCampo("nombre", () => setTitulo(e.target.value))}
         />
-      </label>
+        {errorCampo("nombre")}
+      </div>
 
       <div className="pixel-field-row">
-        <label className="pixel-field">
-          <span className="pixel-field-label">
+        <div className="pixel-field">
+          <label className="pixel-field-label" htmlFor={idCampo("id_categoria")}>
             <img src={iconoCategorias} alt="" className="pixel-field-icono" />
             Categoría
-          </span>
+          </label>
+          {marcaIA("id_categoria")}
           <select
-            className={cls(categoriaInvalida)}
-            aria-invalid={categoriaInvalida}
+            {...atributosCampo("id_categoria")}
+            className="pixel-input"
             value={idCategoria ?? ""}
-            disabled={idTareaCreada !== null}
-            onChange={(e) => setIdCategoria(Number(e.target.value))}
+            required
+            disabled={camposBloqueados}
+            onChange={(e) => editarCampo("id_categoria", () => setIdCategoria(e.target.value ? Number(e.target.value) : null))}
           >
+            <option value="">Elige una categoría</option>
             {categorias.map((cat) => (
               <option key={cat.id_categoria} value={cat.id_categoria}>
                 {cat.nombre_categoria}
               </option>
             ))}
           </select>
-        </label>
+          {errorCampo("id_categoria")}
+        </div>
 
-        <label className="pixel-field">
-          <span className="pixel-field-label">
+        <div className="pixel-field">
+          <label className="pixel-field-label" htmlFor={idCampo("fecha_entrega")}>
             <img src={iconoCalendario} alt="" className="pixel-field-icono" />
             Fecha de entrega
-          </span>
+          </label>
           <input
+            {...atributosCampo("fecha_entrega", `${idCampo("fecha_entrega")}-zona`)}
             type="datetime-local"
             className={cls(fechaInvalida)}
             aria-invalid={fechaInvalida}
             value={fecha}
-            disabled={idTareaCreada !== null}
-            onChange={(e) => setFecha(e.target.value)}
+            required
+            disabled={camposBloqueados}
+            onChange={(e) => editarCampo("fecha_entrega", () => {
+              setFecha(e.target.value);
+              setAhora(Date.now());
+            })}
           />
-        </label>
+          <p className="pixel-tarea-nota" id={`${idCampo("fecha_entrega")}-zona`}>Hora de Colombia (UTC−05:00).</p>
+          {errorCampo("fecha_entrega")}
+        </div>
       </div>
 
       <div className="pixel-field-row">
-        <div className="pixel-field">
-          <span className="pixel-field-label">Dificultad estimada</span>
+        <fieldset className="pixel-field pixel-tarea-grupo-campos" {...atributosCampo("dificultad_estimada")}>
+          <legend className="pixel-field-label">Dificultad estimada</legend>
+          {marcaIA("dificultad_estimada")}
           <div className="pixel-dificultad-row">
             <div className="pixel-dificultad-group">
               {NIVELES_DIFICULTAD.map(({ nivel, icono }) => (
@@ -637,104 +728,106 @@ function FormularioNuevaTarea({
                   key={nivel}
                   type="button"
                   aria-label={`Dificultad ${nivel}`}
-                  disabled={idTareaCreada !== null}
-                  className={
-                    dificultad === nivel
-                      ? `pixel-dificultad-btn nivel-${nivel} active`
-                      : `pixel-dificultad-btn nivel-${nivel}`
-                  }
-                  onClick={() => setDificultad(nivel)}
+                  aria-pressed={dificultad === nivel}
+                  disabled={camposBloqueados}
+                  className={`pixel-dificultad-btn nivel-${nivel}${dificultad === nivel ? " active" : ""}`}
+                  onClick={() => editarCampo("dificultad_estimada", () => setDificultad(nivel))}
                 >
                   <img src={icono} alt="" className="pixel-dificultad-icono" />
                 </button>
               ))}
             </div>
-            <span className={`pixel-dificultad-hint nivel-${dificultad}`}>
-              {nivelActual.etiqueta}
-            </span>
+            {nivelActual && (
+              <span className={`pixel-dificultad-hint nivel-${dificultad}`}>
+                {nivelActual.etiqueta}
+              </span>
+            )}
           </div>
-        </div>
+          {errorCampo("dificultad_estimada")}
+        </fieldset>
 
-        <div className="pixel-field">
-          <span className="pixel-field-label">
+        <fieldset className="pixel-field pixel-tarea-grupo-campos" {...atributosCampo("tiempo_estimado")}>
+          <legend className="pixel-field-label">
             <img src={iconoReloj} alt="" className="pixel-field-icono" />
             Tiempo estimado
-          </span>
-          <div className="pixel-tiempo">
-            <label className="pixel-tiempo-campo">
+          </legend>
+          {marcaIA("tiempo_estimado")}
+          <div className="pixel-tarea-duracion">
+            <div>
+              <label className="pixel-tarea-nota" htmlFor={idCampo("horas")}>Horas</label>
               <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={3}
-                className={`${cls(tiempoInvalido)} pixel-tiempo-input`}
-                aria-label="Horas"
+                {...atributosCampo("horas", errores.tiempo_estimado ? `${idCampo("tiempo_estimado")}-error` : undefined)}
+                type="number"
+                min="0"
+                step="1"
                 placeholder="0"
-                aria-invalid={tiempoInvalido}
+                className="pixel-input"
                 value={horasEst}
-                disabled={idTareaCreada !== null}
-                onChange={(e) => setHorasEst(limpiarNumero(e.target.value, 3))}
+                disabled={camposBloqueados}
+                onChange={(e) => editarCampo("horas", () => setHorasEst(e.target.value))}
               />
-              <span>h</span>
-            </label>
-            <label className="pixel-tiempo-campo">
+              {errorCampo("horas")}
+            </div>
+            <div>
+              <label className="pixel-tarea-nota" htmlFor={idCampo("minutos")}>Minutos</label>
               <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={2}
-                className={`${cls(tiempoInvalido)} pixel-tiempo-input`}
-                aria-label="Minutos"
+                {...atributosCampo("minutos", errores.tiempo_estimado ? `${idCampo("tiempo_estimado")}-error` : undefined)}
+                type="number"
+                min="0"
+                max="59"
+                step="1"
                 placeholder="0"
-                aria-invalid={tiempoInvalido}
+                className="pixel-input"
                 value={minEst}
-                disabled={idTareaCreada !== null}
-                onChange={(e) =>
-                  setMinEst(limpiarNumero(e.target.value, 2, 59))
-                }
+                disabled={camposBloqueados}
+                onChange={(e) => editarCampo("minutos", () => setMinEst(e.target.value))}
               />
-              <span>min</span>
-            </label>
+              {errorCampo("minutos")}
+            </div>
           </div>
-        </div>
+          {errorCampo("tiempo_estimado")}
+        </fieldset>
       </div>
 
       {esGrupal && tareaAEditar && (
-        <label className="pixel-field">
-          <span className="pixel-field-label">Máximo de archivos</span>
+        <div className="pixel-field">
+          <label className="pixel-field-label" htmlFor={idCampo("max_archivos")}>Máximo de archivos</label>
           <input
+            {...atributosCampo("max_archivos")}
             type="number"
             min="1"
             max={MAX_ARCHIVOS_SISTEMA}
             className={cls(maxArchivosInvalido)}
             aria-invalid={maxArchivosInvalido}
             value={maxArchivos}
-            disabled={idTareaCreada !== null}
-            onChange={(e) => setMaxArchivos(e.target.value)}
+            disabled={camposBloqueados}
+            onChange={(e) => editarCampo("max_archivos", () => setMaxArchivos(e.target.value))}
           />
-        </label>
+          {errorCampo("max_archivos")}
+        </div>
       )}
 
-      <label className="pixel-field pixel-field-grow">
-        <span className="pixel-field-label">Descripción</span>
+      <div className="pixel-field pixel-field-grow">
+        <label className="pixel-field-label" htmlFor={idCampo("descripcion")}>Descripción</label>
+        {marcaIA("descripcion")}
         <textarea
+          {...atributosCampo("descripcion")}
           className="pixel-input pixel-textarea"
           placeholder="Detalla los objetivos y restricciones..."
           value={descripcion}
-          disabled={idTareaCreada !== null}
-          onChange={(e) => setDescripcion(e.target.value)}
+          required
+          disabled={camposBloqueados}
+          onChange={(e) => editarCampo("descripcion", () => setDescripcion(e.target.value))}
         />
-      </label>
+        {errorCampo("descripcion")}
+      </div>
 
       {esGrupal && !tareaAEditar && (
         <AsignarIntegrantes
           integrantes={integrantes}
           seleccionados={asignados}
-          onChange={(ids) => {
-            setAsignados(ids);
-            setErrorAsignados(undefined);
-          }}
-          error={errorAsignados}
+          onChange={(ids) => editarCampo("ids_usuarios", () => setAsignados(ids))}
+          error={errores.ids_usuarios}
           usuarioActualId={usuarioActualId}
         />
       )}
@@ -801,11 +894,7 @@ function FormularioNuevaTarea({
               La prioridad se calcula automáticamente.
             </p>
           )}
-          <button
-            type="submit"
-            className="pixel-btn-crear-tarea"
-            disabled={enviando}
-          >
+          <button type="submit" className="pixel-btn-crear-tarea" disabled={!puedeEnviar}>
             {enviando
               ? idTareaCreada !== null
                 ? "Subiendo adjuntos…"

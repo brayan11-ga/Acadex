@@ -144,6 +144,7 @@ class CambiarFechaNotificacionesTests(unittest.TestCase):
         datos = TareaUpdate(fecha_entrega=fecha_iso)
         usuarios = [SimpleNamespace(id_usuario=i) for i in asignados]
         with (
+            patch.object(tarea_service, "ahora_entrega", return_value=datetime(2026, 10, 1)),
             patch.object(
                 tarea_service.tarea_repository,
                 "obtener_tarea_por_id",
@@ -201,6 +202,7 @@ class CambiarFechaNotificacionesTests(unittest.TestCase):
         db = Mock()
         datos = TareaUpdate(fecha_entrega="2026-11-15T10:30")
         with (
+            patch.object(tarea_service, "ahora_entrega", return_value=datetime(2026, 10, 1)),
             patch.object(
                 tarea_service.tarea_repository,
                 "obtener_tarea_por_id",

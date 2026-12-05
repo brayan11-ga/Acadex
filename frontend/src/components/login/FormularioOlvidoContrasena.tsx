@@ -2,24 +2,29 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { solicitarRestablecimiento } from '../../services/authService';
+import { Turnstile } from '../auth/Turnstile';
+import { useTurnstile } from '../../hooks/useTurnstile';
 
 export const FormularioOlvidoContrasena = () => {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [enviado, setEnviado] = useState(false);
   const [loading, setLoading] = useState(false);
+  const turnstile = useTurnstile();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading || !turnstile.listo) return;
     setError(null);
     setLoading(true);
 
     try {
-      await solicitarRestablecimiento(email);
+      await solicitarRestablecimiento(email, turnstile.token);
       setEnviado(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error inesperado');
     } finally {
+      turnstile.reiniciar();
       setLoading(false);
     }
   };
@@ -52,7 +57,8 @@ export const FormularioOlvidoContrasena = () => {
 
             {error && <p className="form-error" role="alert">{error}</p>}
 
-            <button className="button-iniciar" type="submit" disabled={loading}>
+            <Turnstile key={turnstile.intento} accion="forgot_password" onToken={turnstile.setToken} />
+            <button className="button-iniciar" type="submit" disabled={loading || !turnstile.listo}>
               {loading ? 'Enviando...' : 'Enviar enlace'}
             </button>
           </form>

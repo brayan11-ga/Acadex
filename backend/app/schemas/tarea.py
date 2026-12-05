@@ -1,11 +1,43 @@
 from datetime import datetime
-from typing import Optional
-from pydantic import BaseModel, ConfigDict, model_validator, Field, computed_field
-from typing import List
+from typing import Annotated, List, Optional
+
+from pydantic import (
+    AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints,
+    computed_field, field_serializer, field_validator, model_validator,
+)
+
+from app.core.fechas_tarea import ahora_entrega, con_zona_entrega, fecha_entrega_local
 from app.config.settings import (
     MAX_ARCHIVOS_POR_TAREA,
     MAX_ARCHIVOS_POR_TAREA_DEFECTO,
 )
+
+def _fecha_iso(valor):
+    if isinstance(valor, datetime) or (
+        isinstance(valor, str) and len(valor) >= 16 and valor[10] in "Tt "
+    ):
+        return valor
+    raise ValueError("Indica la fecha y hora de entrega.")
+
+
+def _entero(valor):
+    if isinstance(valor, bool):
+        raise ValueError("Introduce un número entero.")
+    return valor
+
+
+def error_campo(campo: str, mensaje: str) -> list[dict]:
+    return [{"loc": ["body", campo], "msg": mensaje, "type": "value_error"}]
+
+
+NombreTarea = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+DescripcionTarea = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+FechaTarea = Annotated[datetime, BeforeValidator(_fecha_iso), AfterValidator(fecha_entrega_local)]
+DificultadTarea = Annotated[int, BeforeValidator(_entero), Field(ge=1, le=5)]
+# El máximo refleja el tipo integer de PostgreSQL.
+MinutosTarea = Annotated[int, BeforeValidator(_entero), Field(gt=0, le=2147483647)]
+CategoriaTarea = Annotated[int, BeforeValidator(_entero), Field(gt=0, le=2147483647)]
+
 
 class TareaBase(BaseModel):
     nombre: str
@@ -17,23 +49,25 @@ class TareaBase(BaseModel):
     id_categoria: int
 
 class TareaPropuestaIA(BaseModel):
-    titulo: str = Field(..., max_length=100)
-    descripcion: Optional[str] = ""
-    dificultad_estimada: int = Field(default=3, ge=1, le=5)
-    tiempo_estimado: int = Field(default=60, gt=0)
-    id_categoria: Optional[int] = None
+    titulo: NombreTarea | None = None
+    descripcion: DescripcionTarea | None = None
+    dificultad_estimada: DificultadTarea | None = None
+    tiempo_estimado: MinutosTarea | None = None
+    id_categoria: int | None = None
 
-    @model_validator(mode="after")
-    def sanear_campos_ia(self):
-        if not (1 <= self.dificultad_estimada <= 5):
-            self.dificultad_estimada = 3
-        if self.tiempo_estimado <= 0:
-            self.tiempo_estimado = 60
-        if len(self.titulo) > 100:
-            self.titulo = self.titulo[:97] + "..."
-        return self
+    @field_validator("titulo", "descripcion", mode="before")
+    @classmethod
+    def texto_ausente(cls, valor):
+        return None if isinstance(valor, str) and not valor.strip() else valor
+
 
 class TareaCreate(TareaBase):
+    nombre: NombreTarea
+    descripcion: DescripcionTarea
+    fecha_entrega: FechaTarea
+    dificultad_estimada: DificultadTarea
+    tiempo_estimado: MinutosTarea
+    id_categoria: CategoriaTarea
     id_usuario: Optional[int] = None
     id_grupo: Optional[int] = None
 
@@ -46,15 +80,25 @@ class TareaCreate(TareaBase):
         return self
 
 class TareaUpdate(BaseModel):
-    nombre: Optional[str] = None
-    descripcion: Optional[str] = None
-    fecha_entrega: Optional[datetime] = None
+    nombre: NombreTarea | None = None
+    descripcion: DescripcionTarea | None = None
+    fecha_entrega: FechaTarea | None = None
     estado: Optional[str] = None
-    dificultad_estimada: Optional[int] = Field(default=None, ge=1, le=5)
-    tiempo_estimado: Optional[int] = Field(default=None, gt=0)
+    dificultad_estimada: DificultadTarea | None = None
+    tiempo_estimado: MinutosTarea | None = None
     prioridad: Optional[int] = None
-    id_categoria: Optional[int] = None
+    id_categoria: CategoriaTarea | None = None
     max_archivos: Optional[int] = Field(default=None, ge=1)
+
+    @field_validator(
+        "nombre", "descripcion", "fecha_entrega", "dificultad_estimada", "tiempo_estimado", "id_categoria"
+    )
+    @classmethod
+    def campo_presente(cls, valor):
+        if valor is None:
+            raise ValueError("Este campo es obligatorio.")
+        return valor
+
 
 class TareaResponse(TareaBase):
     id_tarea: int
@@ -68,20 +112,24 @@ class TareaResponse(TareaBase):
 
     model_config = ConfigDict(from_attributes=True)
 
+    @field_serializer("fecha_entrega")
+    def serializar_entrega(self, fecha: datetime) -> datetime:
+        return con_zona_entrega(fecha)
+
     @computed_field
     @property
     def vencida(self)-> bool:
         if (self.estado or"").lower()=="completada":
             return False
-        return self.fecha_entrega < datetime.now(self.fecha_entrega.tzinfo)
+        return fecha_entrega_local(self.fecha_entrega) <= ahora_entrega()
 
 class TareaGrupalCreate(BaseModel):
-    nombre: str
-    descripcion: Optional[str] = None
-    fecha_entrega: datetime
-    dificultad_estimada: int = Field(..., ge=1, le=5)
-    tiempo_estimado: int = Field(..., gt=0)
-    id_categoria: int
+    nombre: NombreTarea
+    descripcion: DescripcionTarea
+    fecha_entrega: FechaTarea
+    dificultad_estimada: DificultadTarea
+    tiempo_estimado: MinutosTarea
+    id_categoria: CategoriaTarea
     ids_usuarios: List[int] = Field(default_factory=list)
     max_archivos: int = Field(
         default=MAX_ARCHIVOS_POR_TAREA_DEFECTO, ge=1, le=MAX_ARCHIVOS_POR_TAREA

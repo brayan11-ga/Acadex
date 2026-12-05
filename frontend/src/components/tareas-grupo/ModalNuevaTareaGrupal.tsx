@@ -24,6 +24,7 @@ export default function ModalNuevaTareaGrupal({
 }: ModalNuevaTareaGrupalProps) {
   const [enviando, setEnviando] = useState(false);
   const [hayCambios, setHayCambios] = useState(false);
+  const [envioPermitido, setEnvioPermitido] = useState(false);
   const [confirmandoDescarte, setConfirmandoDescarte] = useState(false);
   const descartarRef = useRef<HTMLButtonElement>(null);
 
@@ -107,6 +108,7 @@ function solicitarCierre() {
             onTareaCreada={onCreada}
             onHayCambiosChange={setHayCambios}
             onEstadoEnvioChange={setEnviando}
+            onEnvioPermitidoChange={setEnvioPermitido}
           />
         </fieldset>
 
@@ -116,7 +118,7 @@ function solicitarCierre() {
             type="submit"
             form={FORM_ID}
             className="tareas-grupo-boton tareas-grupo-boton--primario tareas-grupo-boton--display"
-            disabled={enviando}
+            disabled={!envioPermitido}
           >
             {enviando ? "Creando…" : "Crear tarea →"}
           </button>

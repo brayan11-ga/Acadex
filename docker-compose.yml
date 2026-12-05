@@ -90,6 +90,8 @@ services:
     build: ./frontend
     environment:
       VITE_API_URL: ${VITE_API_URL:-http://localhost:${ACADEX_API_PORT:-8000}}
+      VITE_TURNSTILE_ENABLED: ${VITE_TURNSTILE_ENABLED:-false}
+      VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
     ports:
       - "127.0.0.1:${ACADEX_FRONTEND_PORT:-5173}:5173"
     volumes:

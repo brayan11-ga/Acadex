@@ -39,6 +39,7 @@ except ImportError:
 # framework's import-time guard while registering the unrelated API routes.
 fastapi_dependency_utils.ensure_multipart_is_installed = lambda: None
 
+from app.core.fechas_tarea import ahora_entrega
 from app.core.security import create_access_token
 from app.dependencies.auth import get_usuario_actual, security_scheme
 from app.main import api, health_live, health_ready
@@ -255,7 +256,8 @@ class AutorizacionServiciosTests(unittest.TestCase):
     def test_creacion_personal_reemplaza_id_usuario_del_cliente(self):
         datos = tarea_service.TareaCreate(
             nombre="Tarea privada",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=2,
             tiempo_estimado=30,
             id_categoria=1,
@@ -274,7 +276,8 @@ class AutorizacionServiciosTests(unittest.TestCase):
     def test_usuario_no_lider_no_crea_tarea_en_grupo_por_ruta_general(self):
         datos = tarea_service.TareaCreate(
             nombre="Tarea de grupo",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=2,
             tiempo_estimado=30,
             id_categoria=1,
@@ -388,7 +391,8 @@ class AutorizacionServiciosTests(unittest.TestCase):
         usuario = SimpleNamespace(id_usuario=12, es_admin=False)
         datos = tarea_service.TareaGrupalCreate(
             nombre="Tarea sintética",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=30,
             id_categoria=1,
