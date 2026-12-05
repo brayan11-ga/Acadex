@@ -1,0 +1,138 @@
+.landing-hero__scene {
+  position: relative;
+  width: 113%;
+  margin-inline-start: -6%;
+  aspect-ratio: 4 / 3;
+  pointer-events: none;
+}
+
+.landing-hero__scene :is(.landing-hero__sky, .landing-hero__world, .landing-hero__mountains, .landing-hero__island) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.landing-hero__sky {
+  background:
+    radial-gradient(ellipse at 65% 37%, var(--landing-sky), transparent 61%),
+    radial-gradient(ellipse at 50% 63%, var(--landing-haze), transparent 68%);
+}
+
+.landing-hero__stars {
+  position: absolute;
+  top: 21%;
+  left: 28%;
+  width: 3px;
+  height: 3px;
+  color: var(--landing-blue);
+  opacity: 0.75;
+}
+
+.landing-hero__stars > span {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  box-shadow: 30px -38px, 102px -12px var(--landing-violet), 210px -31px, 325px 14px, -42px 58px, 104px 76px var(--landing-violet);
+}
+
+.landing-hero__stars > span:last-child {
+  inset: 18px auto auto 72px;
+  width: 2px;
+  height: 2px;
+  box-shadow: -45px 21px, 66px -55px var(--landing-violet), 122px 15px, 212px 38px, 333px 36px, 290px -41px var(--landing-violet);
+}
+
+.landing-hero__moon {
+  position: absolute;
+  top: 5%;
+  right: 18%;
+  width: 13%;
+  max-width: 112px;
+  color: var(--landing-violet);
+  filter: drop-shadow(0 0 18px var(--landing-glow));
+}
+
+.landing-hero__moon svg { display: block; width: 100%; }
+.landing-hero__moon-body { fill: var(--landing-moon-base); }
+.landing-hero__moon-face { fill: var(--landing-moon-face); }
+.landing-hero__moon-light { fill: var(--landing-moon-light); opacity: 0.72; }
+.landing-hero__moon-shadow { fill: var(--landing-moon-base); opacity: 0.55; }
+
+.landing-hero__mountains {
+  mask-image: linear-gradient(90deg, transparent, #000 13% 89%, transparent), linear-gradient(#000 70%, transparent 98%);
+  mask-composite: intersect;
+}
+
+.landing-hero__ridge--far { fill: var(--landing-ridge-far); }
+.landing-hero__ridge--near { fill: var(--landing-ridge-near); }
+.landing-hero__ridge-facets { fill: var(--landing-ridge-facet); }
+.landing-hero__ridge-steps { stroke: var(--landing-grid); stroke-width: 2; opacity: 0.55; }
+.landing-hero__ridge-lights { fill: var(--landing-blue); opacity: 0.32; }
+.landing-hero__horizon { stroke: var(--landing-grid); stroke-width: 1; opacity: 0.45; }
+
+.landing-hero__beam {
+  position: absolute;
+  left: 30%;
+  bottom: 23%;
+  width: 47%;
+  height: 66%;
+  background: linear-gradient(0deg, var(--landing-haze), transparent 95%);
+  border-inline: 1px solid var(--landing-glow);
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+}
+
+.landing-hero__island-shadow { fill: var(--landing-shadow); }
+.landing-hero__island-base { fill: var(--landing-island-base); }
+.landing-hero__island-side { fill: var(--landing-island-side); }
+.landing-hero__island-top { fill: var(--landing-island); }
+.landing-hero__island-edge { fill: var(--landing-edge); }
+.landing-hero__island-seams { stroke: var(--landing-grid); stroke-width: 2; opacity: 0.75; }
+.landing-hero__edge-lights { stroke: var(--landing-blue); stroke-width: 3; opacity: 0.65; }
+.landing-hero__platform-deck { fill: var(--landing-panel); stroke: var(--landing-grid); stroke-width: 2; }
+.landing-hero__platform-grid { stroke: var(--landing-grid); stroke-width: 1; opacity: 0.45; }
+.landing-hero__plinth-side,
+.landing-hero__outpost-side { fill: var(--landing-island-side); }
+.landing-hero__plinth-top,
+.landing-hero__outpost-top { fill: var(--landing-plinth); stroke: var(--landing-edge); stroke-width: 2; }
+.landing-hero__plinth-rail { stroke: var(--landing-violet); stroke-width: 2; opacity: 0.65; }
+.landing-hero__outpost-rail { stroke: var(--landing-blue); stroke-width: 2; opacity: 0.75; }
+.landing-hero__circuit { stroke: var(--landing-edge); stroke-width: 4; }
+.landing-hero__circuit--bright,
+.landing-hero__signal { stroke: var(--landing-green); stroke-width: 3; }
+.landing-hero__signal { opacity: 0.68; }
+.landing-hero__pixel,
+.landing-hero__exit-ticks { fill: var(--landing-green); }
+.landing-hero__exit-ticks { opacity: 0.68; }
+.landing-hero__exit-path { stroke: var(--landing-green); stroke-width: 3; opacity: 0.85; }
+
+.landing-hero__beacon {
+  position: absolute;
+  top: 60%;
+  width: clamp(7px, 1.55%, 13px);
+  height: 7.2%;
+  border-right: 3px solid var(--landing-island-side);
+  background: var(--landing-edge);
+}
+
+.landing-hero__beacon--left { left: 19.1%; }
+.landing-hero__beacon--right { left: 82.2%; top: 61%; }
+
+.landing-hero__beacon > span {
+  position: absolute;
+  top: -4px;
+  left: -2px;
+  width: calc(100% + 6px);
+  height: 6px;
+  background: var(--landing-green);
+  box-shadow: 0 0 16px var(--landing-haze);
+}
+
+@media (max-width: 959px) {
+  .landing-hero__scene { width: 100%; margin-inline-start: 0; }
+}
+
+@media (max-width: 480px) {
+  .landing-hero__moon { top: 0.5%; right: 16%; width: 12%; }
+  .landing-hero__stars { left: 20%; }
+}

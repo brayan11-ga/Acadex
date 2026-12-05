@@ -1,25 +1,34 @@
 // src/contexts/ThemeContext.tsx
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
+import { ThemeContext } from "./useTheme";
 
-interface ThemeContextType {
-    isDarkMode: boolean;
-    toggleTheme: () => void;
-}
+// Misma clave y formato que usa el script de index.html y el resto de la app.
+const THEME_STORAGE_KEY = 'acadex_dark_mode';
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+// Sin valor, con localStorage no disponible o con un valor inválido: oscuro.
+const readInitialDarkMode = () => {
+    try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === null) return true;
+        return JSON.parse(savedTheme) !== false;
+    } catch {
+        return true;
+    }
+};
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-    // Inicializamos leyendo del localStorage para que persista al cambiar de ruta
-    const [isDarkMode, setIsDarkMode] = useState(() => {
-        const savedTheme = localStorage.getItem('acadex_dark_mode');
-        return savedTheme !== null ? JSON.parse(savedTheme) : true;
-    });
+    // Inicializamos con la misma lógica que el script anti-parpadeo.
+    const [isDarkMode, setIsDarkMode] = useState(readInitialDarkMode);
 
     const toggleTheme = () => {
         setIsDarkMode((prev: boolean) => {
             const nextMode = !prev;
-            localStorage.setItem('acadex_dark_mode', JSON.stringify(nextMode));
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(nextMode));
+            } catch {
+                // Si localStorage falla, el cambio de tema sigue funcionando en memoria.
+            }
             return nextMode;
         });
     };
@@ -33,12 +42,4 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
             {children}
         </ThemeContext.Provider>
     );
-};
-
-export const useTheme = () => {
-    const context = useContext(ThemeContext);
-    if (!context) {
-        throw new Error('useTheme debe usarse dentro de un ThemeProvider');
-    }
-    return context;
 };

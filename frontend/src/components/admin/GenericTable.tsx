@@ -10,6 +10,7 @@ interface AccionExtra<T> {
 
 interface GenericTableProps<T> {
     columnas: ColumnConfig<T>[];
+    titulo?: string;
     filas: T[];
     cargando?: boolean;
     soloLectura?: boolean;
@@ -21,6 +22,7 @@ interface GenericTableProps<T> {
 
 export function GenericTable<T extends Record<string, any>>({
     columnas,
+    titulo = "Registros",
     filas,
     cargando = false,
     soloLectura = false,
@@ -50,46 +52,50 @@ export function GenericTable<T extends Record<string, any>>({
     }
 
     return (
-    <table className="tabla-admin">
-        <thead>
-        <tr>
-            {columnas.map((col) => (
-            <th key={String(col.key)}>{col.label}</th>
-            ))}
-            {mostrarAcciones && <th>Acciones</th>}
-        </tr>
-        </thead>
-        <tbody>
-        {filas.map((fila, i) => (
-            <tr key={i}>
-            {columnas.map((col) => (
-                <td key={String(col.key)}>
-                {col.render ? col.render(fila) : String(fila[col.key] ?? '')}
-                </td>
-            ))}
-            {mostrarAcciones && (
-                <td>
-                {onEditar && <button className="btn btn-secundario" onClick={() => onEditar(fila)}>
-                    Editar
-                </button>}
-                {onEliminar && <button className="btn btn-peligro" onClick={() => onEliminar(fila)}>
-                    Eliminar
-                </button>}
-                {accionesExtra.map((accion) => (
-                    <button
-                    key={accion.etiqueta}
-                    className={accion.claseCss ?? 'btn btn-secundario'}
-                    onClick={() => accion.onClick(fila)}
-                    >
-                    {accion.etiqueta}
-                    </button>
+      <div className="responsive-scroll admin-table-scroll" role="region" aria-label={titulo} tabIndex={0}>
+        <table className="tabla-admin">
+            <thead>
+            <tr>
+                {columnas.map((col) => (
+                <th scope="col" key={String(col.key)}>{col.label}</th>
                 ))}
-                </td>
-            )}
+                {mostrarAcciones && <th scope="col">Acciones</th>}
             </tr>
-        ))}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+            {filas.map((fila, i) => (
+                <tr key={i}>
+                {columnas.map((col) => (
+                    <td key={String(col.key)}>
+                    {col.render ? col.render(fila) : String(fila[col.key] ?? '')}
+                    </td>
+                ))}
+                {mostrarAcciones && (
+                    <td>
+                    <div className="admin-table-actions">
+                    {onEditar && <button className="btn btn-secundario" onClick={() => onEditar(fila)}>
+                        Editar
+                    </button>}
+                    {onEliminar && <button className="btn btn-peligro" onClick={() => onEliminar(fila)}>
+                        Eliminar
+                    </button>}
+                    {accionesExtra.map((accion) => (
+                        <button
+                        key={accion.etiqueta}
+                        className={accion.claseCss ?? 'btn btn-secundario'}
+                        onClick={() => accion.onClick(fila)}
+                        >
+                        {accion.etiqueta}
+                        </button>
+                    ))}
+                    </div>
+                    </td>
+                )}
+                </tr>
+            ))}
+            </tbody>
+        </table>
+      </div>
     );
 }
 

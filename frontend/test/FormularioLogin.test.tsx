@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import { FormularioLogin } from '../src/components/login/FormularioLogin';
 
@@ -20,6 +20,61 @@ vi.mock('../src/services/adminapi', () => ({
 }));
 
 describe('CP-2 - Inicio de sesión', () => {
+  test('muestra el mensaje de registro después de limpiar el estado del historial', () => {
+    function LoginConHistorial() {
+      const { state } = useLocation();
+      const tipo = useNavigationType();
+      return (
+        <>
+          <FormularioLogin />
+          <output aria-label="Historial">{tipo} {JSON.stringify(state)}</output>
+        </>
+      );
+    }
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[{
+          pathname: '/iniciarSesion',
+          state: { mensajeExito: 'Cuenta creada correctamente' },
+        }]}>
+          <LoginConHistorial />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    expect(screen.getByText('Cuenta creada correctamente')).toHaveAttribute('role', 'status');
+    expect(screen.getByLabelText('Historial')).toHaveTextContent('REPLACE null');
+  });
+
+  test('muestra y vuelve a ocultar la contraseña sin enviar el formulario', async () => {
+    const user = userEvent.setup();
+    vi.mocked(iniciarSesion).mockClear();
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <FormularioLogin />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const campo = screen.getByLabelText('Contraseña');
+    const control = screen.getByRole('button', { name: 'Mostrar contraseña' });
+    await user.type(campo, 'ClaveDePrueba');
+    expect(campo).toHaveAttribute('type', 'password');
+    expect(control).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(control);
+    expect(control).toHaveAccessibleName('Ocultar contraseña');
+    expect(control).toHaveAttribute('aria-pressed', 'true');
+    expect(campo).toHaveAttribute('type', 'text');
+
+    await user.keyboard('{Enter}');
+    expect(campo).toHaveAttribute('type', 'password');
+    expect(campo).toHaveValue('ClaveDePrueba');
+    expect(iniciarSesion).not.toHaveBeenCalled();
+  });
+
   test('debe iniciar sesión correctamente y redirigir al panel', async () => {
     const user = userEvent.setup();
 
@@ -66,7 +121,8 @@ describe('CP-2 - Inicio de sesión', () => {
 
     expect(iniciarSesion).toHaveBeenCalledWith(
       'prueba@acadex.com',
-      'Prueba123'
+      'Prueba123',
+      undefined,
     );
 
     expect(localStorage.getItem('access_token')).toBe(
@@ -130,7 +186,8 @@ describe('CP-2 - Inicio de sesión', () => {
 
   expect(iniciarSesion).toHaveBeenCalledWith(
     'usuario@incorrecto.com',
-    'ContraseñaIncorrecta'
+    'ContraseñaIncorrecta',
+    undefined,
   );
 
   expect(localStorage.getItem('access_token')).toBeNull();

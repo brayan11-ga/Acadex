@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="acadex-service-state" content="maintenance">
+  <title>Mantenimiento de Acadex</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #070c17;
+      color: #f1eaff;
+      font-family: Inter, system-ui, sans-serif;
+    }
+    body {
+      min-height: 100dvh;
+      margin: 0;
+      padding: clamp(1rem, 5vw, 3rem);
+      box-sizing: border-box;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 18%, #211941, #070c17 70%);
+    }
+    main {
+      width: min(100%, 33rem);
+      box-sizing: border-box;
+      border: 1px solid #544377;
+      border-top: 4px solid #a68bff;
+      border-radius: 10px;
+      background: #0d1526;
+      padding: clamp(1.5rem, 6vw, 3rem);
+    }
+    .brand {
+      margin: 0 0 1.5rem;
+      color: #c4afff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(1.65rem, 5vw, 2.5rem);
+      line-height: 1.15;
+      margin: 0 0 0.75rem;
+    }
+    p {
+      color: #c4bada;
+      line-height: 1.6;
+      margin: 0;
+    }
+    [data-service-state="maintenance"] .unavailable,
+    [data-service-state="unavailable"] .maintenance {
+      display: none;
+    }
+  </style>
+</head>
+<body data-service-state="maintenance">
+  <main>
+    <p class="brand">Acadex</p>
+    <section class="maintenance">
+      <h1>Mantenimiento programado</h1>
+      <p>Estamos actualizando Acadex. Podrás volver a entrar cuando termine el mantenimiento.</p>
+    </section>
+    <section class="unavailable">
+      <h1>Acadex no está disponible</h1>
+      <p>No pudimos confirmar que el servicio esté listo. Intenta de nuevo en unos momentos.</p>
+    </section>
+  </main>
+</body>
+</html>

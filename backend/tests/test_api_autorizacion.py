@@ -1,10 +1,12 @@
 # Ruta: backend/tests/test_api_autorizacion.py
 import sys
 import unittest
+from datetime import UTC, date, datetime, timedelta
+from unittest.mock import MagicMock, patch
 from datetime import date, datetime, timedelta
 from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock, patch
-
+from unittest.mock import patch
 from fastapi import HTTPException
 from fastapi.dependencies import utils as fastapi_dependency_utils
 from fastapi.security import HTTPAuthorizationCredentials
@@ -37,6 +39,7 @@ except ImportError:
 # framework's import-time guard while registering the unrelated API routes.
 fastapi_dependency_utils.ensure_multipart_is_installed = lambda: None
 
+from app.core.fechas_tarea import ahora_entrega
 from app.core.security import create_access_token
 from app.dependencies.auth import get_usuario_actual, security_scheme
 from app.main import api, health_live, health_ready
@@ -47,6 +50,7 @@ from app.models.grupo import Grupo
 from app.models.integrante import Integrante
 from app.models.tarea import Tarea
 from app.api.v1.endpoints.sesiones_cronometro import iniciar_sesion as iniciar_sesion_endpoint
+from app.api.v1.endpoints.tareas import crear_tarea_con_pdf
 from app.models.usuario import Usuario
 from app.repositories import tarea_repository
 from app.services import perfil_service, sesion_cronometro_service, tarea_service
@@ -77,6 +81,13 @@ class SesionFalsa:
 
 
 class AutenticacionRutasTests(unittest.TestCase):
+    def test_crear_tarea_con_pdf_rechaza_datos_invalidos_con_422(self):
+        with self.assertRaises(HTTPException) as error:
+            crear_tarea_con_pdf(datos="{", archivo=Mock(), db=Mock(), usuario_actual=Mock())
+
+        self.assertEqual(error.exception.status_code, 422)
+        self.assertEqual(error.exception.detail, "Los datos de la tarea no son válidos.")
+
     def test_health_live_no_depende_de_postgresql(self):
         self.assertEqual(health_live(), {"status": "ok"})
 
@@ -219,16 +230,23 @@ class AutorizacionServiciosTests(unittest.TestCase):
         self.assertEqual(error.exception.status_code, 403)
 
     def test_listado_de_grupo_exige_pertenencia(self):
+        db=MagicMock()
+        ahora = datetime(2026, 12, 5, 9)
         tarea = SimpleNamespace(id_tarea=4, id_grupo=7)
         with (
             patch.object(tarea_service.grupo_repository, "obtener_integrante", side_effect=[SimpleNamespace(rol="miembro"), None]),
             patch.object(tarea_service.tarea_repository, "obtener_tareas_por_grupo", return_value=[tarea]) as listar,
+            patch.object(tarea_service, "ahora_entrega", return_value=ahora),
+            patch.object(tarea_service.prioridad_service, "recalcular_visibles") as recalcular,
+            patch.object(tarea_service, "_adjuntar_total_archivos", side_effect=lambda _db, tareas: tareas),
         ):
-            self.assertEqual(tarea_service.listar_tareas_de_grupo(None, 7, 12), [tarea])
+            self.assertEqual(tarea_service.listar_tareas_de_grupo(db, 7, 12), [tarea])
             with self.assertRaises(HTTPException) as error:
-                tarea_service.listar_tareas_de_grupo(None, 7, 13)
+                tarea_service.listar_tareas_de_grupo(db, 7, 13)
         self.assertEqual(error.exception.status_code, 403)
-        listar.assert_called_once_with(None, 7)
+        self.assertEqual(listar.call_count, 2)
+        listar.assert_called_with(db, 7, ahora=ahora)
+        recalcular.assert_called_once_with(db, [tarea], ahora=ahora)
 
     def test_calendario_no_acepta_id_de_otro_usuario(self):
         with patch.object(tarea_service.tarea_repository, "obtener_tareas_por_rango") as consultar:
@@ -242,22 +260,28 @@ class AutorizacionServiciosTests(unittest.TestCase):
     def test_creacion_personal_reemplaza_id_usuario_del_cliente(self):
         datos = tarea_service.TareaCreate(
             nombre="Tarea privada",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=2,
             tiempo_estimado=30,
             id_categoria=1,
             id_usuario=13,
         )
+        db=Mock()
         actor = SimpleNamespace(id_usuario=12, es_admin=False)
         creada = SimpleNamespace(id_usuario=12)
-        with patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=creada) as crear:
-            self.assertIs(tarea_service.crear_tarea(None, datos, actor), creada)
+        with (
+            patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=creada) as crear,
+            patch.object(tarea_service.prioridad_service, "asignar_prioridad_inicial"),
+        ):
+            self.assertIs(tarea_service.crear_tarea(db, datos, actor), creada)
         self.assertEqual(crear.call_args.args[1].id_usuario, 12)
 
     def test_usuario_no_lider_no_crea_tarea_en_grupo_por_ruta_general(self):
         datos = tarea_service.TareaCreate(
             nombre="Tarea de grupo",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=2,
             tiempo_estimado=30,
             id_categoria=1,
@@ -371,7 +395,8 @@ class AutorizacionServiciosTests(unittest.TestCase):
         usuario = SimpleNamespace(id_usuario=12, es_admin=False)
         datos = tarea_service.TareaGrupalCreate(
             nombre="Tarea sintética",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=30,
             id_categoria=1,
@@ -456,11 +481,23 @@ class AutorizacionPerfilYSesionTests(unittest.TestCase):
         listar.assert_not_called()
 
     def test_propietario_puede_finalizar_y_listar_sus_sesiones(self):
-        inicio = datetime.utcnow() - timedelta(minutes=5)
-        sesion = SimpleNamespace(id_usuario=12, fecha_inicio=inicio, fecha_fin=None)
-        finalizada = SimpleNamespace(id_usuario=12, fecha_inicio=inicio, fecha_fin=datetime.utcnow())
+        ahora = datetime.now(UTC).replace(tzinfo=None)
+        inicio = ahora - timedelta(minutes=5)
+        sesion = SimpleNamespace(
+            id_usuario=12, id_tarea=5, fecha_inicio=inicio, fecha_fin=None,
+            fecha_aviso=None, fecha_confirmacion=None,
+        )
+        finalizada = SimpleNamespace(
+            id_usuario=12, id_tarea=5, fecha_inicio=inicio, fecha_fin=ahora,
+        )
+        tarea = SimpleNamespace(
+            id_tarea=5, id_usuario=None, id_grupo=3, nombre="Tarea",
+            tiempo_acumulado=0, cronometro_activo=True, ultima_pausa=None,
+        )
         with (
             patch.object(sesion_cronometro_service.repo, "get_sesion_by_id", return_value=sesion),
+            patch.object(sesion_cronometro_service.tarea_repository, "obtener_tarea_por_id", return_value=tarea),
+            patch.object(sesion_cronometro_service.perfil_repository, "get_perfil_by_usuario", return_value=None),
             patch.object(sesion_cronometro_service.repo, "update_sesion", return_value=finalizada) as actualizar,
             patch.object(sesion_cronometro_service.repo, "get_sesiones_by_usuario", return_value=[finalizada]) as listar,
         ):
@@ -468,7 +505,6 @@ class AutorizacionPerfilYSesionTests(unittest.TestCase):
             self.assertEqual(sesion_cronometro_service.listar_sesiones_usuario(None, 12, 12), [finalizada])
         actualizar.assert_called_once()
         listar.assert_called_once_with(None, 12)
-
 
 class ConsultasTareaAisladasTests(unittest.TestCase):
     def test_listado_y_calendario_filtran_a_tareas_del_usuario_y_sus_grupos(self):

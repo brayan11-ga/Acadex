@@ -1,0 +1,63 @@
+:is(.landing-container, .public-navbar) .landing-button {
+  --landing-action-accent: #6d4cdb;
+  --landing-action-hover: #5c3dc5;
+  --landing-action-border: #62577e;
+  --landing-action-text: #f4f1ff;
+  --landing-action-focus: #85c5ff;
+  --landing-action-shadow: #3d2c72;
+  --landing-action-hover-surface: #262039;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 1px solid var(--landing-action-border);
+  border-radius: 2px;
+  color: var(--landing-action-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+html.light-mode :is(.landing-container, .public-navbar) .landing-button {
+  --landing-action-accent: #5938c4;
+  --landing-action-hover: #4929ae;
+  --landing-action-border: #9b8aba;
+  --landing-action-text: #201b3b;
+  --landing-action-focus: #285fa4;
+  --landing-action-shadow: #b2a2da;
+  --landing-action-hover-surface: #e3d9f4;
+}
+
+:is(.landing-container, .public-navbar) .landing-button--primary {
+  border-color: var(--landing-action-accent);
+  background-color: var(--landing-action-accent);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--landing-action-shadow);
+}
+
+:is(.landing-container, .public-navbar) .landing-button--primary:hover {
+  background-color: var(--landing-action-hover);
+  transform: translateY(-2px);
+}
+
+:is(.landing-container, .public-navbar) .landing-button--secondary:hover { background-color: var(--landing-action-hover-surface); }
+
+:is(.landing-container, .public-navbar) .landing-button:focus-visible {
+  outline: 2px solid var(--landing-action-focus);
+  outline-offset: 4px;
+}
+
+.public-navbar .landing-button {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.landing-container, .public-navbar) .landing-button { transition: none; }
+  :is(.landing-container, .public-navbar) .landing-button:hover { transform: none; }
+}

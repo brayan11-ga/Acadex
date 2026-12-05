@@ -1,3 +1,5 @@
+import "../../styles/adjuntos-tarea.css";
+import { ModalOverlay } from "../ui/ModalOverlay";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, Eye, FileImage, FileText, Paperclip, Trash2, UploadCloud, X } from "lucide-react";
@@ -82,13 +84,8 @@ export function SeccionAdjuntosTarea({ idTarea, modo }: SeccionAdjuntosTareaProp
   }, [idTarea]);
 
   useEffect(() => {
+    if (!adjuntosHabilitados()) return;
     let activo = true;
-    if (!adjuntosHabilitados()) {
-      setCargandoAdjuntos(false);
-      return () => {
-        activo = false;
-      };
-    }
     void listarArchivosTarea(idTarea)
       .then((resultado) => {
         if (activo) setAdjuntos(resultado);
@@ -286,20 +283,12 @@ export function SeccionAdjuntosTarea({ idTarea, modo }: SeccionAdjuntosTareaProp
 
   const vistaPreviaPortal = vistaPrevia && typeof document !== "undefined"
     ? createPortal(
-      <div
+      <ModalOverlay
         className="pixel-adjunto-vista-overlay"
-        onClick={(evento) => {
-          evento.stopPropagation();
-          cerrarVistaPrevia();
-        }}
+        label={`Vista previa de ${vistaPrevia.archivo.nombre}`}
+        onDismiss={cerrarVistaPrevia}
       >
-        <section
-          className="pixel-adjunto-vista"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Vista previa de ${vistaPrevia.archivo.nombre}`}
-          onClick={(evento) => evento.stopPropagation()}
-        >
+        <section className="pixel-adjunto-vista">
           <header className="pixel-adjunto-vista-header">
             <span className="pixel-adjunto-icono"><IconoArchivo nombre={vistaPrevia.archivo.nombre} /></span>
             <div className="pixel-adjunto-vista-titulo">
@@ -355,7 +344,7 @@ export function SeccionAdjuntosTarea({ idTarea, modo }: SeccionAdjuntosTareaProp
             )}
           </div>
         </section>
-      </div>,
+      </ModalOverlay>,
       document.body,
     )
     : null;

@@ -13,7 +13,7 @@ Este documento cubre cambios de esquema, administración local y las barreras de
 | [historico/](historico/README.md) | Archivo SQL de la ruta manual anterior, con el volcado base, las reversiones y los snapshots de Supabase |
 | [backend/app/db/init.sql](../backend/app/db/init.sql) | Archivo vacío, sin participación en el arranque |
 
-Alembic es el único sistema de migraciones activo. Su revisión inicial lleva incorporado el esquema base. Las revisiones posteriores añaden autoría de archivos, consentimientos, límites y bloqueos de IA, guardas de seguridad y `tareas.max_archivos`. La cadena de esta rama termina en `20261018_01`. Comprueba siempre las revisiones de tu rama.
+Alembic es el único sistema de migraciones activo. Su revisión inicial lleva incorporado el esquema base. Las revisiones posteriores añaden autoría de archivos, consentimientos, límites y bloqueos de IA, guardas de seguridad y `tareas.max_archivos`. La cadena de esta rama termina en `20261120_01`. Comprueba siempre las revisiones de tu rama.
 
 No añadas cambios nuevos a los SQL históricos. Tampoco hay un `seed.sql` vigente para crear administradores: usa el comando dedicado más abajo.
 
@@ -64,7 +64,7 @@ Para automatización, el script recibe `ACADEX_ADMIN_EMAIL`, `ACADEX_ADMIN_PASSW
 
 La secuencia de ejecución y limpieza está en [Calidad y pruebas](../docs/calidad-y-pruebas.md#3-backend-y-postgresql-en-el-entorno-aislado).
 
-[docker-compose.test.yml](../docker-compose.test.yml) usa una base `acadex_test` en `db:5432`, almacenamiento `tmpfs`, red interna y un marcador montado solo en los runners. No comparte el volumen persistente de desarrollo.
+[tools/compose/docker-compose.test.yml](../tools/compose/docker-compose.test.yml) usa una base `acadex_test` en `db:5432`, almacenamiento `tmpfs`, red interna y un marcador montado solo en los runners. No comparte el volumen persistente de desarrollo.
 
 Puedes personalizar:
 
@@ -86,4 +86,4 @@ Esta guía no verifica ni modifica Supabase por sí sola. Las evidencias histór
 
 Antes de cualquier migración en producción, se deben comprobar el esquema, el historial de Alembic, un respaldo recuperable, las políticas RLS y los permisos del rol de migración.
 
-La activación del Pre-Deploy de Render requiere una validación independiente.
+Render tiene configurado el [Pre-Deploy](../docs/DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). La comprobación del 22 de noviembre de 2026 mantuvo `20261120_01`. Cada revisión nueva que cambie el esquema requiere un ensayo propio antes de liberar.

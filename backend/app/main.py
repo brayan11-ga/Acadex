@@ -13,6 +13,7 @@ from app.db.session import engine
 from app.services import supabase_storage
 
 settings.validar_configuracion_produccion()
+settings.validar_configuracion_turnstile()
 
 api = FastAPI(title="Acadex API")
 
@@ -24,12 +25,12 @@ def root():
     return {"mensaje": "Acadex funcionando"}
 
 
-@api.get("/health/live", include_in_schema=False)
+@api.api_route("/health/live", methods=["GET", "HEAD"], include_in_schema=False)
 def health_live():
     return {"status": "ok"}
 
 
-@api.get("/health/ready", include_in_schema=False)
+@api.api_route("/health/ready", methods=["GET", "HEAD"], include_in_schema=False)
 def health_ready():
     try:
         with engine.connect() as connection:

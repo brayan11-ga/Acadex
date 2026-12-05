@@ -1,44 +1,73 @@
 # app/schemas/estadisticas_schema.py
-from pydantic import BaseModel
-from typing import List, Optional
+from datetime import datetime
+from pydantic import BaseModel, Field
+from typing import List, Optional, Literal
 
 # 1. Bloque: Meta Semanal (Weekly Goal)
 class MetaSemanalSchema(BaseModel):
-    porcentaje: int        # Ej: 82
+    porcentaje: int | None  # Ej: 82
     completadas: int       # Ej: 41
     total: int             # Ej: 50
-    tendencia: str         # Ej: "+12% esta semana"
+    tendencia: str | None  # Comparación con la semana anterior.
 
-# 2. Bloque: Gráfico de Tareas (Tasks Completed)
-class DiaEstadisticaSchema(BaseModel):
-    dia: str               # Ej: "MON", "TUE"
-    cantidad: int          # Cantidad de tareas completadas
-    actual: bool = False   # Para resaltar el día de hoy si lo deseas
+class RendimientoCategoriaSchema(BaseModel):
+    id_categoria:int
+    categoria:str
+    total_tareas:int
+    tiempo_estimado_prom:float = 0
+    tiempo_real_prom:float = 0
+    dificultad_estimada_prom:float = 0
+    dificultad_real_prom:Optional[float]=None
+    diferencia_dificultad: float | None = None
+    completadas_con_retraso: int = 0
+    vencidas_sin_completar: int = 0
+    serie_tiempos_min: list[float] = Field(default_factory=list)
+    estado:Literal["eficiente","deficiente","insuficiente"]
+    mejora_tiempo:Optional[Literal["mejora","estable","empeora"]]=None
+    variacion_tiempo_pct: Optional[float]=None
+    recomendacion:Literal["subir","mantener","bajar","sin_datos"]
 
-# 3. Bloque: Tarjetas pequeñas de métricas (Focus, Top Category, Avg)
-class FocusScoreSchema(BaseModel):
-    puntaje: int           # Ej: 94
-    nivel: str             # Ej: "Nivel Élite" o la flechita verde
-
-class CategoriaTopSchema(BaseModel):
-    nombre: str            # Ej: "Desarrollo Backend"
-    horas_dedicadas: float # Ej: 18.5
-
-class PromedioTiempoSchema(BaseModel):
-    minutos: int           # Ej: 42
-    tendencia: str         # Ej: "-8% (Más rápido)"
-
-# 4. Bloque: Textos de Análisis (Efficiency Insights & AI Suggestion)
-class InsightSchema(BaseModel):
-    titulo: str            # Ej: "Pico de rendimiento detectado"
-    descripcion: str       # Ej: "Tu tasa de completitud es 40% mayor en la mañana..."
-
-# 5. EL ESQUEMA PRINCIPAL (El JSON final que agrupa todo)
 class ResumenEstadisticasResponse(BaseModel):
     meta_semanal: MetaSemanalSchema
-    grafico_diario: List[DiaEstadisticaSchema]
-    focus_score: FocusScoreSchema
-    categoria_top: CategoriaTopSchema
-    promedio_tiempo: PromedioTiempoSchema
-    insights: List[InsightSchema]
-    sugerencia_ia: Optional[InsightSchema] = None # Opcional por si no hay datos para la IA
+    categorias:list[RendimientoCategoriaSchema]
+
+class IntegranteProgresoSchema(BaseModel):
+    id_usuario:int
+    completado:bool
+
+class TareaProgresoSchema(BaseModel):
+    id_tarea:int
+    nombre:str
+    integrantes:List[IntegranteProgresoSchema]
+    fecha_entrega: datetime
+    vencida: bool
+
+class ProgresoGrupoResponse(BaseModel):
+    id_grupo:int
+    total_tareas:int
+    tareas_completadas:int
+    tareas_vencidas: int
+    tareas:list[TareaProgresoSchema]
+
+class SesionTareaSchema(BaseModel):
+    inicio: datetime
+    fin: Optional[datetime] = None
+    duracion_min: float
+
+class TareaCategoriaSchema(BaseModel):
+    id_tarea: int
+    nombre: str
+    fecha_entrega: datetime
+    fecha_completado: datetime
+    con_retraso: bool
+    tiempo_estimado: float          # min
+    tiempo_real: float              # min
+    dificultad_estimada: int
+    dificultad_real: Optional[int] = None
+    estado: Literal["eficiente", "deficiente"]
+    sesiones: list[SesionTareaSchema]
+
+class TareasCategoriaResponse(BaseModel):
+    id_categoria: int
+    categoria: str
+    tareas: list[TareaCategoriaSchema]

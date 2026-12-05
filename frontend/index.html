@@ -1,13 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!-- Tema inicial: se ejecuta antes de la app para evitar el parpadeo. -->
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('acadex_dark_mode');
+        var parsedTheme = savedTheme === null ? true : JSON.parse(savedTheme);
+        if (parsedTheme === false) {
+          document.documentElement.classList.add('light-mode');
+        }
+      } catch (error) {
+        // Sin localStorage o con un valor inválido se mantiene el tema oscuro.
+      }
+    </script>
     <link rel="icon" type="image/png" sizes="192x192" href="./src/assets/logos/1.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Acadex</title>
+    <meta
+    name="description"
+    content="Organiza tus actividades académicas, gestiona tus tareas, colabora con tu equipo y consulta tu progreso desde un mismo espacio con Acadex."
+    />
+    <title>Acadex | Organiza tus actividades académicas</title>
   </head>
   <body>
     <div id="root"></div>

@@ -52,6 +52,7 @@ const tareaGrupal: TareaBackend = {
   id_grupo: 7,
   max_archivos: 5,
   total_archivos: 2,
+  vencida: false,
   cronometro_activo: false,
   tiempo_acumulado: 0,
 };
@@ -108,6 +109,7 @@ describe("max_archivos en la edición de tarea grupal", () => {
         expect.objectContaining({ max_archivos: 8 }),
       ),
     );
+    expect(servicios.actualizar.mock.calls[0][1]).not.toHaveProperty("fecha_entrega");
     expect(onTareaCreada).toHaveBeenCalledTimes(1);
   });
 

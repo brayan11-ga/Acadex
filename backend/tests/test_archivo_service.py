@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import nullcontext
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 from fastapi import HTTPException, UploadFile
 from starlette.datastructures import Headers
 
+from app.core.fechas_tarea import ahora_entrega
 from app.services import archivo_service, tarea_service
 from app.schemas.tarea import TareaCreate
 
@@ -562,7 +563,7 @@ class CrearTareaConPdfTests(unittest.TestCase):
         return TareaCreate(
             nombre="Guía",
             descripcion="Resolver preguntas",
-            fecha_entrega=datetime(2026, 10, 20),
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=60,
             id_categoria=4,
@@ -575,7 +576,8 @@ class CrearTareaConPdfTests(unittest.TestCase):
         archivo_pdf = crear_upload("guia.pdf", b"%PDF-1.7", "application/pdf")
 
         with (
-            patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=tarea) as crear_tarea,
+        patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=tarea) as crear_tarea,
+        patch.object(tarea_service.prioridad_service, "asignar_prioridad_inicial"),
             patch.object(archivo_service, "subir_archivo_tarea") as subir_pdf,
         ):
             resultado = tarea_service.crear_tarea_con_pdf(db, self.crear_datos(), usuario, archivo_pdf)
@@ -600,6 +602,7 @@ class CrearTareaConPdfTests(unittest.TestCase):
 
             with (
                 patch.object(tarea_service.tarea_repository, "crear_tarea", return_value=tarea),
+                patch.object(tarea_service.prioridad_service, "asignar_prioridad_inicial"),
                 patch.object(archivo_service, "subir_archivo_tarea", side_effect=fallar_subida),
                 self.assertRaises(HTTPException),
             ):

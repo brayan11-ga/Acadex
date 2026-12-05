@@ -3,9 +3,7 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
-  max-width: var(--container-width, 1180px);
-  margin: 0 auto;
-  padding: 28px 24px 40px;
+  padding: clamp(20px, 4vw, 28px) 0 40px;
   box-sizing: border-box;
 }
 
@@ -27,7 +25,7 @@
 }
 
 .pixel-title-main {
-  font-size: 1.8rem;
+  font-size: clamp(1.05rem, 3vw, 1.8rem);
   font-weight: bold;
   color: var(--text-main, #ffffff);
   margin: 0;
@@ -56,26 +54,10 @@
 
 /* El gráfico se reutiliza desde Estadísticas, pero en el Panel debe ocupar
    únicamente su columna para convivir con la tarea prioritaria. */
-.panel-grid-top .chart-container {
-  grid-column: auto;
-  min-width: 0;
-  min-height: 19rem;
-}
-
-.panel-grid-top .chart-container .bars-wrapper {
-  flex: 1;
-  height: auto;
-  min-height: 9rem;
-  padding-top: 1rem;
-}
 
 @media (max-width: 1024px) {
   .panel-grid-top {
     grid-template-columns: 1fr;
-  }
-
-  .panel-grid-top .chart-container {
-    min-height: auto;
   }
 }
 
@@ -105,14 +87,18 @@
 }
 
 .pixel-chip-priority {
-  background-color: rgba(2, 117, 255, 0.15);
-  color: var(--azure, #0275ff);
-  border: 1px solid var(--azure, #0275ff);
-  font-size: 0.75rem;
-  font-weight: bold;
-  padding: 4px 10px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--pixel-accent-soft);
+  border-radius: var(--pixel-radius);
+  background: color-mix(in srgb, var(--pixel-accent) 22%, transparent);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--pixel-accent) 40%, transparent);
+  color: var(--pixel-accent-soft);
+  font-family: var(--pixel-font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .prioridad-tiempo {
@@ -121,7 +107,7 @@
 }
 
 .prioridad-titulo {
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-size: clamp(1rem, 2vw, 1.5rem);
   font-weight: bold;
   color: var(--text-main, #ffffff);
   margin: 0;
@@ -143,8 +129,8 @@
 
 .pixel-btn-outline-success {
   background-color: transparent;
-  color: #45e0a8;
-  border: 2px solid #45e0a8;
+  color: var(--pixel-completado);
+  border: 2px solid var(--pixel-completado);
   padding: 8px 16px;
   border-radius: 4px;
   font-weight: bold;
@@ -156,14 +142,14 @@
 }
 
 .pixel-btn-outline-success:hover {
-  background-color: rgba(69, 224, 168, 0.1);
+  background-color: var(--pixel-completado-fondo);
 }
 
 /* La información de la tarea y el temporizador quedan balanceados en escritorio. */
 @media (min-width: 1200px) {
   .tarjeta-prioridad {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(12rem, 0.8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.9fr);
     grid-template-areas:
       "meta meta"
       "title timer"
@@ -198,143 +184,10 @@
   }
 }
 
-/* --- Grid Inferior: Próximas Tareas --- */
-.panel-grid-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.bottom-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.link-ver-todas {
-  font-size: 0.85rem;
-  color: var(--azure, #0275ff);
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.link-ver-todas:hover {
-  text-decoration: underline;
-}
-
-.proximas-tareas-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 24px;
-}
-
-.tarjeta-mini {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 12.5rem;
-  padding: 20px;
-  transition: transform var(--transition, 0.2s ease), border-color var(--transition, 0.2s ease);
-}
-
-.tarjeta-mini:hover {
-  transform: translateY(-2px);
-  border-color: var(--azure, #7c5cff);
-}
-
-.tarjeta-mini-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.85rem;
-  color: var(--text-muted, #94a3b8);
-}
-
-.tarjeta-mini-titulo {
-  font-size: 1rem;
-  font-weight: bold;
-  color: var(--text-main, #ffffff);
-  margin: 0;
-}
-
-.tarjeta-mini-desc {
-  font-size: 0.85rem;
-  color: var(--text-muted, #94a3b8);
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2; /* <-- Añadida por compatibilidad estándar */
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.tarjeta-mini-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.08));
-}
-
-.pixel-chip-tech {
-  background-color: rgba(69, 224, 168, 0.1);
-  color: #45e0a8;
-  font-size: 0.65rem;
-  font-weight: bold;
-  padding: 3px 8px;
-  border-radius: 4px;
-}
-
-.tarjeta-equipo {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--text-muted, #94a3b8);
-}
-
-.avatar-micro {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong, #2a3548);
-}
-
-.avatar-1 { background-color: #f59e0b; }
-.avatar-2 { background-color: #ec4899; }
-
-.mini-barra-progreso {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  background-color: rgba(255, 255, 255, 0.05);
-  border-radius: 4px;
-  height: 12px;
-  padding: 2px;
-  position: relative;
-  overflow: hidden;
-}
-
-.mini-barra-relleno {
-  background-color: #45e0a8;
-  height: 100%;
-  border-radius: 2px;
-}
-
-.mini-barra-porcentaje {
-  font-size: 0.65rem;
-  color: var(--text-main, #ffffff);
-  margin-left: auto;
-  font-weight: bold;
-}
-
 @media (max-width: 640px) {
   .panel-contenedor {
     gap: 22px;
-    padding: 20px 16px 32px;
+    padding-bottom: 32px;
   }
 
   .prioridad-top,
@@ -352,4 +205,207 @@
   .pixel-btn-outline-success {
     justify-content: center;
   }
+}
+
+/* --- Superficies del panel: mismo lenguaje que las tarjetas de /tareas --- */
+.panel-contenedor .pixel-panel {
+  background-color: var(--pixel-panel);
+  border: 1px solid var(--pixel-border);
+  border-radius: var(--pixel-radius);
+  box-shadow: none;
+}
+
+/* Franja de acento = prioritaria (la franja roja ya significa vencida) */
+.panel-contenedor .tarjeta-prioridad {
+  border-left: 3px solid var(--pixel-accent);
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pixel-accent) 10%, transparent),
+    transparent 45%
+  );
+}
+
+.panel-contenedor .pixel-btn-outline-success {
+  border-color: var(--pixel-completado);
+  color: var(--pixel-completado);
+  border-radius: var(--pixel-radius-sm);
+}
+
+/* --- Secciones de tareas --- */
+.panel-grid-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bottom-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pixel-border);
+}
+
+.bottom-header .pixel-subtitle-bold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--pixel-border-strong);
+  border-radius: 999px;
+  color: var(--pixel-ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.panel-vencidas .panel-contador {
+  border-color: var(--pixel-vencida);
+  color: var(--pixel-vencida);
+}
+
+.link-ver-todas {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pixel-accent-soft);
+  text-decoration: none;
+}
+
+.link-ver-todas:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.panel-lista-tareas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: 14px;
+}
+
+.panel-lista-tareas > .empty-state {
+  grid-column: 1 / -1;
+}
+
+/* Que los botones queden alineados abajo aunque los títulos tengan distinta altura */
+.panel-lista-tareas .tareas-grupo-tarjeta {
+  align-content: space-between;
+}
+
+.panel-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  min-height: 19rem;
+}
+
+.panel-grid-top > .panel-resumen:only-child {
+  grid-column: 1 / -1;
+}
+
+.panel-resumen-titulo {
+  margin: 0 0 6px;
+  font-family: var(--pixel-font-display);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--pixel-ink);
+}
+
+.panel-resumen-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--pixel-ink-faint);
+}
+
+.panel-resumen-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.panel-resumen-item {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--pixel-border);
+  border-radius: var(--pixel-radius-sm);
+  background: color-mix(in srgb, var(--pixel-panel-alt) 45%, var(--pixel-panel));
+}
+
+.panel-resumen-item dt {
+  font-size: 0.8rem;
+  color: var(--pixel-ink-soft);
+}
+
+.panel-resumen-item dd {
+  margin: 0;
+  font-family: var(--pixel-font-display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1;
+  color: var(--pixel-ink);
+}
+
+.panel-resumen-item.vacio dd {
+  color: var(--pixel-ink-faint);
+}
+
+.panel-resumen-item--vencidas:not(.vacio) {
+  border-left: 3px solid var(--pixel-vencida);
+}
+
+.panel-resumen-item--vencidas:not(.vacio) dd {
+  color: var(--pixel-vencida);
+}
+
+.panel-resumen-item--hoy:not(.vacio) dd {
+  color: var(--pixel-accent-soft);
+}
+
+.prioridad-titulo {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 80%, transparent 100%);
+}
+
+.panel-contenedor .panel-resumen {
+  border-left: 3px solid var(--pixel-border-strong);
+}
+
+.panel-resumen-item--vencidas:not(.vacio),
+.panel-resumen-item--hoy:not(.vacio),
+.panel-resumen-item--semana:not(.vacio),
+.panel-resumen-item--pendientes:not(.vacio) {
+  border-left: 3px solid var(--c);
+  background: color-mix(in srgb, var(--c) 8%, var(--pixel-panel));
+}
+
+.panel-resumen-item--vencidas:not(.vacio) dd,
+.panel-resumen-item--hoy:not(.vacio) dd,
+.panel-resumen-item--semana:not(.vacio) dd,
+.panel-resumen-item--pendientes:not(.vacio) dd {
+  color: var(--c);
+}
+
+.panel-resumen-item--vencidas   { --c: var(--resumen-vencidas); }
+.panel-resumen-item--hoy        { --c: var(--resumen-hoy); }
+.panel-resumen-item--semana     { --c: var(--resumen-semana); }
+.panel-resumen-item--pendientes { --c: var(--resumen-pendientes); }
+
+/* Fase 5: en claro, el acento suave no tiene contraste sobre el panel crema */
+html.light-mode .panel-contenedor .pixel-chip-priority,
+html.light-mode .link-ver-todas {
+  color: var(--pixel-accent-strong);
 }

@@ -1,9 +1,11 @@
 # backend/app/repositories/asignacion_tarea_repository.py
+from datetime import datetime
 from typing import List, Tuple
 from sqlalchemy.orm import Session
 from app.models.asignacion_tarea import AsignacionTarea
 from app.models.integrante import Integrante
 from app.models.tarea import Tarea
+from app.repositories.tarea_repository import orden_por_prioridad
 from app.models.usuario import Usuario
 
 def crear_asignacion(
@@ -40,12 +42,15 @@ def eliminar_por_tarea_e_integrante(
     return len(filas)
 
 
-def obtener_tareas_asignadas_a_usuario(db: Session, id_usuario: int) -> List[Tarea]:
+def obtener_tareas_asignadas_a_usuario(
+    db: Session, id_usuario: int, *, ahora: datetime | None = None
+) -> List[Tarea]:
     return (
         db.query(Tarea)
         .join(AsignacionTarea, AsignacionTarea.id_tarea == Tarea.id_tarea)
         .join(Integrante, Integrante.id_integrante == AsignacionTarea.id_integrante)
         .filter(Integrante.id_usuario == id_usuario)
+        .order_by(*orden_por_prioridad(ahora))
         .all()
     )
 

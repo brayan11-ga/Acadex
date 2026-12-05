@@ -1,20 +1,26 @@
 // src/pages/Estadisticas.tsx
 import React, { useEffect, useState } from 'react';
 import { obtenerEstadisticas } from '../services/estadisticasService';
+import { listarMisGrupos } from '../services/grupos';
+import type { GrupoConRol } from '../types/grupo';
 import type { ResumenEstadisticas } from '../types/estadisticas';
-
-import { WeeklyGoalCard } from '../components/estadisticas/WeeklyGoalCard';
-import { StatCard } from '../components/estadisticas/StatCard';
-import { EfficiencyInsights } from '../components/estadisticas/EfficiencyInsights';
+import {EstadisticasGrupal} from '../components/estadisticas/EstadisticasGrupal';
+import { MetaSemanalTira } from '../components/estadisticas/MetaSemanalTira'; 
+import { TablaCategorias } from '../components/estadisticas/TablaCategorias' 
 import { StatisticsPageLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
 
 // Importamos los estilos independientes
 import '../styles/estadisticas.css';
 
+type Vista= 'individual' | 'grupal'
+
 export const Estadisticas: React.FC = () => {
   const [data, setData] = useState<ResumenEstadisticas | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [vista, setVista]=useState<Vista>('individual');
+  const [grupos, setGrupos] = useState<GrupoConRol[] | null>(null);
+  const [errorGrupos, setErrorGrupos] = useState(false);
 
   useEffect(() => {
     obtenerEstadisticas()
@@ -27,6 +33,18 @@ export const Estadisticas: React.FC = () => {
         setLoading(false);
         console.error(err);
       });
+  }, []);
+
+  useEffect(() => {
+    let activo = true;
+    listarMisGrupos()
+      .then((resultado) => {
+        if (activo) setGrupos(resultado);
+      })
+      .catch(() => {
+        if (activo) setErrorGrupos(true);
+      });
+    return () => { activo = false; };
   }, []);
 
   if (loading) {
@@ -44,42 +62,36 @@ export const Estadisticas: React.FC = () => {
   return (
     <div className="stats-page">
       <header className="stats-header">
-        <h1>Estadísticas de Acadex</h1>
-        <p>Analítica de rendimiento para Acadex esta semana.</p>
+        <h1>Estadísticas</h1>
+        <div className="stats-tabs" role="tablist" aria-label="Tipo de estadísticas">
+          {(['individual', 'grupal'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={vista === v}
+              disabled={v === 'grupal' && !grupos?.length}
+              className={`stats-tab${vista === v ? ' stats-tab--activa' : ''}`}
+              onClick={() => setVista(v)}
+            >
+              {v === 'individual' ? 'Individual' : 'Grupal'}
+            </button>
+          ))}
+        </div>
       </header>
 
-      <div className="stats-grid-top">
-        <WeeklyGoalCard data={data.meta_semanal} />
-      </div>
-
-      <div className="stats-grid-middle">
-        <StatCard 
-          titulo="Focus Score" 
-          valorPrincipal={`${data.focus_score.puntaje}/100`} 
-          subtexto={data.focus_score.nivel} 
-          icono="zap"
-          colorSubtexto="positive"
-        />
-        <StatCard 
-          titulo="Top Category" 
-          valorPrincipal={data.categoria_top.nombre} 
-          subtexto={`${data.categoria_top.horas_dedicadas} hrs logged`} 
-          icono="rocket"
-          colorSubtexto="neutral"
-        />
-        <StatCard 
-          titulo="Avg. Completion" 
-          valorPrincipal={`${data.promedio_tiempo.minutos} min`} 
-          subtexto={data.promedio_tiempo.tendencia} 
-          icono="clock"
-          colorSubtexto="positive"
-        />
-      </div>
-
-      <EfficiencyInsights 
-        insights={data.insights} 
-        sugerenciaIa={data.sugerencia_ia} 
-      />
+      {errorGrupos && <p className="stats-error-text" role="status">No se pudieron cargar tus grupos.</p>}
+      {grupos?.length === 0 && (
+        <p className="stats-vacio" role="status">Aún no perteneces a ningún grupo. Únete o crea uno en Mis Grupos.</p>
+      )}
+      {vista === 'grupal' && grupos?.length ? (
+        <EstadisticasGrupal grupos={grupos} />
+      ) : (
+        <>
+          <MetaSemanalTira data={data.meta_semanal} />
+          <TablaCategorias categorias={data.categorias} />
+        </>
+      )}
     </div>
   );
 };

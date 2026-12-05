@@ -1,12 +1,13 @@
 # Ruta: backend/tests/test_limite_archivos.py
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from app.core.fechas_tarea import ahora_entrega
 from app.schemas.tarea import TareaResponse
 from app.services import archivo_service, tarea_service
 
@@ -145,7 +146,8 @@ class LimiteAlCrearTareaGrupalTests(unittest.TestCase):
     def test_crear_grupal_sin_max_archivos_usa_tres(self):
         datos = tarea_service.TareaGrupalCreate(
             nombre="Tarea",
-            fecha_entrega="2026-10-20T12:00:00",
+            descripcion="Descripción sintética",
+            fecha_entrega=ahora_entrega() + timedelta(days=1),
             dificultad_estimada=3,
             tiempo_estimado=30,
             id_categoria=1,
@@ -157,7 +159,8 @@ class LimiteAlCrearTareaGrupalTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             tarea_service.TareaGrupalCreate(
                 nombre="Tarea",
-                fecha_entrega="2026-10-20T12:00:00",
+                descripcion="Descripción sintética",
+                fecha_entrega=ahora_entrega() + timedelta(days=1),
                 dificultad_estimada=3,
                 tiempo_estimado=30,
                 id_categoria=1,

@@ -11,7 +11,9 @@ import sys
 import tempfile
 import unittest
 import uuid
-from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from threading import Barrier
 from pathlib import Path
 from unittest.mock import patch
 
@@ -55,23 +57,30 @@ if _EJECUTAR:
     proyectar_configuracion_pruebas_backend(_TEST_CONFIG, os.environ)
 
     from fastapi import HTTPException, UploadFile
+    from fastapi.testclient import TestClient
     from sqlalchemy import DateTime, Integer, String, create_engine, event, inspect, text
     from sqlalchemy.engine import URL
     from sqlalchemy.orm import Session
     from starlette.datastructures import Headers
 
+    from app.core.security import create_access_token
     from app.db.base import Base
+    from app.dependencies.db import get_db
+    from app.main import api
     import app.models  # noqa: F401 - registra todos los modelos en metadata
     from app.models.archivo import Archivo
     from app.models.asignacion_tarea import AsignacionTarea
     from app.models.categoria import Categoria
     from app.models.consentimiento_usuario import ConsentimientoUsuario
     from app.models.grupo import Grupo
+    from app.models.historial_tarea import HistorialTarea
     from app.models.integrante import Integrante
+    from app.models.notificacion import Notificacion
     from app.models.perfil import Perfil
     from app.models.tarea import Tarea
     from app.models.usuario import Usuario
-    from app.services import archivo_service, usuario_service
+    from app.repositories import prioridad_repository
+    from app.services import archivo_service, estadisticas_service, prioridad_service, usuario_service
     from app.core.legal import VERSION_AVISO_ALMACENAMIENTO, VERSION_POLITICA_DATOS
 
 
@@ -161,7 +170,7 @@ class PostgreSQLIntegracionTests(unittest.TestCase):
             categorias_iniciales = connection.execute(
                 text("SELECT count(*) FROM public.categorias")
             ).scalar_one()
-        self.assertEqual(revisiones, ["20261115_01"])
+        self.assertEqual(revisiones, ["20261120_01"])
         self.assertEqual(categorias_iniciales, 9)
 
         dialect = self.admin_engine.dialect
@@ -331,6 +340,186 @@ class PostgreSQLIntegracionTests(unittest.TestCase):
             self.assertIsNone(usuario)
             self.assertEqual(verificacion.query(Perfil).count(), 0)
             self.assertEqual(verificacion.query(ConsentimientoUsuario).count(), 0)
+
+
+    def test_prioridad_distingue_tareas_medidas_y_aisla_el_historial_grupal(self):
+        ahora = datetime(2026, 12, 5, 9)
+        with Session(self.engine) as db:
+            usuarios = [
+                Usuario(correo_electronico=f"prioridad-{n}@example.test", contrasena="hash")
+                for n in range(3)
+            ]
+            grupo = Grupo(nombre_grupo="Grupo de prioridad", codigo_acceso="PRIORIDAD")
+            categoria = Categoria(nombre_categoria="Prioridad")
+            db.add_all([*usuarios, grupo, categoria])
+            db.flush()
+
+            def tarea(id_usuario=None, id_grupo=None):
+                registro = Tarea(
+                    nombre="Historial medido", fecha_entrega=ahora, estado="Completada",
+                    tiempo_estimado=60, dificultad_estimada=3, id_usuario=id_usuario,
+                    id_grupo=id_grupo, id_categoria=categoria.id_categoria,
+                )
+                db.add(registro)
+                db.flush()
+                return registro
+
+            def medicion(registro, usuario, segundos, dificultad, fecha=ahora):
+                db.add(HistorialTarea(
+                    id_tarea=registro.id_tarea, id_usuario=usuario.id_usuario,
+                    id_grupo=registro.id_grupo, fechahora_fin=fecha,
+                    tiempo_real=segundos, dificultad_real=dificultad,
+                ))
+
+            repetida = tarea(id_usuario=usuarios[0].id_usuario)
+            for segundos in (4600, 4500, 4400):
+                medicion(repetida, usuarios[0], segundos, 4, ahora - timedelta(minutes=1))
+            medicion(repetida, usuarios[0], 4320, 3)
+            sin_tiempo = tarea(id_usuario=usuarios[0].id_usuario)
+            medicion(sin_tiempo, usuarios[0], 0, 3)
+
+            compartida = tarea(id_grupo=grupo.id_grupo)
+            for usuario, duracion in zip(usuarios, (3600, 4320, 5040)):
+                medicion(compartida, usuario, duracion, 3)
+            db.flush()
+
+            entrega = ahora + timedelta(days=2)
+            personal = prioridad_repository.obtener_historial(
+                db, categoria.id_categoria, usuarios[0].id_usuario, None
+            )
+            grupal = prioridad_repository.obtener_historial(
+                db, categoria.id_categoria, None, grupo.id_grupo
+            )
+            self.assertEqual([fila["tiempo_real"] for fila in personal], [4320])
+            self.assertEqual([fila["tiempo_real"] for fila in grupal], [4320])
+            self.assertEqual(prioridad_service.calcular_prioridad(entrega, personal, ahora=ahora), 4)
+            self.assertEqual(prioridad_service.calcular_prioridad(entrega, grupal, ahora=ahora), 4)
+
+            for _ in range(2):
+                medicion(tarea(id_grupo=grupo.id_grupo), usuarios[0], 4320, 3)
+            db.flush()
+            grupal = prioridad_repository.obtener_historial(
+                db, categoria.id_categoria, None, grupo.id_grupo
+            )
+            self.assertEqual(len(grupal), 3)
+            self.assertEqual(prioridad_service.calcular_prioridad(entrega, grupal, ahora=ahora), 5)
+
+
+    def test_el_aviso_de_dificultad_es_idempotente_bajo_consultas_concurrentes(self):
+        with Session(self.engine) as db:
+            usuario = Usuario(correo_electronico="aviso@example.test", contrasena="hash")
+            categoria = Categoria(nombre_categoria="Lectura")
+            db.add_all([usuario, categoria])
+            db.flush()
+            id_usuario, id_categoria = usuario.id_usuario, categoria.id_categoria
+            db.add(Perfil(nombre_usuario="Estudiante", id_usuario=id_usuario, notif_activas=True))
+            for _ in range(3):
+                tarea = Tarea(
+                    nombre="Lectura", fecha_entrega=datetime(2026, 12, 6),
+                    estado="Completada", dificultad_estimada=3, tiempo_estimado=10,
+                    id_usuario=id_usuario, id_categoria=id_categoria,
+                )
+                db.add(tarea)
+                db.flush()
+                db.add(HistorialTarea(
+                    id_usuario=id_usuario, id_tarea=tarea.id_tarea,
+                    tiempo_real=780, dificultad_real=4,
+                ))
+            db.commit()
+
+        inicio = Barrier(2)
+
+        def evaluar_aviso():
+            with Session(self.engine) as db:
+                inicio.wait(timeout=10)
+                estadisticas_service.avisar_cambio_dificultad(db, id_usuario, id_categoria)
+                db.commit()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = [executor.submit(evaluar_aviso) for _ in range(2)]
+            for resultado in futures:
+                resultado.result(timeout=15)
+
+        with Session(self.engine) as db:
+            avisos = db.query(Notificacion).filter_by(id_usuario=id_usuario).all()
+            self.assertEqual(len(avisos), 1)
+            self.assertIn("Lectura: +1 punto", avisos[0].detalles)
+
+    def test_el_aviso_de_un_adjunto_grupal_solo_aparece_en_la_bandeja_del_lider(self):
+        with Session(self.engine) as db:
+            lider, asignado, miembro = [
+                Usuario(correo_electronico=f"{rol}@example.test", contrasena="hash")
+                for rol in ("lider", "asignado", "miembro")
+            ]
+            categoria = Categoria(nombre_categoria="Integración")
+            grupo = Grupo(nombre_grupo="Grupo de prueba", codigo_acceso="ENTREGA1")
+            db.add_all([lider, asignado, miembro, categoria, grupo])
+            db.flush()
+
+            membresia_asignado = Integrante(
+                rol="miembro", id_usuario=asignado.id_usuario, id_grupo=grupo.id_grupo
+            )
+            db.add_all([
+                Integrante(rol="lider", id_usuario=lider.id_usuario, id_grupo=grupo.id_grupo),
+                membresia_asignado,
+                Integrante(rol="miembro", id_usuario=miembro.id_usuario, id_grupo=grupo.id_grupo),
+            ])
+            tarea = Tarea(
+                nombre="Entrega grupal",
+                fecha_entrega=datetime(2030, 1, 1),
+                estado="pendiente",
+                dificultad_estimada=2,
+                tiempo_estimado=30,
+                id_grupo=grupo.id_grupo,
+                id_categoria=categoria.id_categoria,
+            )
+            db.add(tarea)
+            db.flush()
+            db.add(AsignacionTarea(
+                id_tarea=tarea.id_tarea, id_integrante=membresia_asignado.id_integrante
+            ))
+            db.commit()
+            ruta_archivos = f"/api/v1/tareas/{tarea.id_tarea}/archivos"
+            cabeceras = {
+                rol: {"Authorization": f"Bearer {create_access_token(str(usuario.id_usuario))}"}
+                for rol, usuario in (("lider", lider), ("asignado", asignado), ("miembro", miembro))
+            }
+
+        def db_del_ensayo():
+            with Session(self.engine) as db:
+                yield db
+
+        bandeja = "/api/v1/notificaciones/"
+        archivo = {"archivo": ("entrega.pdf", b"%PDF-1.7\nprueba", "application/pdf")}
+        with (
+            tempfile.TemporaryDirectory() as directorio,
+            patch.object(archivo_service, "DIRECTORIO_BASE_UPLOADS", Path(directorio)),
+            patch.dict(api.dependency_overrides, {get_db: db_del_ensayo}),
+            TestClient(api) as cliente,
+        ):
+            self.assertEqual(cliente.get(bandeja).status_code, 401)
+            rechazo = cliente.post(ruta_archivos, headers=cabeceras["miembro"], files=archivo)
+            self.assertEqual(rechazo.status_code, 403)
+            vacia = cliente.get(bandeja, headers=cabeceras["lider"])
+            self.assertEqual(vacia.status_code, 200)
+            self.assertEqual(vacia.json(), [])
+
+            subida = cliente.post(ruta_archivos, headers=cabeceras["asignado"], files=archivo)
+            self.assertEqual(subida.status_code, 201)
+            self.assertEqual(subida.json()["nombre"], "entrega.pdf")
+            respuesta = cliente.get(bandeja, headers=cabeceras["lider"])
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(len(respuesta.json()), 1)
+            aviso = respuesta.json()[0]
+            self.assertEqual(aviso["tipo"], "archivo_tarea")
+            self.assertEqual(aviso["titulo"], "Nuevo avance subido")
+            self.assertIn("Entrega grupal", aviso["detalles"])
+
+            for rol in ("asignado", "miembro"):
+                with self.subTest(rol=rol):
+                    respuesta = cliente.get(bandeja, headers=cabeceras[rol])
+                    self.assertEqual(respuesta.status_code, 200)
+                    self.assertEqual(respuesta.json(), [])
 
     def test_archivos_grupales_respetan_autoria_listado_descarga_y_borrado(self):
         with Session(self.engine) as db:

@@ -1,85 +1,128 @@
 import { useState } from 'react';
 import { useCronometro } from '../../hooks/useCronometro';
-import { PixelHourglass } from './PixelHourglass';
+import { PixelHourglass } from '../../components/Cronometro/PixelHourglass';
+import '../../styles/detalle-tarea-grupo.css';
 import '../../styles/Cronometro.css';
 
 interface CronometroProps {
   idTarea: number;
-  limiteSegundos?: number; //(default 25 min)
 }
 
 const formatearTiempo = (totalSegundos: number) => {
-  const minutos = Math.floor(totalSegundos / 60);
+  const horas =Math.floor(totalSegundos/3600);
+  const minutos = Math.floor((totalSegundos % 3600 )/ 60);
   const segundos = totalSegundos % 60;
-  return `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+  const mm = String(minutos).padStart(2,'0');
+  const ss = String(segundos).padStart(2,'0');
+  return horas > 0 ? `${horas}:${mm}:${ss}`:`${mm}:${ss}`;
 };
 
-export const Cronometro = ({ idTarea, limiteSegundos = 25 * 60 }: CronometroProps) => {
-  const { segundos, corriendo, pausadoPorLimite, alternar, reiniciar } =
-    useCronometro(idTarea, limiteSegundos);
+export const Cronometro = ({ idTarea }: CronometroProps) => {
+  const {
+    segundos, corriendo, cargando, error, pausadoPorLimite,
+    segundosGracia, limiteSegundos, alternar, confirmar, reiniciar,
+  } = useCronometro(idTarea);
   const [mostrarConfirmacion, setMostrarConfirmacion] = useState(false);
 
-  const porcentajeLimite = Math.min(100, Math.round((segundos / limiteSegundos) * 100));
-
   const confirmarReinicio = () => {
-    reiniciar();
+    void reiniciar();
     setMostrarConfirmacion(false);
   };
 
-  return (
-    <div className="cronometro-contenedor">
-      {corriendo && <PixelHourglass />}
+  const hayAviso = segundosGracia !== null;
 
-      <div className="cronometro-tiempo">{formatearTiempo(segundos)}</div>
+return (
+  <div className="cronometro-contenedor">
+    {corriendo && <PixelHourglass />}
 
-      <p className="cronometro-estado">
-        {corriendo
-          ? 'Cronómetro activo'
-          : pausadoPorLimite
-          ? 'Pausado automáticamente (límite alcanzado)'
+    <p className="detalle-tarea-crono-tiempo" aria-live="off">
+      {formatearTiempo(segundos)}
+    </p>
+
+    <p
+      className={`detalle-tarea-crono-estado ${corriendo ? 'detalle-tarea-crono-activo' : ''}`}
+      role="status"
+    >
+      <span className="detalle-tarea-crono-punto" aria-hidden="true" />
+      {corriendo
+        ? hayAviso
+          ? '¿Sigues trabajando?'
+          : 'Cronómetro activo'
+        : pausadoPorLimite
+          ? 'Pausado automáticamente por inactividad'
           : segundos > 0
-          ? 'En pausa'
-          : 'Cronómetro detenido'}
-      </p>
+            ? 'En pausa'
+            : 'Cronómetro detenido'}
+    </p>
 
-      <div className="cronometro-barra-limite">
-        <div className="cronometro-barra-relleno" style={{ width: `${porcentajeLimite}%` }} />
-      </div>
+    {error && <p className="detalle-tarea-error" role="alert">{error}</p>}
 
-      <div className="cronometro-acciones">
-        <button type="button" className="pixel-btn-play" onClick={alternar}>
-          <span className="icon">{corriendo ? '❚❚' : '▶'}</span>
-          {corriendo ? 'Pausar' : 'Iniciar'}
-        </button>
+    {hayAviso && (
+      <div className="cronometro-confirmacion" role="alert">
+        <p>
+          Llevas {formatearTiempo(limiteSegundos)} seguidos. Se pausará en{' '}
+          {formatearTiempo(segundosGracia)}.
+        </p>
         <button
           type="button"
-          className="pixel-btn-outline"
-          onClick={() => setMostrarConfirmacion(true)}
-          aria-label="Reiniciar cronómetro"
+          className="detalle-tarea-boton detalle-tarea-boton-primario"
+          onClick={() => void confirmar()}
         >
-          ↺
+          Sigo trabajando
         </button>
       </div>
+    )}
 
-      {mostrarConfirmacion && (
-        <div className="cronometro-confirmacion">
-          <p>¿Reiniciar el tiempo acumulado a cero?</p>
-          <div className="cronometro-confirmacion-acciones">
-            <button type="button" className="pixel-btn-danger" onClick={confirmarReinicio}>
-              Sí, reiniciar
-            </button>
-            <button
-              type="button"
-              className="pixel-btn-outline"
-              onClick={() => setMostrarConfirmacion(false)}
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="detalle-tarea-crono-botones">
+      <button
+        type="button"
+        className="detalle-tarea-boton detalle-tarea-boton-primario"
+        onClick={() => void alternar()}
+        disabled={corriendo || cargando}
+      >
+        Iniciar
+      </button>
+      <button
+        type="button"
+        className="detalle-tarea-boton detalle-tarea-boton-secundario"
+        onClick={() => void alternar()}
+        disabled={!corriendo || cargando}
+      >
+        Pausar
+      </button>
+      <button
+        type="button"
+        className="detalle-tarea-boton detalle-tarea-boton-secundario"
+        onClick={() => setMostrarConfirmacion(true)}
+        disabled={(!corriendo && segundos <= 0) || cargando}
+      >
+        Reiniciar
+      </button>
     </div>
-  );
+
+    {mostrarConfirmacion && (
+      <div className="cronometro-confirmacion">
+        <p>¿Reiniciar el tiempo acumulado a cero?</p>
+        <div className="cronometro-confirmacion-acciones">
+          <button
+            type="button"
+            className="detalle-tarea-boton detalle-tarea-boton-peligro detalle-tarea-boton-chico"
+            onClick={confirmarReinicio}
+          >
+            Sí, reiniciar
+          </button>
+          <button
+            type="button"
+            className="detalle-tarea-boton detalle-tarea-boton-secundario detalle-tarea-boton-chico"
+            onClick={() => setMostrarConfirmacion(false)}
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+);
 };
 
 export default Cronometro;

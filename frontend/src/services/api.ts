@@ -8,17 +8,46 @@ if (!API_ORIGIN) {
 
 export const API_BASE_URL = `${API_ORIGIN.replace(/\/+$/, "")}/api/v1`;
 
-async function mensajeDeRespuestaError(respuesta: Response): Promise<string> {
-  const detalle = await respuesta.text();
+export class ErrorApi extends Error {
+  readonly campos: Record<string, string>;
+
+  constructor(mensaje: string, campos: Record<string, string> = {}) {
+    super(mensaje);
+    this.campos = campos;
+  }
+}
+
+const mensajesValidacion: Record<string, string> = {
+  missing: "Este campo es obligatorio.",
+  string_too_short: "Este campo es obligatorio.",
+  string_too_long: "Usa como máximo 100 caracteres.",
+  int_type: "Introduce un número entero.",
+  int_parsing: "Introduce un número entero.",
+  int_from_float: "Introduce un número entero.",
+  datetime_from_date_parsing: "Indica una fecha y hora válidas.",
+};
+
+async function errorDeRespuesta(respuesta: Response): Promise<ErrorApi> {
+  const texto = await respuesta.text();
   try {
-    const parsed = JSON.parse(detalle);
-    if (parsed.detail) {
-      return typeof parsed.detail === "string" ? parsed.detail : JSON.stringify(parsed.detail);
+    const { detail } = JSON.parse(texto);
+    if (typeof detail === "string") return new ErrorApi(detail);
+    if (Array.isArray(detail)) {
+      const campos: Record<string, string> = {};
+      for (const item of detail) {
+        if (item?.loc?.[0] === "body" && typeof item.loc[1] === "string" && typeof item.msg === "string") {
+          campos[item.loc[1]] ??= mensajesValidacion[item.type] ?? item.msg.replace(/^Value error, /, "");
+        }
+      }
+      const mensajes = detail
+        .map((item) => typeof item?.msg === "string" ? item.msg : "")
+        .filter(Boolean);
+      return new ErrorApi(mensajes.join(" ") || "Revisa los datos enviados.", campos);
     }
   } catch {
-    // Si no es JSON, conserva el texto del servidor.
+    // Si el servidor no envía JSON, conserva el mensaje de respuesta.
   }
-  return detalle;
+  return new ErrorApi(texto || "No se pudo completar la solicitud.");
 }
 
 export async function apiFetch<T>(
@@ -46,7 +75,7 @@ export async function apiFetch<T>(
   });
 
   if (!respuesta.ok) {
-    throw new Error(await mensajeDeRespuestaError(respuesta));
+    throw await errorDeRespuesta(respuesta);
   }
 
   if (respuesta.status === 204) {
@@ -70,7 +99,7 @@ export async function apiFetchBlob(
   });
 
   if (!respuesta.ok) {
-    throw new Error(await mensajeDeRespuestaError(respuesta));
+    throw await errorDeRespuesta(respuesta);
   }
 
   return respuesta.blob();

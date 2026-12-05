@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="242" viewBox="0 0 720 242" role="img" aria-labelledby="title desc">
+  <title id="title">Hitos de Acadex en 2026</title>
+  <desc id="desc">Mayo, inicio del repositorio. Julio, entrega en React. Septiembre, integración de JWT y panel. Diciembre, publicación de v0.2.0 e integración del PR #184. El 5 de diciembre a las 08:46 COL se confirmó la recuperación de contraseña en producción.</desc>
+  <rect x="1" y="1" width="718" height="240" rx="20" fill="#0c1830" stroke="#425371" stroke-width="2"/>
+  <g font-family="system-ui, 'Segoe UI', sans-serif">
+    <text x="30" y="45" fill="#f5f7ff" font-size="25" font-weight="700">Hitos de Acadex</text>
+    <text x="690" y="43" fill="#b8c8e4" font-size="17" text-anchor="end">2026</text>
+    <path d="M30 123h660" stroke="#556b91" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#60e0cb">
+      <circle cx="82" cy="123" r="8"/>
+      <circle cx="220" cy="123" r="8"/>
+      <circle cx="360" cy="123" r="8"/>
+      <circle cx="500" cy="123" r="8"/>
+      <circle cx="638" cy="123" r="8"/>
+    </g>
+    <g fill="#b8c8e4" font-size="18" font-weight="600" text-anchor="middle">
+      <text x="82" y="99">Mayo</text>
+      <text x="220" y="99">Julio</text>
+      <text x="360" y="99">Septiembre</text>
+      <text x="500" y="99">Diciembre</text>
+      <text x="638" y="99">5 dic</text>
+    </g>
+    <g fill="#edf3ff" font-size="20" font-weight="650" text-anchor="middle">
+      <text x="82" y="167">Inicio del<tspan x="82" dy="26">repositorio</tspan></text>
+      <text x="220" y="167">Entrega<tspan x="220" dy="26">en React</tspan></text>
+      <text x="360" y="167">Integración de<tspan x="360" dy="26">JWT y panel</tspan></text>
+      <text x="500" y="167">Publicación<tspan x="500" dy="24">de v0.2.0</tspan><tspan x="500" dy="22" font-size="16">PR #184</tspan></text>
+      <text x="638" y="167">Recuperación<tspan x="638" dy="24">confirmada</tspan><tspan x="638" dy="22" font-size="16">08:46 COL</tspan></text>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,10 @@
 /* src/styles/layout.css */
 
+:root {
+  /* Ancho máximo del contenido privado (igual en oscuro y claro) */
+  --ancho-contenido: 1200px;
+}
+
 .pixel-app {
   display: flex;
   min-height: 100vh;
@@ -18,10 +23,10 @@
   background:
     linear-gradient(
       to top,
-      var(--sidebar-gradient-1) 0%,
-      var(--sidebar-gradient-2) 22%,
-      var(--sidebar-gradient-3) 45%,
-      var(--sidebar-gradient-3) 100%
+      var(--pixel-sidebar-bottom) 0%,
+      var(--pixel-sidebar-mid) 22%,
+      var(--pixel-sidebar-top) 45%,
+      var(--pixel-sidebar-top) 100%
     ),
     url("../assets/backgrounds/sidebar-mountains.png");
   background-size: cover;
@@ -35,7 +40,7 @@
   
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
   box-sizing: border-box;
   z-index: 100;
   transition: width 0.3s ease, padding 0.3s ease, background 0.3s ease;
@@ -52,15 +57,15 @@
 
 /* === BOTÓN TOGGLE (PIXEL ART STYLE) === */
 .btn-toggle-sidebar {
-  position: absolute;
-  top: 32px;
-  right: -14px; /* Sobresale un poco para ser muy clickeable */
-  width: 28px;
-  height: 28px;
+  align-self: flex-end;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   background: var(--pixel-accent, #7c5cff); /* Color vibrante */
   border: 2px solid var(--pixel-ink, #ffffff); /* Borde duro para el efecto pixel */
   border-radius: 0; /* Cuadrado perfecto */
-  color: #ffffff;
+  color: var(--pixel-on-accent);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -91,11 +96,15 @@
   margin-bottom: 2px;
 }
 
-.floating-theme-toggle {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 9999;
+.pixel-sidebar-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pixel-mobile-menu-toggle {
+  display: none;
 }
 
 .pixel-brand-icon {
@@ -121,6 +130,22 @@
   image-rendering: pixelated;
   margin: 2px auto;
   display: block;
+}
+
+/* Claro: sin luna y sin montañas; cielo arriba y crema abajo */
+html.light-mode .pixel-logo-moon {
+  visibility: hidden;
+}
+
+@media (width > 1024px) {
+  html.light-mode .pixel-sidebar:not(.collapsed) {
+    background-image: linear-gradient(
+      to top,
+      var(--pixel-sidebar-bottom) 0%,
+      var(--pixel-sidebar-mid) 50%,
+      var(--pixel-sidebar-top) 100%
+    );
+  }
 }
 
 .pixel-sidebar-subtitle {
@@ -160,8 +185,8 @@
 }
 
 .pixel-nav-link.active {
-  background: var(--pixel-accent);
-  color: white;
+  background: var(--pixel-nav-activo-bg);
+  color: var(--pixel-nav-activo-texto);
   border-color: var(--pixel-accent-strong);
   font-family: var(--pixel-font-display);
   font-size: 0.68rem;
@@ -228,7 +253,7 @@
   font-weight: 700;
   white-space: nowrap;
   z-index: 1000;
-  box-shadow: 4px 4px 0 rgba(0,0,0,0.4); /* Sombra sólida retro */
+  box-shadow: 4px 4px 0 var(--pixel-sombra-dura); /* Sombra sólida retro */
   font-family: var(--pixel-font-body);
 }
 
@@ -243,14 +268,14 @@
   border-color: transparent var(--pixel-border-strong, #334155) transparent transparent;
 }
 
-.pixel-sidebar.collapsed .pixel-nav-link:hover .pixel-tooltip {
+.pixel-sidebar.collapsed .pixel-nav-link:is(:hover, :focus-visible) .pixel-tooltip {
   display: block;
 }
 
 /* === BOTÓN CREAR TAREA === */
 .pixel-btn-crear {
   background: var(--pixel-accent);
-  color: white;
+  color: var(--pixel-on-accent);
   border: none;
   border-radius: var(--pixel-radius-sm, 6px);
   padding: 14px;
@@ -286,9 +311,103 @@
 
 .pixel-content {
   flex: 1;
-  padding: 32px 40px;
-  overflow-y: auto;
-  min-height: 100vh;
+  min-width: 0;
+  padding: clamp(12px, 2.5vw, 32px) var(--page-gutter);
+  overflow-wrap: anywhere;
   box-sizing: border-box;
   /* Para que el contenido respire bien con el fondo del layout */
+}
+
+/* Fase 3b: contenedor común de las páginas privadas dentro de AppLayout.
+   Solo se aplica a las raíces listadas; Admin, Legal y las páginas
+   grupales (tareas-grupo, detalle-tarea-grupo) quedan fuera. */
+.pixel-content > :is(
+  .panel-contenedor,
+  .pixel-tareas-page,
+  .stats-page,
+  .calendario-container,
+  .groups-view,
+  .detail-view,
+  .pixel-perfil-main
+) {
+  width: 100%;
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+}
+
+@media (width > 1024px) {
+  .pixel-sidebar.collapsed :is(.nav-text, .pixel-sidebar-title, .pixel-btn-crear span) {
+    display: none;
+  }
+}
+
+@media (width > 1024px) and (height < 49rem) {
+  .pixel-sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .pixel-sidebar-nav,
+  .pixel-btn-crear {
+    margin-block: 0;
+  }
+}
+
+@media (width <= 1024px) {
+  .pixel-app {
+    flex-direction: column;
+  }
+
+  .pixel-sidebar,
+  .pixel-sidebar.collapsed {
+    position: static;
+    z-index: auto;
+    width: 100%;
+    height: auto;
+    align-items: stretch;
+    gap: 12px;
+    padding: 8px var(--page-gutter);
+    border-right: 0;
+    border-bottom: 1px solid var(--pixel-border);
+    background: var(--pixel-panel);
+  }
+
+  .pixel-mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    min-height: var(--touch-target);
+    padding: 4px 12px;
+    border: 1px solid var(--pixel-border-strong);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--pixel-panel-alt);
+    color: var(--pixel-ink);
+    cursor: pointer;
+  }
+
+  .pixel-sidebar-body[data-mobile-open="false"],
+  .pixel-sidebar :is(.pixel-sidebar-logo, .btn-toggle-sidebar, .pixel-tooltip) {
+    display: none;
+  }
+
+  .pixel-sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+
+  .pixel-sidebar .pixel-sidebar-nav .pixel-nav-link {
+    justify-content: flex-start;
+    min-height: var(--touch-target);
+    aspect-ratio: auto;
+    padding: 8px 12px;
+  }
+
+  .pixel-sidebar .pixel-sidebar-body .pixel-btn-crear {
+    width: 100%;
+    height: auto;
+    min-height: var(--touch-target);
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
 }

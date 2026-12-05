@@ -28,7 +28,7 @@
   background-image: linear-gradient(
     100deg,
     transparent 20%,
-    rgba(124, 92, 255, 0.24) 48%,
+    var(--pixel-skeleton-brillo) 48%,
     transparent 76%
   );
   background-size: 220% 100%;
@@ -141,8 +141,6 @@
 .loading-admin-summary .admin-resumen-grid { width: 100%; }
 .loading-admin-summary .admin-resumen-card { min-height: 7rem; }
 .loading-table-state { min-width: 0; }
-.loading-table-scroll { overflow-x: auto; }
-.loading-table-scroll .tabla-admin { min-width: 32rem; }
 .loading-table-scroll .tabla-admin td:last-child { display: table-cell; }
 
 /* Gráficos reutilizados */

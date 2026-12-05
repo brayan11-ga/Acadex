@@ -1,5 +1,7 @@
+import { ErrorApi } from "../src/services/api";
+import { fechaEntregaParaCampo } from "../src/utils/fechaEntrega";
 // Ruta: frontend/test/ModalDetalleTarea.adjuntos.test.tsx
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const servicios = vi.hoisted(() => ({
@@ -63,6 +65,7 @@ const tarea: TareaBackend = {
   id_grupo: null,
   max_archivos: 3,
   total_archivos: 0,
+  vencida: false,
   cronometro_activo: false,
   tiempo_acumulado: 0,
 };
@@ -115,9 +118,14 @@ async function completarDatosDeTarea() {
   });
   fireEvent.change(screen.getByLabelText(/Categoría/), { target: { value: "4" } });
   fireEvent.change(screen.getByLabelText(/Fecha de entrega/), {
-    target: { value: "2026-10-20T12:00" },
+    target: { value: fechaEntregaParaCampo(new Date(Date.now() + 86400000).toISOString()) },
   });
-  fireEvent.change(screen.getByPlaceholderText("120"), { target: { value: "60" } });
+  fireEvent.change(screen.getByLabelText("Horas"), { target: { value: "1" } });
+  const descripcion = screen.getByLabelText<HTMLTextAreaElement>("Descripción");
+  if (!descripcion.value) fireEvent.change(descripcion, { target: { value: "Trabajo del capítulo." } });
+  if (!screen.queryByRole("button", { name: /Dificultad [1-5]/, pressed: true })) {
+    fireEvent.click(screen.getByRole("button", { name: "Dificultad 3" }));
+  }
 }
 
 describe("adjuntos de tareas", () => {
@@ -220,6 +228,9 @@ describe("adjuntos de tareas", () => {
     expect(await screen.findByText("Listo. Completé los campos con sugerencias del PDF; se adjuntará al guardar.")).toBeInTheDocument();
     expect(servicios.analizar).toHaveBeenCalledWith(pdf);
     expect(servicios.subir).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Horas")).toHaveValue(1);
+    expect(screen.getByLabelText("Minutos")).toHaveValue(0);
+    expect(screen.getByRole("button", { name: "Crear →" })).toBeDisabled();
 
     await completarDatosDeTarea();
     fireEvent.click(screen.getByRole("button", { name: "Crear →" }));
@@ -253,6 +264,63 @@ describe("adjuntos de tareas", () => {
     expect(servicios.crear).not.toHaveBeenCalled();
     expect(servicios.subir).not.toHaveBeenCalled();
     expect(screen.getByPlaceholderText("¿Qué hay que hacer?")).not.toBeDisabled();
+  });
+
+  it("marca sugerencias de 90 minutos y deja visibles los datos que faltan", async () => {
+    servicios.analizar.mockResolvedValueOnce({
+      titulo: "Entrega sugerida", descripcion: null, dificultad_estimada: null,
+      tiempo_estimado: 90, id_categoria: null,
+    });
+    renderFormularioCreacion();
+    await screen.findByRole("option", { name: "Lectura" });
+    const pdf = new File(["%PDF-1.7"], "guia.pdf", { type: "application/pdf" });
+    fireEvent.change(screen.getByLabelText("Seleccionar archivos adjuntos de la tarea"), {
+      target: { files: [pdf] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Autocompletar con IA" }));
+    expect(await screen.findByText(/Contenido sugerido por IA/)).toBeVisible();
+    expect(screen.getByLabelText("Título")).toHaveAccessibleDescription(/Sugerido por IA/);
+    expect(screen.getByLabelText("Fecha de entrega")).toHaveAccessibleDescription(/Indica la fecha/);
+    expect(screen.getByLabelText("Descripción")).toHaveValue("");
+    expect(screen.getByLabelText("Categoría")).toHaveValue("");
+    expect(screen.getByLabelText("Horas")).toHaveValue(1);
+    expect(screen.getByLabelText("Minutos")).toHaveValue(30);
+    expect(screen.getByRole("button", { name: "Crear →" })).toBeDisabled();
+  });
+
+  it("desactiva el envío al vencer la entrega mientras el formulario queda abierto", async () => {
+    renderFormularioCreacion();
+    await screen.findByRole("option", { name: "Lectura" });
+    await completarDatosDeTarea();
+    vi.useFakeTimers();
+    try {
+      // 04:59:59 UTC todavía es la víspera en Colombia.
+      vi.setSystemTime(new Date("2026-12-05T04:59:59Z"));
+      fireEvent.change(screen.getByLabelText("Fecha de entrega"), {
+        target: { value: "2026-12-05T00:00" },
+      });
+      const boton = screen.getByRole("button", { name: "Crear →" });
+      expect(boton).toBeEnabled();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      expect(boton).toBeDisabled();
+      expect(screen.getByLabelText("Fecha de entrega")).toHaveAccessibleDescription(/debe ser futura/);
+      expect(servicios.crear).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("muestra junto al campo el error de la API y conserva los valores", async () => {
+    servicios.crear.mockRejectedValueOnce(new ErrorApi("Revisa tus datos.", {
+      id_categoria: "Elige una categoría existente.",
+    }));
+    renderFormularioCreacion();
+    await completarDatosDeTarea();
+    fireEvent.click(screen.getByRole("button", { name: "Crear →" }));
+    expect(await screen.findByText("Elige una categoría existente.")).toBeVisible();
+    expect(screen.getByLabelText("Categoría")).toHaveAccessibleDescription("Elige una categoría existente.");
+    expect(screen.getByLabelText("Título")).toHaveValue("Entrega del capítulo");
+    expect(screen.getByRole("button", { name: "Crear →" })).toBeDisabled();
   });
 
   it("permite reintentar adjuntos fallidos sin volver a crear la tarea", async () => {

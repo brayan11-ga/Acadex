@@ -153,6 +153,7 @@ class ValidacionDificultadYTiempoTests(unittest.TestCase):
     def _datos_base(self):
         return {
             "nombre": "Tarea",
+            "descripcion": "Descripción sintética",
             "fecha_entrega": datetime(2026, 10, 20, 12),
             "id_categoria": 1,
         }
@@ -210,6 +211,7 @@ class CrearTareaGrupalAsignadosTests(unittest.TestCase):
     def _datos(self, ids_usuarios):
         return TareaGrupalCreate(
             nombre="Tarea",
+            descripcion="Descripción sintética",
             fecha_entrega=datetime(2026, 10, 20, 12),
             dificultad_estimada=3,
             tiempo_estimado=30,
@@ -229,12 +231,12 @@ class CrearTareaGrupalAsignadosTests(unittest.TestCase):
     def test_lista_vacia_devuelve_400(self):
         error = self._crear([])
         self.assertEqual(error.status_code, 400)
-        self.assertEqual(error.detail, "La tarea debe tener al menos un asignado.")
+        self.assertEqual(error.detail[0]["msg"], "La tarea debe tener al menos un asignado.")
 
     def test_ids_repetidos_devuelven_400(self):
         error = self._crear([13, 13])
         self.assertEqual(error.status_code, 400)
-        self.assertEqual(error.detail, "No se permiten asignados repetidos.")
+        self.assertEqual(error.detail[0]["msg"], "No se permiten asignados repetidos.")
 
 
 if __name__ == "__main__":

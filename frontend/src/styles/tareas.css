@@ -8,22 +8,16 @@
 
 /* Estilos existentes del modal de detalles de tarea. */
 .pixel-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(7, 12, 23, 0.85);
+  background-color: var(--pixel-modal-overlay);
   backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
 }
 
 .pixel-modal-content {
   width: 100%;
   max-width: 700px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: modalFadeIn 0.3s ease-out;
   padding: 0 16px;
   box-sizing: border-box;
@@ -31,18 +25,12 @@
 
 /* Modal de creación/edición: el contenedor permite alcanzar todo el formulario en ventanas bajas. */
 .pixel-tarea-form-overlay {
-  position: fixed;
-  inset: 0;
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 0;
-  background-color: rgba(7, 12, 23, 0.85); /* Tono muy oscuro del tema Pixel */
+  background-color: var(--pixel-modal-overlay); /* Tono muy oscuro del tema Pixel */
   backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
 }
 
 /* Contenedor con altura máxima para que el formulario se desplace dentro del viewport. */
@@ -87,11 +75,6 @@
     gap: 6px;
   }
 
-  .pixel-tarea-form-modal .pixel-dificultad-btn {
-    width: 40px;
-    height: 40px;
-  }
-
   .pixel-form-adjuntos {
     padding: 14px;
   }
@@ -133,11 +116,11 @@
   background: var(--pixel-panel);
   border: 1px solid var(--pixel-border);
   border-radius: var(--pixel-radius);
-  padding: 28px;
+  padding: clamp(12px, 4vw, 28px);
   display: flex;
   flex-direction: column;
   gap: 22px;
-  box-shadow: 0 0 0 1px var(--pixel-border), 0 8px 40px rgba(124, 92, 255, 0.08);
+  box-shadow: 0 0 0 1px var(--pixel-border), 0 8px 40px var(--pixel-panel-brillo);
 }
 
 .pixel-panel-header {
@@ -281,7 +264,7 @@
 .pixel-form-adjuntos-ia-boton.disponible {
   border-color: var(--pixel-accent);
   background: var(--pixel-accent);
-  color: #fff;
+  color: var(--pixel-on-accent);
   cursor: pointer;
 }
 
@@ -490,8 +473,8 @@
 
 /* Los campos se estiran, pero saltan de línea si miden menos de 280px */
 .pixel-field-row .pixel-field {
-  flex: 1;
-  min-width: 280px; 
+  flex: 1 1 17.5rem;
+  min-width: 0;
 }
 
 .pixel-field-label {
@@ -524,6 +507,55 @@
   box-sizing: border-box;
 }
 
+.pixel-tarea-grupo-campos {
+  border: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.pixel-tarea-grupo-campos > legend {
+  float: none;
+  width: auto;
+  margin: 0 0 6px;
+}
+
+.pixel-tarea-duracion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-inline-size: 16rem;
+}
+
+.pixel-tarea-duracion label {
+  display: block;
+  margin-block-end: 4px;
+}
+
+.pixel-tarea-nota,
+.pixel-tarea-error-campo,
+.pixel-tarea-marca-ia {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.pixel-tarea-nota {
+  color: var(--pixel-ink-faint);
+}
+
+.pixel-tarea-marca-ia {
+  color: var(--pixel-ink);
+  font-weight: 600;
+}
+
+.pixel-tarea-error-campo {
+  color: var(--pixel-ink);
+}
+
+.pixel-input[aria-invalid="true"] {
+  border-color: var(--pixel-danger, #b42336);
+}
+
 .pixel-input::placeholder {
   color: var(--pixel-ink-faint);
 }
@@ -539,49 +571,10 @@
   font-family: var(--pixel-font-body);
 }
 
-/* ===== PRIORIDAD ===== */
-
-.pixel-prioridad-group {
-  display: flex;
-  gap: 12px;
-}
-
-.pixel-prioridad-btn {
-  flex: 1;
-  background: var(--pixel-panel-alt);
-  border: 2px solid var(--pixel-border-strong);
-  border-radius: 0;
-  padding: 14px 10px;
-  color: var(--pixel-ink-soft);
-  font-family: var(--pixel-font-display);
-  font-size: 0.62rem;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.pixel-prioridad-btn:hover {
-  color: var(--pixel-ink);
-}
-
-.pixel-prioridad-btn.prioridad-baja.active {
-  border-color: var(--pixel-baja);
-  color: var(--pixel-baja);
-}
-
-.pixel-prioridad-btn.prioridad-media.active {
-  border-color: var(--pixel-media);
-  color: var(--pixel-media);
-}
-
-.pixel-prioridad-btn.prioridad-alta.active {
-  border-color: var(--pixel-alta);
-  color: var(--pixel-alta);
-}
-
 /* ===== DIFICULTAD ===== */
 .pixel-dificultad-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -662,7 +655,7 @@
 
 .pixel-btn-crear-tarea {
   background: var(--pixel-accent);
-  color: white;
+  color: var(--pixel-on-accent);
   border: none;
   border-radius: var(--pixel-radius-sm);
   padding: 12px 28px;
@@ -676,4 +669,46 @@
 .pixel-btn-crear-tarea:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
+}
+
+.pixel-modal-content .pixel-panel-header {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pixel-input {
+  min-width: 0;
+}
+
+@media (any-pointer: coarse) {
+  .pixel-panel :is(.pixel-input, button) {
+    min-height: var(--touch-target);
+  }
+
+  .pixel-panel .pixel-input {
+    font-size: 1rem;
+  }
+}
+
+.pixel-input-error {
+  border-color: var(--pixel-vencida);
+}
+
+.pixel-tiempo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pixel-tiempo-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pixel-ink-soft);
+}
+
+.pixel-input.pixel-tiempo-input {
+  width: 72px;
+  padding: 12px 8px;
+  text-align: center;
 }
