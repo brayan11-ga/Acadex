@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { GroupDetail } from "../components/grupos/GroupDetail";
 import {
+  eliminarGrupo,
   expulsarIntegrante,
   listarMisGrupos,
   obtenerIntegrantes,
@@ -27,6 +28,8 @@ function IntegrantesDelGrupo({ id }: { id: number }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sinPermisos, setSinPermisos] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
   const cargar = useCallback(() => listarMisGrupos()
     .then(async (misGrupos) => {
@@ -82,6 +85,21 @@ function IntegrantesDelGrupo({ id }: { id: number }) {
     }
   };
 
+  const handleDelete = async () => {
+    if (grupo?.rol !== "lider" || eliminando) return;
+    if (!window.confirm("¿Eliminar este grupo? Esta acción no se puede deshacer.")) return;
+    setEliminando(true);
+    setErrorEliminar(null);
+    try {
+      await eliminarGrupo(id);
+      navigate("/grupos");
+    } catch {
+      setErrorEliminar("No se logró eliminar el grupo.");
+    } finally {
+      setEliminando(false);
+    }
+  };
+
   if (cargando) return <p>Cargando integrantes...</p>;
   if (sinPermisos) {
     return (
@@ -103,6 +121,9 @@ function IntegrantesDelGrupo({ id }: { id: number }) {
       currentUserId={idUsuarioActual}
       onKickMember={handleKick}
       onLeaveGroup={handleLeave}
+      onDeleteGroup={handleDelete}
+      deletingGroup={eliminando}
+      deleteError={errorEliminar}
     />
   );
 }

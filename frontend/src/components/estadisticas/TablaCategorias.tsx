@@ -42,13 +42,17 @@ const FilaCategoria: React.FC<{c: RendimientoCategoria}>=({ c })=>{
 
     if (insuficiente){
         return(
-            <tr className="stats-fila stats--insuficiente" style={estiloTono}>
+            <tr className="stats-fila stats-fila--insuficiente" style={estiloTono}>
                 <th scope="row" className="stats-celda-nombre">
                     <span className="stats-nombre">{c.categoria}</span>
+                    <span className="stats-sub">
+                        Faltan {faltan} {faltan === 1 ? 'tarea completada' : 'tareas completadas'} con tiempo registrado.
+                    </span>
                 </th>
-                <td colSpan={4} className="stats-celda-nombre">
-                    Faltan {faltan} {faltan ===1 ? 'tarea completada':'tareas completadas'} con tiempo registrado para analizar esta categoria.
-                </td>
+                <td data-label="Tiempo">—</td>
+                <td data-label="Tendencia">—</td>
+                <td data-label="Dificultad">—</td>
+                <td data-label="Retrasos">—</td>
             </tr>
         );
     }

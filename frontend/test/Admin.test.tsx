@@ -72,6 +72,30 @@ describe('acciones del panel administrativo', () => {
     expect(screen.getByRole('button', { name: 'Restablecer contraseña' })).toBeInTheDocument();
   });
 
+  test('copia el código real de la tarjeta de grupo', async () => {
+    listarMock.mockImplementation(async (entidad: string) => entidad === 'grupos' ? [{
+      id_grupo: 7,
+      nombre_grupo: 'Grupo de prueba',
+      descripcion: 'Descripción',
+      codigo_acceso: 'REAL1234',
+      fecha_creacion: '2026-12-01',
+    }] : []);
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      renderPanel();
+      fireEvent.click(screen.getByRole('button', { name: 'Grupos' }));
+      expect(await screen.findByText('Grupo de prueba')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Copiar codigo REAL1234' }));
+      expect(writeText).toHaveBeenCalledExactlyOnceWith('REAL1234');
+      expect(await screen.findByRole('button', { name: 'Codigo copiado' })).toBeInTheDocument();
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
   test('categorías se muestran en modo de solo lectura', async () => {
     listarMock.mockResolvedValueOnce([{
       id_categoria: 3,

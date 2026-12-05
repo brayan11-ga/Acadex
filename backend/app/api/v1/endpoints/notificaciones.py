@@ -11,7 +11,7 @@ from app.schemas.notificacion_schema import NotificacionResponse
 from app.models.notificacion import Notificacion
 
 router = APIRouter(
-    prefix="/api/v1/notificaciones",
+    prefix="/notificaciones",
     tags=["Notificaciones"]
 )
 

@@ -55,12 +55,16 @@ if _EJECUTAR:
     proyectar_configuracion_pruebas_backend(_TEST_CONFIG, os.environ)
 
     from fastapi import HTTPException, UploadFile
+    from fastapi.testclient import TestClient
     from sqlalchemy import DateTime, Integer, String, create_engine, event, inspect, text
     from sqlalchemy.engine import URL
     from sqlalchemy.orm import Session
     from starlette.datastructures import Headers
 
+    from app.core.security import create_access_token
     from app.db.base import Base
+    from app.dependencies.db import get_db
+    from app.main import api
     import app.models  # noqa: F401 - registra todos los modelos en metadata
     from app.models.archivo import Archivo
     from app.models.asignacion_tarea import AsignacionTarea
@@ -331,6 +335,82 @@ class PostgreSQLIntegracionTests(unittest.TestCase):
             self.assertIsNone(usuario)
             self.assertEqual(verificacion.query(Perfil).count(), 0)
             self.assertEqual(verificacion.query(ConsentimientoUsuario).count(), 0)
+
+    def test_el_aviso_de_un_adjunto_grupal_solo_aparece_en_la_bandeja_del_lider(self):
+        with Session(self.engine) as db:
+            lider, asignado, miembro = [
+                Usuario(correo_electronico=f"{rol}@example.test", contrasena="hash")
+                for rol in ("lider", "asignado", "miembro")
+            ]
+            categoria = Categoria(nombre_categoria="Integración")
+            grupo = Grupo(nombre_grupo="Grupo de prueba", codigo_acceso="ENTREGA1")
+            db.add_all([lider, asignado, miembro, categoria, grupo])
+            db.flush()
+
+            membresia_asignado = Integrante(
+                rol="miembro", id_usuario=asignado.id_usuario, id_grupo=grupo.id_grupo
+            )
+            db.add_all([
+                Integrante(rol="lider", id_usuario=lider.id_usuario, id_grupo=grupo.id_grupo),
+                membresia_asignado,
+                Integrante(rol="miembro", id_usuario=miembro.id_usuario, id_grupo=grupo.id_grupo),
+            ])
+            tarea = Tarea(
+                nombre="Entrega grupal",
+                fecha_entrega=datetime(2030, 1, 1),
+                estado="pendiente",
+                dificultad_estimada=2,
+                tiempo_estimado=30,
+                id_grupo=grupo.id_grupo,
+                id_categoria=categoria.id_categoria,
+            )
+            db.add(tarea)
+            db.flush()
+            db.add(AsignacionTarea(
+                id_tarea=tarea.id_tarea, id_integrante=membresia_asignado.id_integrante
+            ))
+            db.commit()
+            ruta_archivos = f"/api/v1/tareas/{tarea.id_tarea}/archivos"
+            cabeceras = {
+                rol: {"Authorization": f"Bearer {create_access_token(str(usuario.id_usuario))}"}
+                for rol, usuario in (("lider", lider), ("asignado", asignado), ("miembro", miembro))
+            }
+
+        def db_del_ensayo():
+            with Session(self.engine) as db:
+                yield db
+
+        bandeja = "/api/v1/notificaciones/"
+        archivo = {"archivo": ("entrega.pdf", b"%PDF-1.7\nprueba", "application/pdf")}
+        with (
+            tempfile.TemporaryDirectory() as directorio,
+            patch.object(archivo_service, "DIRECTORIO_BASE_UPLOADS", Path(directorio)),
+            patch.dict(api.dependency_overrides, {get_db: db_del_ensayo}),
+            TestClient(api) as cliente,
+        ):
+            self.assertEqual(cliente.get(bandeja).status_code, 401)
+            rechazo = cliente.post(ruta_archivos, headers=cabeceras["miembro"], files=archivo)
+            self.assertEqual(rechazo.status_code, 403)
+            vacia = cliente.get(bandeja, headers=cabeceras["lider"])
+            self.assertEqual(vacia.status_code, 200)
+            self.assertEqual(vacia.json(), [])
+
+            subida = cliente.post(ruta_archivos, headers=cabeceras["asignado"], files=archivo)
+            self.assertEqual(subida.status_code, 201)
+            self.assertEqual(subida.json()["nombre"], "entrega.pdf")
+            respuesta = cliente.get(bandeja, headers=cabeceras["lider"])
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(len(respuesta.json()), 1)
+            aviso = respuesta.json()[0]
+            self.assertEqual(aviso["tipo"], "archivo_tarea")
+            self.assertEqual(aviso["titulo"], "Nuevo avance subido")
+            self.assertIn("Entrega grupal", aviso["detalles"])
+
+            for rol in ("asignado", "miembro"):
+                with self.subTest(rol=rol):
+                    respuesta = cliente.get(bandeja, headers=cabeceras[rol])
+                    self.assertEqual(respuesta.status_code, 200)
+                    self.assertEqual(respuesta.json(), [])
 
     def test_archivos_grupales_respetan_autoria_listado_descarga_y_borrado(self):
         with Session(self.engine) as db:
