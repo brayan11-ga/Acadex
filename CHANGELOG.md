@@ -1,5 +1,39 @@
 # Historial de cambios
 
+## [0.3.0](https://github.com/brayan11-ga/Acadex/compare/v0.2.0...v0.3.0) (2026-12-05)
+
+
+### Features
+
+* **auth:** integra Cloudflare Turnstile ([b468d2c](https://github.com/brayan11-ga/Acadex/commit/b468d2ce5968cc486b93caeedd56bf183ca11f55))
+* **grupos:** transferir liderazgo a otro integrante ([#195](https://github.com/brayan11-ga/Acadex/issues/195)) ([dd2523e](https://github.com/brayan11-ga/Acadex/commit/dd2523eed885cfe85a8b4db1d2b231b7324f0a03))
+* integra mejoras funcionales y correcciones de Acadex ([#184](https://github.com/brayan11-ga/Acadex/issues/184)) ([9b662d7](https://github.com/brayan11-ga/Acadex/commit/9b662d75dedea92ef50f6e345a70703a9e1ad2a9))
+* **tema-claro:** colores de componentes compartidos (fase 4) ([32a8876](https://github.com/brayan11-ga/Acadex/commit/32a88764a654e62818e9e0ece05bc4811941a246))
+* **tema-claro:** colores de pantallas, parte de la fase 5 ([98cddaa](https://github.com/brayan11-ga/Acadex/commit/98cddaa76581d72cb1ca8ea55ebdc1ed8439941d))
+* **tema-claro:** colores de sidebar y barra superior (fase 3a) ([a545b01](https://github.com/brayan11-ga/Acadex/commit/a545b0160124d27b476748c8db4ce6f6591c5e40))
+* **tema-claro:** contenedor central único de 1200px (fase 3b) ([73a080d](https://github.com/brayan11-ga/Acadex/commit/73a080d29dbe9f555d10e6731b1e6c026334bbb7))
+* **tema-claro:** script anti-parpadeo y prueba de ThemeContext (fase 2) ([21197e1](https://github.com/brayan11-ga/Acadex/commit/21197e1f13dad5c78287a3048e8ba45ee0643152))
+* **tema-claro:** tokens de la paleta clara (fase 1b) ([fb7ddc0](https://github.com/brayan11-ga/Acadex/commit/fb7ddc0aa2f2b7e726470ef81c528746a6c537cc))
+
+
+### Bug Fixes
+
+* alinea dificultad y prioridad con el catálogo vigente ([28e3e69](https://github.com/brayan11-ga/Acadex/commit/28e3e69c32f4b1849252fddc950c974dd1ea86fc))
+* correcion ([3c53a7f](https://github.com/brayan11-ga/Acadex/commit/3c53a7f33a5374497c650ea0ea9e6188d1cf4acd))
+* correcion merge ci ([fbda00c](https://github.com/brayan11-ga/Acadex/commit/fbda00c367e1169e445bd52bf9f329be05bbc9f4))
+* corrige brechas de cumplimiento de fase 1 ([16f997a](https://github.com/brayan11-ga/Acadex/commit/16f997a056332b3d22a269a0922b3f8f99f983d9))
+* corrige estadísticas y avisos de dificultad ([3e528fb](https://github.com/brayan11-ga/Acadex/commit/3e528fb430a911d4a5462a920ed0d6842423ce72))
+* corrige Mixed Content del panel administrativo en producción ([#194](https://github.com/brayan11-ga/Acadex/issues/194)) ([cb20f8d](https://github.com/brayan11-ga/Acadex/commit/cb20f8d26b3339b73a0823fa5c4a58772a50f460))
+* eliminar definición duplicada de SesionCronometroEstado ([5a68304](https://github.com/brayan11-ga/Acadex/commit/5a68304ef0d8eb71960e2385ddbc7d7907bb3c72))
+* eliminar definición duplicada de SesionCronometroEstado. ([#165](https://github.com/brayan11-ga/Acadex/issues/165)) ([656e490](https://github.com/brayan11-ga/Acadex/commit/656e49020d0c3b18af101db0409f61f0733ef4bf))
+* evita Mixed Content en los listados administrativos ([#193](https://github.com/brayan11-ga/Acadex/issues/193)) ([eb14b6e](https://github.com/brayan11-ga/Acadex/commit/eb14b6e8f718186c98322bc5f1d0b1b9feb14598))
+* evita redirecciones inseguras al listar entidades ([8767f01](https://github.com/brayan11-ga/Acadex/commit/8767f019abd1e92a019990ff939486442c60db65))
+* mejora los flujos de cuenta, grupos, prioridad y estadísticas ([#183](https://github.com/brayan11-ga/Acadex/issues/183)) ([bd93bc8](https://github.com/brayan11-ga/Acadex/commit/bd93bc874c2646185732a869df20579affbed1bb))
+* reutiliza el control de visibilidad de contraseña ([4d71d97](https://github.com/brayan11-ga/Acadex/commit/4d71d977eba8287c133fedd7a5b898485a77fb22))
+* **tema-claro:** color-scheme del tema claro en un archivo cargado ([7b4d2ab](https://github.com/brayan11-ga/Acadex/commit/7b4d2abd29cbf4a8caf8b7c198ebef90f26eb584))
+* unifica el control de visibilidad de contraseña ([#190](https://github.com/brayan11-ga/Acadex/issues/190)) ([8247a0b](https://github.com/brayan11-ga/Acadex/commit/8247a0bf48ddc8b3469c6f2020e7099089b2f074))
+* unifica el diseño del control de visibilidad de contraseña ([#191](https://github.com/brayan11-ga/Acadex/issues/191)) ([2de5e06](https://github.com/brayan11-ga/Acadex/commit/2de5e06e0d9ece4befb7fd6fb7b813baaaa11a02))
+
 ## [0.2.0](https://github.com/brayan11-ga/Acadex/compare/v0.1.0...v0.2.0) (2026-12-05)
 
 
