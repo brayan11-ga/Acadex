@@ -44,6 +44,22 @@
 
   /* Overlay de modales (color actual de tareas.css) */
   --pixel-modal-overlay: rgba(7, 12, 23, 0.85);
+
+  /* Sidebar y barra superior (fase 3a) */
+  --pixel-sidebar-top: rgba(14, 10, 28, 1);
+  --pixel-sidebar-mid: rgba(14, 10, 28, 0.75);
+  --pixel-sidebar-bottom: rgba(14, 10, 28, 0);
+
+  --pixel-nav-activo-bg: var(--pixel-accent);
+  --pixel-nav-activo-texto: var(--pixel-on-accent);
+
+  --pixel-peligro: #ff4d4d;
+  --pixel-peligro-fondo: rgba(255, 77, 77, 0.1);
+  --pixel-acento-fondo-hover: rgba(2, 117, 255, 0.15);
+
+  --pixel-sombra-dura: rgba(0, 0, 0, 0.4);
+  --pixel-sombra-suave: rgba(0, 0, 0, 0.1);
+  --pixel-sombra-acento: rgba(2, 117, 255, 0.25);
   
   /* Colores por nivel de dificultad */
   --pixel-nivel-1: #3ecbf0;
@@ -109,6 +125,23 @@ html.light-mode {
   --pixel-estado-pendiente-texto: #2a1a4a;
 
   --pixel-modal-overlay: rgba(42, 26, 74, 0.5);
+
+  /* Sidebar: cielo arriba y crema abajo */
+  --pixel-sidebar-top: #d8ecff;
+  --pixel-sidebar-mid: #ebf5ff;
+  --pixel-sidebar-bottom: #fff6dc;
+
+  /* Navegación: ítem activo amarillo con texto violeta oscuro */
+  --pixel-nav-activo-bg: #ffc93c;
+  --pixel-nav-activo-texto: #2a1a4a;
+
+  /* Barra superior: peligro, hover y sombras */
+  --pixel-peligro: #b42340;
+  --pixel-peligro-fondo: rgba(180, 35, 64, 0.1);
+  --pixel-acento-fondo-hover: rgba(109, 63, 214, 0.15);
+  --pixel-sombra-dura: rgba(42, 26, 74, 0.22);
+  --pixel-sombra-suave: rgba(42, 26, 74, 0.08);
+  --pixel-sombra-acento: rgba(109, 63, 214, 0.25);
 
   /* Chip neutro del calendario: pendiente. En oscuro su fondo y texto salen
      del estilo por defecto del <button>, no de calendario.css, así que su

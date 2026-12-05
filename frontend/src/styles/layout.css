@@ -18,10 +18,10 @@
   background:
     linear-gradient(
       to top,
-      var(--sidebar-gradient-1) 0%,
-      var(--sidebar-gradient-2) 22%,
-      var(--sidebar-gradient-3) 45%,
-      var(--sidebar-gradient-3) 100%
+      var(--pixel-sidebar-bottom) 0%,
+      var(--pixel-sidebar-mid) 22%,
+      var(--pixel-sidebar-top) 45%,
+      var(--pixel-sidebar-top) 100%
     ),
     url("../assets/backgrounds/sidebar-mountains.png");
   background-size: cover;
@@ -60,7 +60,7 @@
   background: var(--pixel-accent, #7c5cff); /* Color vibrante */
   border: 2px solid var(--pixel-ink, #ffffff); /* Borde duro para el efecto pixel */
   border-radius: 0; /* Cuadrado perfecto */
-  color: #ffffff;
+  color: var(--pixel-on-accent);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -127,6 +127,22 @@
   display: block;
 }
 
+/* Claro: sin luna y sin montañas; cielo arriba y crema abajo */
+html.light-mode .pixel-logo-moon {
+  visibility: hidden;
+}
+
+@media (width > 1024px) {
+  html.light-mode .pixel-sidebar:not(.collapsed) {
+    background-image: linear-gradient(
+      to top,
+      var(--pixel-sidebar-bottom) 0%,
+      var(--pixel-sidebar-mid) 50%,
+      var(--pixel-sidebar-top) 100%
+    );
+  }
+}
+
 .pixel-sidebar-subtitle {
   font-size: 0.7rem;
   color: var(--pixel-ink-faint);
@@ -164,8 +180,8 @@
 }
 
 .pixel-nav-link.active {
-  background: var(--pixel-accent);
-  color: white;
+  background: var(--pixel-nav-activo-bg);
+  color: var(--pixel-nav-activo-texto);
   border-color: var(--pixel-accent-strong);
   font-family: var(--pixel-font-display);
   font-size: 0.68rem;
@@ -232,7 +248,7 @@
   font-weight: 700;
   white-space: nowrap;
   z-index: 1000;
-  box-shadow: 4px 4px 0 rgba(0,0,0,0.4); /* Sombra sólida retro */
+  box-shadow: 4px 4px 0 var(--pixel-sombra-dura); /* Sombra sólida retro */
   font-family: var(--pixel-font-body);
 }
 
@@ -254,7 +270,7 @@
 /* === BOTÓN CREAR TAREA === */
 .pixel-btn-crear {
   background: var(--pixel-accent);
-  color: white;
+  color: var(--pixel-on-accent);
   border: none;
   border-radius: var(--pixel-radius-sm, 6px);
   padding: 14px;
