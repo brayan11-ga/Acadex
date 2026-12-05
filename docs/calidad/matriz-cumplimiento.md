@@ -2,7 +2,7 @@
 
 **42 de 107 requisitos aplicables completos (39,25 %)** al 5 de diciembre de 2026. La medición corresponde a la implementación de main y a pruebas de alcance identificado. El backlog mide actividades y mantiene su propio denominador. [Catálogo funcional](https://github.com/brayan11-ga/Acadex/tree/bc615cb5a95a728bfcc0513e557b03224d7bf192/docs/RF) · [Catálogo no funcional](https://github.com/brayan11-ga/Acadex/tree/bc615cb5a95a728bfcc0513e557b03224d7bf192/docs/RNF)
 
-[Resultados](#resultados) · [Candidata de fase 1](#candidata-de-fase-1) · [Candidata de fase 2](#candidata-de-fase-2) · [Ramas comparadas](#ramas-comparadas) · [Evidencias de verificación](#evidencias-de-verificación) · [Requisitos funcionales](#requisitos-funcionales) · [Requisitos no funcionales](#requisitos-no-funcionales) · [Bloques de mejora](#bloques-de-mejora)
+[Resultados](#resultados) · [Candidata de fase 1](#candidata-de-fase-1) · [Candidata de fase 2](#candidata-de-fase-2) · [Candidata de fase 3](#candidata-de-fase-3) · [Ramas comparadas](#ramas-comparadas) · [Evidencias de verificación](#evidencias-de-verificación) · [Requisitos funcionales](#requisitos-funcionales) · [Requisitos no funcionales](#requisitos-no-funcionales) · [Bloques de mejora](#bloques-de-mejora)
 
 ---
 
@@ -55,6 +55,24 @@ La rama `codex/fase-1-cumplimiento` incorpora la fase 2 sobre el commit de fase 
 - Backend sin red. `python -m pytest test tests -q` aprobó 373 pruebas y 75 subpruebas. Las 9 pruebas que requieren PostgreSQL se ejecutaron en el proyecto desechable.
 - PostgreSQL 17.11 en red interna de Compose. Migraciones aprobadas. Pasaron 2 pruebas de API, 7 de integración y 20 subpruebas.
 - Continuidad de fase 1. Pasaron las regresiones de notificaciones, recuperación, acciones de líder, copia en Admin y estados de estadísticas. La prueba HTTP con PostgreSQL volvió a verificar el destinatario único. Con Mailpit se verificaron entrega, vencimiento, nuevo enlace, rechazo de reutilización e inicio de sesión con la contraseña actualizada.
+
+### Candidata de fase 3
+
+Rama `feature/mejoras-cumplimiento-requisitos` sobre la fase 2 (`28e3e69`). Verificación con datos sintéticos el 5 de diciembre de 2026. El cuadro de Resultados mantiene el corte de main (`bc615cb`).
+
+| Requisito | Resultado de la candidata | Evidencia y alcance |
+| --- | --- | --- |
+| RF-070 | La meta cuenta las tareas individuales con entrega en la semana en hora de Colombia. La semana empieza el lunes. La tendencia compara las proporciones de esta semana y la anterior. Sin tareas se muestra «—». | [Meta, límites y aislamiento](../../backend/tests/test_estadisticas_individuales.py) · [Widget web](../../frontend/test/Estadisticas.test.tsx) · [#61](https://github.com/brayan11-ga/Acadex/issues/61) · [#119](https://github.com/brayan11-ga/Acadex/issues/119) |
+| RF-071 | La categoría requiere tres tareas distintas, completadas y con tiempo positivo. Compara el tiempo real con el 110 % del estimado y la dificultad real con la estimada. Las finalizaciones medidas se seleccionan con la misma regla que en prioridad. | [Muestras de 2, 3 y 10 tareas, y frontera del 110 %](../../backend/tests/test_estadisticas_individuales.py) · [#119](https://github.com/brayan11-ga/Acadex/issues/119) |
+| RF-072 | Las barras y la tabla existentes muestran la tendencia junto a la línea de tiempos de hasta diez tareas, de la más antigua a la más reciente. Un promedio reciente menor cuenta como mejora, incluidos cambios menores al 10 %. | [Serie cronológica y variaciones conocidas](../../backend/tests/test_estadisticas_individuales.py) · [Línea y estados de la interfaz](../../frontend/test/Estadisticas.test.tsx) · [#61](https://github.com/brayan11-ga/Acadex/issues/61) |
+| RF-073 | Eficiente con mejora recomienda subir. Eficiente sin mejora recomienda mantener. Deficiente recomienda bajar. Una finalización medida puede generar el aviso de diferencia desde las tres tareas medidas, según la preferencia del perfil. | [Dificultad de fase 2](../../backend/app/services/dificultad_service.py) · [Preferencias y separación entre cuentas](../../backend/tests/test_estadisticas_individuales.py) · [Aviso concurrente sin duplicados](../../backend/tests/test_postgres_integration.py) · [#122](https://github.com/brayan11-ga/Acadex/issues/122) |
+| RF-074 | El resumen incluye entregas tardías y tareas vencidas sin completar. Muestra los dos conteos, incluidos ceros, aunque falte historial medido. Para el retraso se compara la última finalización registrada en UTC con la entrega en hora de Colombia. | [Conteos de tareas sin cronómetro, reaperturas y fechas límite](../../backend/tests/test_estadisticas_individuales.py) · [#121](https://github.com/brayan11-ga/Acadex/issues/121) |
+
+**Verificación aislada**
+
+- Web. Lint, comprobación TypeScript y compilación aprobados. Vitest aprobó 168 pruebas en 36 archivos, con cobertura de meta, tendencia, conteos, actualización de bandeja y respuestas cruzadas entre sesiones. [#120](https://github.com/brayan11-ga/Acadex/issues/120)
+- Backend sin red. `python -m pytest test tests -q` aprobó 385 pruebas y 75 subpruebas. Las 10 pruebas que requieren PostgreSQL se ejecutaron en el proyecto desechable.
+- PostgreSQL 17.11 y Mailpit en red interna de Compose. Pasaron las migraciones, 2 pruebas de API y 8 de integración, con 20 subpruebas. Se comprobó que dos transacciones concurrentes dejan un solo aviso de dificultad. También pasaron las regresiones de prioridad, bandeja de líder y recuperación por correo de las fases anteriores.
 
 ---
 
