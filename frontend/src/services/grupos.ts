@@ -44,3 +44,10 @@ export function eliminarGrupo(idGrupo: number): Promise<void> {
 export function regenerarCodigoAcceso(idGrupo: number): Promise<Grupo> {
   return apiFetch<Grupo>(`/grupos/${idGrupo}/regenerar-codigo`, { method: "POST" });
 }
+
+export function transferirLiderazgo(idGrupo: number, idUsuario: number): Promise<Grupo> {
+  return apiFetch<Grupo>(`/grupos/${idGrupo}/transferir-liderazgo`, {
+    method: "POST",
+    body: JSON.stringify({ id_usuario: idUsuario }),
+  });
+}

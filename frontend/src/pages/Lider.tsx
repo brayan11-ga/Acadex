@@ -1,12 +1,35 @@
 // Ruta: frontend/src/pages/Lider.tsx
-import { useEffect, useState, useCallback } from 'react';
-import { Navigate, useNavigate,useParams } from 'react-router-dom';
-import { listarMisGrupos, obtenerIntegrantes, expulsarIntegrante, regenerarCodigoAcceso } from '../services/grupos';import type { GrupoConRol, Integrante } from '../types/grupo';
+import { Fragment, useEffect, useState, useCallback } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import {
+    listarMisGrupos,
+    obtenerIntegrantes,
+    expulsarIntegrante,
+    regenerarCodigoAcceso,
+    transferirLiderazgo,
+} from '../services/grupos';
+import type { GrupoConRol, Integrante } from '../types/grupo';
 import { obtenerIdUsuarioActual } from '../utils/jwt';
 import { GroupMembersLoadingSkeleton } from '../components/skeletons/LoadingSkeletons';
 import { ModalConfirmacion } from '../components/layout/ModalConfirmacion';
 import '../styles/group-detail.css';
+import '../styles/create-group-modal.css';
 import '../styles/tarjetas.css';
+
+function mensajeTransferencia(error: unknown): string {
+    const mensaje = error instanceof Error ? error.message.trim() : "";
+    const normalizado = mensaje.toLowerCase();
+    if (normalizado.includes("permiso")) {
+        return "No tienes permiso para transferir el liderazgo.";
+    }
+    if (normalizado.includes("no pertenece")) {
+        return "Ese usuario ya no pertenece al grupo.";
+    }
+    if (normalizado.includes("grupo no encontrado")) {
+        return "El grupo ya no existe.";
+    }
+    return mensaje || "No se pudo transferir el liderazgo.";
+}
 
 function formatearTiempoRestante(segundos: number): string {
     const minutos = Math.floor(segundos / 60);
@@ -35,6 +58,12 @@ function PanelLider({ id }: { id: number }) {
     const [errorRegenerar, setErrorRegenerar]=useState<string | null>(null);
     const [contador, setContador] = useState<{ inicial: number; restante: number } | null>(null);
     const segundosRestantes = contador?.restante ?? null;
+    const [mostrarSelector, setMostrarSelector]=useState(false);
+    const [idSeleccionado, setIdSeleccionado]=useState<number | null>(null);
+    const [mostrarConfirmacion, setMostrarConfirmacion]=useState(false);
+    const [transferiendo, setTransferiendo]=useState(false);
+    const [errorTransferencia, setErrorTransferencia]=useState<string | null>(null);
+    const [transferido, setTransferido]=useState(false);
 
     const cargar = useCallback(() => Promise.all([listarMisGrupos(), obtenerIntegrantes(id)])
         .then(([grupos, miembros]) => {
@@ -112,10 +141,48 @@ function PanelLider({ id }: { id: number }) {
             setRegenerando(false);
         }
     };
-    
+
+    const idLiderActual = Integrantes.find((m) => m.rol === "lider")?.id_usuario ?? null;
+    const integrantesDisponibles = Integrantes.filter((m) => m.id_usuario !== idLiderActual);
+    // Hoy el Panel de líder solo se muestra al líder (la ruta redirige al resto),
+    // así que esta es la misma condición de «quién puede transferir».
+    const puedeTransferir = grupo?.rol === "lider";
+
+    const abrirSelector = () => {
+        setIdSeleccionado(null);
+        setErrorTransferencia(null);
+        setMostrarSelector(true);
+    };
+
+    const cerrarSelector = () => {
+        if (transferiendo) return;
+        setMostrarSelector(false);
+        setMostrarConfirmacion(false);
+    };
+
+    const handleTransferir = async () => {
+        if (idSeleccionado === null || transferiendo) return;
+        setTransferiendo(true);
+        setErrorTransferencia(null);
+        try {
+            const actualizado = await transferirLiderazgo(id, idSeleccionado);
+            setTransferido(true);
+            setGrupo((prev) =>
+                prev ? { ...prev, ...actualizado, rol: "miembro" } : prev
+            );
+            setMostrarConfirmacion(false);
+            setMostrarSelector(false);
+            navigate(`/grupos/${id}`, { replace: true });
+        } catch (err) {
+            setMostrarConfirmacion(false);
+            setErrorTransferencia(mensajeTransferencia(err));
+            setTransferiendo(false);
+        }
+    };
+
     if (cargando) return <GroupMembersLoadingSkeleton label="Cargando el panel de líder" />;
     if (error) return <p>{error}</p>;
-    if (!grupo || grupo.rol !=="lider") return <Navigate to="/grupos" replace/>;
+    if (!grupo || (grupo.rol !== "lider" && !transferido)) return <Navigate to="/grupos" replace/>;
 
 
     return (
@@ -154,9 +221,11 @@ function PanelLider({ id }: { id: number }) {
         </h2>
         <ul className='member-list'>
         {Integrantes.map((m)=>{
-            const esYo =m.id_usuario ===idUsuarioActual;
+            const esYo = m.id_usuario === idUsuarioActual;
+            const esLider = m.rol === "lider";
             return(
-                <li key={m.id_usuario} className='member-row'>
+                <Fragment key={m.id_usuario}>
+                <li className='member-row'>
                     <div className="member-info">
                         <span className="member-avatar" aria-hidden="true">
                         {m.correo_electronico.charAt(0).toUpperCase()}
@@ -171,23 +240,128 @@ function PanelLider({ id }: { id: number }) {
                             </span>
                         </div>
                     </div>
-                    {!esYo &&(
-                        <button className='member-kick' onClick={()=>handleKick(m.id_usuario)}>
-                            Expulsar
-                        </button>
+                    {esLider ? (
+                        puedeTransferir && (
+                            <button
+                                type="button"
+                                className="member-kick member-kick--transferir"
+                                onClick={abrirSelector}
+                                disabled={integrantesDisponibles.length === 0}
+                                aria-label="Transferir liderazgo"
+                            >
+                                Transferir liderazgo
+                            </button>
+                        )
+                    ) : (
+                        !esYo && (
+                            <button className='member-kick' onClick={()=>handleKick(m.id_usuario)}>
+                                Expulsar
+                            </button>
+                        )
                     )}
                 </li>
+                {esLider && puedeTransferir && integrantesDisponibles.length === 0 && (
+                    <li className="detail-error" role="status">
+                        No hay a quién transferir el liderazgo. Si ya no se necesita, puede eliminarse el grupo.
+                    </li>
+                )}
+                </Fragment>
             );
         })}
         </ul>
         </div>
+
+        {mostrarSelector && (
+            <div className="modal-overlay" role="presentation" onClick={cerrarSelector}>
+                <div
+                    className="modal-card"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="transferir-liderazgo-titulo"
+                    onClick={(evento) => evento.stopPropagation()}
+                >
+                    <button
+                        type="button"
+                        className="modal-close"
+                        onClick={cerrarSelector}
+                        aria-label="Cerrar"
+                        disabled={transferiendo}
+                    >
+                        ×
+                    </button>
+                    <h2 id="transferir-liderazgo-titulo" className="modal-title">
+                        Transferir liderazgo
+                    </h2>
+                    <p className="modal-subtitle">
+                        Elige al integrante que pasará a ser líder. Tú quedarás como miembro.
+                    </p>
+                    <div className="field">
+                        <label className="field-label" htmlFor="nuevo-lider">
+                            Nuevo líder
+                        </label>
+                        <select
+                            id="nuevo-lider"
+                            className="field-input"
+                            value={idSeleccionado ?? ""}
+                            onChange={(evento) =>
+                                setIdSeleccionado(Number(evento.target.value))
+                            }
+                            disabled={transferiendo}
+                        >
+                            <option value="" disabled>
+                                Selecciona un integrante
+                            </option>
+                            {integrantesDisponibles.map((m) => (
+                                <option key={m.id_usuario} value={m.id_usuario}>
+                                    {m.correo_electronico}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    {errorTransferencia && (
+                        <p className="field-error" role="alert">
+                            {errorTransferencia}
+                        </p>
+                    )}
+                    <div className="modal-actions">
+                        <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={cerrarSelector}
+                            disabled={transferiendo}
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => setMostrarConfirmacion(true)}
+                            disabled={idSeleccionado === null || transferiendo}
+                        >
+                            Continuar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        )}
+
         <ModalConfirmacion
-        isOpen={confirmarRegenerar}
-        title="¿Regenerar código?"
-        message="El código anterior dejará de funcionar de inmediato y no podrás volver a usarlo."
-        confirmText="Regenerar"
-        onConfirm={() => void handleRegenerar()}
-        onCancel={() => setConfirmarRegenerar(false)}
+            isOpen={mostrarConfirmacion}
+            title="Transferir liderazgo"
+            message="Al transferir el liderazgo pasas a ser integrante. El nuevo líder podrá expulsarte o eliminar el grupo, y no puedes deshacerlo."
+            onConfirm={handleTransferir}
+            onCancel={() => {
+                if (!transferiendo) setMostrarConfirmacion(false);
+            }}
+        />
+
+        <ModalConfirmacion
+            isOpen={confirmarRegenerar}
+            title="¿Regenerar código?"
+            message="El código anterior dejará de funcionar de inmediato y no podrás volver a usarlo."
+            confirmText="Regenerar"
+            onConfirm={() => void handleRegenerar()}
+            onCancel={() => setConfirmarRegenerar(false)}
         />
     </section>
     );

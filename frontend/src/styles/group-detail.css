@@ -181,6 +181,28 @@
 .member-kick:hover {
   background: color-mix(in srgb, var(--pixel-vencida) 15%, transparent);
 }
+/* Variante morada de «Expulsar» para transferir el liderazgo.
+   Conserva alto, padding, radio y tamaño; solo cambia el color. */
+.member-kick--transferir {
+  color: color-mix(in srgb, var(--pixel-accent-soft) 80%, var(--pixel-on-accent));
+  border-color: var(--pixel-accent-soft);
+  white-space: nowrap;
+}
+.member-kick--transferir:hover {
+  background: color-mix(in srgb, var(--pixel-accent) 18%, transparent);
+}
+.member-kick--transferir:focus-visible {
+  outline: 2px solid var(--pixel-accent-soft);
+  outline-offset: 2px;
+}
+.member-kick--transferir:active {
+  background: color-mix(in srgb, var(--pixel-accent) 30%, transparent);
+}
+.member-kick--transferir:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: transparent;
+}
 .detail-error {
   margin: 0.75rem 0 0;
   padding: 0.6rem 0.85rem;
