@@ -13,13 +13,16 @@ export interface IntegranteProgreso{
 export interface TareaProgreso{
   id_tarea:number;
   nombre:string;
+  fecha_entrega:string;
+  vencida:boolean;
   integrantes:IntegranteProgreso[];
 }
 
 export interface ProgresoGrupo{
-  id_usuario:number;
+  id_grupo:number;          // antes id_usuario; el backend envía id_grupo
   total_tareas:number;
   tareas_completadas:number;
+  tareas_vencidas:number;
   tareas:TareaProgreso[];
 }
 

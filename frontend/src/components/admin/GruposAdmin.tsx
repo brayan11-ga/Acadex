@@ -1,12 +1,13 @@
 // GruposAdmin
 import { useEffect, useMemo, useState } from "react";
 import type{ MouseEvent } from "react";
-import { ArrowLeft, Check, Copy, Search } from "lucide-react";
+import { Check, Copy, Search } from "lucide-react";
 import { adminApi } from "../../services/adminapi";
 import type { Grupo, Integrante } from "../../services/entidadesConfig";
 import { AdminTableLoadingSkeleton } from "../skeletons/LoadingSkeletons";
 import {EmptyState} from "../ui/EmptyState";
-
+import '../../styles/tarjetas.css'
+import '../../styles/estadisticas.css';
 const formatearFecha=(f:string)=>
     new Date(f.length===10? `${f}T00:00:00`:f).toLocaleDateString('es-CO',{
         day:'numeric',
@@ -47,6 +48,7 @@ export const GruposAdmin=()=>{
     const [cargando, setCargando]=useState(true);
     const [error, setError]=useState<string | null>(null);
     const [busqueda, setBusqueda]=useState('');
+    const [miembroSel, setMiembroSel] = useState<number | null>(null);
     const [seleccionandoId, setSeleccionandoId]=useState<number | null>(null);
 
     const [intento, setIntento] = useState(0);
@@ -116,8 +118,13 @@ const reintentar = () => {
 
         return(
             <section className="grupo-detalle">
-                <button type="button" className="btn btn-secundario" onClick={()=> setSeleccionandoId(null)}>
-                    <ArrowLeft size={14}/>Volver a grupos
+                <button
+                    type="button"
+                    className="boton-volver"
+                    style={{ marginBottom: "1.5rem" }}
+                    onClick={() => { setSeleccionandoId(null); setMiembroSel(null); }}
+                >
+                    ← Volver a grupos
                 </button>
 
                 <header className="grupo-detalle-cabecera">
@@ -125,41 +132,56 @@ const reintentar = () => {
                     {grupo.descripcion && <p>{grupo.descripcion}</p>}
                 </header>
 
-                <div className="grupo-detalle-cuerpo">
-                    <div>
-                        <h3>Integrantes({miembros.length})</h3>
-                        {miembros.length===0?(
-                            <EmptyState className="empty-state--compact" title="Este grupo no tiene integrantes" description="Cuando alguien se una con el codigo, aparecera aqui"/>
-                        ):(
-                            <ul className="miembros-lista">
-                                {miembros.map((m)=>(
-                                    <li key={m.id_integrante} className="miembro-fila">
-                                        <span className="miembro-correo">
-                                            {m.correo_electronico??`Usuario ${m.id_usuario}`}
-                                        </span>
-                                        <span className={`rol-badge rol-${m.rol}`}>
-                                            {m.rol === 'lider'?'Lider':'Miembro'}
-                                        </span>
-                                        <span className="miembro-fecha">Desde{formatearFecha(m.fecha_ingreso)}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
+                <div className="stats-cat-detalle">
+    <section aria-label="Integrantes">
+        <h2 className="stats-seccion-titulo">Integrantes ({miembros.length})</h2>
+        {miembros.length === 0 ? (
+            <EmptyState className="empty-state--compact" title="Este grupo no tiene integrantes" description="Cuando alguien se una con el código, aparecerá aquí" />
+        ) : (
+            <ul className="stats-cat-lista">
+                {miembros.map((m) => (
+                    <li key={m.id_integrante}>
+                        <button
+                            type="button"
+                            className="stats-cat-item"
+                            aria-pressed={m.id_integrante === miembroSel}
+                            onClick={() => setMiembroSel((a) => (a === m.id_integrante ? null : m.id_integrante))}
+                        >
+                            <span className="stats-nombre">{m.correo_electronico ?? `Usuario ${m.id_usuario}`}</span>
+                            <span className={`stats-chip ${m.rol === 'lider' ? 'stats-chip--ok' : ''}`}>
+                                {m.rol === 'lider' ? 'Líder' : 'Miembro'}
+                            </span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        )}
+    </section>
 
-                    <aside className="grupo-resumen" aria-label="Datos del grupo">
-                        <dl>
-                            <dt>Codigo de acceso</dt>
-                            <BotonCopiar texto={grupo.codigo_acceso}/>
-                            <dt>Lider</dt>
-                            <dd>{lider?.correo_electronico??'Sin lider asignado'}</dd>
-                            <dt>Integrantes</dt>
-                            <dd>{miembros.length}</dd>
-                            <dt>Creado</dt>
-                            <dd>{formatearFecha(grupo.fecha_creacion)}</dd>
-                        </dl>
-                    </aside>
-                </div>
+    <div className="stats-cat-lateral">
+        <aside className="stats-cat-resumen" aria-label="Datos del grupo">
+            <dl className="stats-detalle-lista">
+                <div><dt>Código de acceso</dt><dd><BotonCopiar texto={grupo.codigo_acceso} /></dd></div>
+                <div><dt>Líder</dt><dd>{lider?.correo_electronico ?? 'Sin líder asignado'}</dd></div>
+                <div><dt>Integrantes</dt><dd>{miembros.length}</dd></div>
+                <div><dt>Creado</dt><dd>{formatearFecha(grupo.fecha_creacion)}</dd></div>
+            </dl>
+        </aside>
+
+        {miembros.find((m) => m.id_integrante === miembroSel) && (() => {
+            const m = miembros.find((x) => x.id_integrante === miembroSel)!;
+            return (
+                <article className="stats-cat-tarea" aria-label="Detalle del integrante">
+                    <h3>{m.correo_electronico ?? `Usuario ${m.id_usuario}`}</h3>
+                    <dl className="stats-detalle-lista">
+                        <div><dt>Rol</dt><dd>{m.rol === 'lider' ? 'Líder' : 'Miembro'}</dd></div>
+                        <div><dt>Ingresó</dt><dd>{formatearFecha(m.fecha_ingreso)}</dd></div>
+                    </dl>
+                </article>
+            );
+        })()}
+    </div>
+</div>
             </section>
         );
     }
