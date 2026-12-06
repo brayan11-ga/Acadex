@@ -47,6 +47,7 @@
   border-radius: var(--pixel-radius);
   background: var(--pixel-panel);
 }
+.stats-header h1 { margin: 0; }
 
 .stats-meta-titulo { margin: 0 0 1rem; font-size: 1.1rem; }
 .stats-tira { display: flex; gap: 4px; }
