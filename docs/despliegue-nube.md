@@ -98,6 +98,8 @@ El backend de Render enviaba los correos de recuperación por Gmail SMTP con `sm
 
 Gmail SMTP sustituyó a Brevo mediante un cambio de configuración. La prueba del **5 de diciembre de 2026 a las 08:46 COL** confirmó la recuperación de contraseña en producción. [Seguimiento #166](https://github.com/brayan11-ga/Acadex/issues/166)
 
+El 9 de diciembre de 2026 se revocó manualmente la contraseña de aplicación de Google utilizada por Acadex para Gmail SMTP. [Registro de seguridad del retiro](retiro-produccion.md#8-gestión-de-credenciales-y-seguridad)
+
 ### Comprobaciones de recuperación
 
 | Caso | Resultado |

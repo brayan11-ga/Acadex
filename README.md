@@ -85,7 +85,7 @@ La siguiente infraestructura se utilizó durante la operación en la nube. El [i
 | Aplicación web | Cloudflare Pages | Proyecto eliminado. |
 | API | Render | Backend suspendido, con su configuración conservada. |
 | Datos y adjuntos privados | Supabase PostgreSQL y Storage | Proyecto pausado. |
-| Correo de recuperación | Gmail SMTP desde Render tras el cambio desde Brevo | La suspensión del backend retiró el flujo público de recuperación. |
+| Correo de recuperación | Gmail SMTP desde Render tras el cambio desde Brevo | Flujo público retirado y contraseña de aplicación de Google revocada. |
 | Respaldos | Cloudflare R2 | Respaldo definitivo conservado en almacenamiento privado. |
 
 ---

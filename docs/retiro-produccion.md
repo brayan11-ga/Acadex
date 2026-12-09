@@ -61,6 +61,7 @@ Los 14 archivos verificados corresponden al volcado de PostgreSQL y a los 13 arc
 
 - Se revocaron los tokens temporales y de respaldo de R2. También se eliminaron nueve secretos del repositorio correspondientes a R2 y Supabase.
 - Se revocaron las credenciales de despliegue de Render y Cloudflare y se eliminaron tres secretos del entorno `production-cd`.
+- El 9 de diciembre de 2026 se revocó manualmente la contraseña de aplicación de Google que Acadex utilizaba para autenticarse en Gmail SMTP.
 - Se revocaron las credenciales SMTP de Acadex en Brevo y la clave de API de Acadex en Gemini. Se eliminó el widget de Cloudflare Turnstile.
 - Se conservaron las credenciales de automatización de releases.
 
@@ -90,6 +91,7 @@ Al finalizar la suspensión, el workspace de Render estaba en el plan Hobby y re
 | GitHub Actions — CI | Habilitado. |
 | Smoke local | Workflow de pruebas aisladas conservado. |
 | Release Please | Configuración y credenciales de automatización conservadas. |
+| Gmail SMTP | Contraseña de aplicación de Google revocada manualmente el 9 de diciembre de 2026. |
 | Brevo | Credenciales SMTP de Acadex revocadas. |
 | Gemini | Clave de API de Acadex revocada. |
 | Cloudflare Turnstile | Widget de Acadex eliminado. |
