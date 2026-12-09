@@ -21,7 +21,7 @@ Si falta una herramienta, instala el componente correspondiente y añade su carp
 
 ## 2. Prepara PostgreSQL de desarrollo
 
-**Supabase es producción.** Aquí se usa únicamente `127.0.0.1:5433`, el puerto local de las plantillas. No reutilices credenciales ni una sesión de terminal configurada para producción.
+Supabase quedó pausado tras el [retiro de producción](retiro-produccion.md). Aquí se usa únicamente `127.0.0.1:5433`, el puerto local de las plantillas. No reutilices credenciales ni una sesión de terminal configurada para producción.
 
 ### Si aún no tienes una instancia local
 

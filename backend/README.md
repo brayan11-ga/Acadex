@@ -10,9 +10,9 @@ Ejecuta los comandos Python desde `backend/`: [settings.py](app/config/settings.
 
 ## Sondas de salud
 
-Configura el monitor HTTP de UptimeRobot con `/health/live`. Esa sonda devuelve HTTP 200 si el proceso responde. Usa `/health/ready` para comprobar PostgreSQL, el esquema requerido y, cuando aplica, el almacenamiento de adjuntos. Readiness devuelve HTTP 503 si falla alguna de esas comprobaciones y vuelve a HTTP 200 al recuperarse.
+La sonda `/health/live` devuelve HTTP 200 si el proceso responde. Usa `/health/ready` para comprobar PostgreSQL, el esquema requerido y, cuando aplica, el almacenamiento de adjuntos. Readiness devuelve HTTP 503 si falla alguna de esas comprobaciones y vuelve a HTTP 200 al recuperarse.
 
-Ambas sondas aceptan GET y HEAD con los mismos códigos. GET devuelve JSON y HEAD responde sin cuerpo. Comprueba HEAD en un entorno local o de ensayo con `curl -I http://127.0.0.1:8000/health/live` y repite con `/health/ready`. Durante el modo de mantenimiento, el proxy público de Render responde HTTP 503. Consulta la salud interna según la [guía de mantenimiento](../docs/modo-mantenimiento.md).
+Ambas sondas aceptan GET y HEAD con los mismos códigos. GET devuelve JSON y HEAD responde sin cuerpo. Comprueba HEAD en un entorno local o de ensayo con `curl -I http://127.0.0.1:8000/health/live` y repite con `/health/ready`. En producción, UptimeRobot usaba `/health/live` para el monitor de la API y el proxy público de Render respondía HTTP 503 durante el mantenimiento. [Guía histórica de mantenimiento](../docs/modo-mantenimiento.md)
 
 ## Configuración e integraciones
 
@@ -21,7 +21,7 @@ Parte de [.env.example](.env.example); los campos de base de datos y autenticaci
 - **Correo:** `PASSWORD_RESET_ENABLED` habilita recuperación de contraseña. La plantilla apunta a SMTP local; el método manual básico lo desactiva y Docker usa Mailpit.
 - **Adjuntos:** `ATTACHMENTS_ENABLED` activa el backend. Para desarrollo usa `ATTACHMENTS_STORAGE_BACKEND=local`; la interfaz tiene su propia bandera `VITE_ATTACHMENTS_ENABLED`. Activarlas requiere revisar ambos componentes.
 - **IA:** `GEMINI_API_KEY` y `GROQ_API_KEY` se configuran solo cuando se prueban esas integraciones. No se necesitan para iniciar las funciones básicas.
-- **Producción:** Supabase y sus claves pertenecen al entorno de producción. No copies esa conexión a una guía local. La validación de `APP_ENV=production` está en `settings.py`; una comprobación local no valida la configuración desplegada.
+- **Producción retirada:** El backend de Render se suspendió y el proyecto de Supabase se pausó el 9 de diciembre de 2026. Usa PostgreSQL local o una instancia aislada de ensayo. `settings.py` conserva las validaciones de `APP_ENV=production`. [Informe de retiro](../docs/retiro-produccion.md)
 
 `CORS_ORIGINS` acepta orígenes explícitos separados por comas, sin rutas ni `*`. Debe coincidir con el origen que abre el navegador.
 

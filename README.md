@@ -17,10 +17,12 @@
 </p>
 
 <p align="center">
-  <a href="https://acadex-2r2.pages.dev/">Abrir Acadex</a> ·
   <a href="#instalación">Inicio local</a> ·
   <a href="docs/README.md">Documentación</a>
 </p>
+
+> [!IMPORTANT]
+> El ambiente de producción de Acadex se retiró el **9 de diciembre de 2026**, tras finalizar su etapa académica en el SENA. La aplicación está disponible para ejecución local. El repositorio se conserva como evidencia académica y técnica. [Informe de retiro](docs/retiro-produccion.md)
 
 ## Índice
 
@@ -76,13 +78,15 @@ flowchart TD
 
 ## Producción
 
-| Servicio | Plataforma | Acceso |
+La siguiente infraestructura se utilizó durante la operación en la nube. El [informe de retiro](docs/retiro-produccion.md) registra el estado final de los servicios y las verificaciones del respaldo.
+
+| Servicio | Plataforma utilizada | Estado al cierre |
 | --- | --- | --- |
-| Aplicación web | Cloudflare Pages | [Abrir Acadex](https://acadex-2r2.pages.dev/) |
-| API | Render | [Origen de la API](https://acadex-b3ff.onrender.com) · [Sonda de salud](https://acadex-b3ff.onrender.com/health/ready) |
-| Datos y adjuntos privados | Supabase PostgreSQL y Storage | [Operación en la nube](docs/despliegue-nube.md#servicios-y-orígenes) |
-| Correo de recuperación | Gmail SMTP desde Render | [Configuración y comprobaciones](docs/despliegue-nube.md#correo-de-recuperación-en-producción) |
-| Respaldos | Cloudflare R2 | [Respaldo y restauración](docs/respaldo-y-restauracion.md) |
+| Aplicación web | Cloudflare Pages | Proyecto eliminado. |
+| API | Render | Backend suspendido, con su configuración conservada. |
+| Datos y adjuntos privados | Supabase PostgreSQL y Storage | Proyecto pausado. |
+| Correo de recuperación | Gmail SMTP desde Render tras el cambio desde Brevo | La suspensión del backend retiró el flujo público de recuperación. |
+| Respaldos | Cloudflare R2 | Respaldo definitivo conservado en almacenamiento privado. |
 
 ---
 
@@ -95,10 +99,10 @@ Usa Git para clonar Acadex desde la carpeta donde guardas tus proyectos.
 ```sh
 git clone https://github.com/brayan11-ga/Acadex.git
 cd Acadex
-git switch develop
+git switch main
 ```
 
-`develop` reúne el trabajo del equipo. `main` es la rama predeterminada y recibe las entregas.
+Usa `main`, la rama predeterminada, para consultar o ejecutar la última entrega estable. Para contribuir, parte de `develop` según la [guía de contribución](CONTRIBUTING.md).
 
 ### 2. Elige el entorno local
 
@@ -108,7 +112,7 @@ git switch develop
 | [Inicio manual](docs/inicio-manual.md) | Python 3.14, Node.js 24, Corepack, pnpm 12.11.2 y PostgreSQL 17 | PostgreSQL local y terminales separadas para backend y frontend |
 
 > [!IMPORTANT]
-> Usa una base local de desarrollo. Las credenciales de Supabase pertenecen a producción y deben quedar fuera del entorno de desarrollo.
+> Usa una base local de desarrollo. Mantén las credenciales del entorno de producción retirado fuera del entorno local.
 
 Las versiones del inicio manual siguen las imágenes del repositorio. CI usa Node.js 22 y Python 3.14. [Versión de pnpm](frontend/package.json) · [Configuración de CI](.github/workflows/ci.yml)
 
@@ -230,7 +234,7 @@ La suite de backend anterior omite las pruebas que requieren PostgreSQL aislado.
 | Inicio y arquitectura | [Índice](docs/README.md) · [Docker Compose](docs/inicio-docker.md) · [Inicio manual](docs/inicio-manual.md) · [Arquitectura](docs/arquitectura.md) |
 | Componentes | [Frontend](frontend/README.md) · [Backend](backend/README.md) · [Base de datos](database/README.md) · [Acadex Mobile](mobile/README.md) |
 | Requisitos | [Funcionales](docs/RF/README.md) · [No funcionales](docs/RNF/README.md) · [Matriz de cumplimiento](docs/calidad/matriz-cumplimiento.md) |
-| Operación | [Despliegue en la nube](docs/despliegue-nube.md) · [Entrega coordinada](docs/cd-coordinado.md) · [Respaldo y restauración](docs/respaldo-y-restauracion.md) |
+| Operación y retiro | [Informe de retiro](docs/retiro-produccion.md) · [Despliegue en la nube](docs/despliegue-nube.md) · [Entrega coordinada](docs/cd-coordinado.md) · [Respaldo y restauración](docs/respaldo-y-restauracion.md) |
 
 ---
 
