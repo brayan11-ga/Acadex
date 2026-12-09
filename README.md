@@ -102,7 +102,7 @@ cd Acadex
 git switch main
 ```
 
-Usa `main`, la rama predeterminada, para consultar o ejecutar la última entrega estable. Para contribuir, parte de `develop` según la [guía de contribución](CONTRIBUTING.md).
+Usa `main`, la rama predeterminada de entregas, para consultar o ejecutar la revisión integrada más reciente. Para reproducir la revisión etiquetada como `v0.2.0`, sigue las instrucciones de esa etiqueta. Para contribuir, parte de `develop` según la [guía de contribución](CONTRIBUTING.md).
 
 ### 2. Elige el entorno local
 
