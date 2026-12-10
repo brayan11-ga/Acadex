@@ -13,7 +13,7 @@ Para el inicio manual, copia [.env.example](.env.example) a `.env.local` sin sob
 | `VITE_API_URL` | Origen de la API, por ejemplo `http://localhost:8000`. El cliente añade `/api/v1`. |
 | `VITE_ATTACHMENTS_ENABLED` | Habilita la interfaz de adjuntos. El backend debe habilitarlos también. Para el primer arranque conserva `false`. |
 
-Las variables `VITE_*` se incluyen en el código del navegador: nunca contienen claves privadas. Reinicia Vite después de cambiar `.env.local`.
+Vite incorpora las variables `VITE_*` al código que recibe el navegador. Usa únicamente valores públicos. Reinicia Vite después de cambiar `.env.local`.
 
 ## Scripts disponibles
 

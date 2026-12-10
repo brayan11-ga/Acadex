@@ -14,7 +14,7 @@ QA verifica que cada entrega permita trabajar con tareas individuales y grupales
 | Web | Registro, sesión, tareas, calendario, grupos, adjuntos, cronómetro y estadísticas según la entrega. Verifica también navegación por rol, vistas adaptables y aviso de mantenimiento. |
 | API y datos | Contratos, autorizaciones, transacciones, persistencia, migraciones Alembic y correspondencia entre registros y adjuntos privados. |
 | Integraciones | Recuperación por correo y, cuando corresponda, autocompletado desde PDF con Gemini o la alternativa Groq configurada. Usa Mailpit y respuestas simuladas en laboratorio. |
-| Operación | Publicación de la web en Cloudflare Pages y de la API en Render. Verifica salud, monitoreo y recuperación de PostgreSQL y Storage en Supabase a partir de respaldos en Cloudflare R2. |
+| Operación | Comprueba salud, monitoreo y recuperación de datos y adjuntos en el entorno autorizado. El registro histórico cubre Cloudflare Pages, Render, Supabase y Cloudflare R2. |
 | Acadex Mobile | Android con Expo y cliente Expo web. Comprueba registro, inicio y cierre de sesión, acceso protegido, consultas de panel y perfil y aislamiento entre cuentas de ensayo. En Android, verifica la restauración de una sesión válida. En Expo web, verifica que la sesión en memoria termine al recargar. |
 
 La gestión de tareas, grupos, calendario y cronómetro corresponde a la web principal. Registra por separado las pruebas de web adaptable, Expo web y Android. Para confirmar la restauración con SecureStore, el teclado y el gesto de actualización hace falta un teléfono Android con Expo Go. [Arquitectura](../arquitectura.md) · [Despliegue en la nube](../despliegue-nube.md) · [Pruebas de Acadex Mobile](../../mobile/README.md#pruebas)

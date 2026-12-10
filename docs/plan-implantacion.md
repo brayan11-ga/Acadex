@@ -1,7 +1,7 @@
 # Plan de implantación — Acadex
 
 > [!NOTE]
-> Este documento conserva el plan y las evidencias de la implantación académica. El estado posterior de los servicios consta en el [informe de retiro de producción](retiro-produccion.md) del 9 de diciembre de 2026.
+> Este documento registra el plan y la ejecución de la implantación de Acadex v0.1.0. El proyecto se desarrolló en el SENA. El [informe de retiro de producción](retiro-produccion.md) registra el estado de los servicios al cierre del 9 de diciembre de 2026.
 
 ## 1. Información general del proyecto
 
@@ -24,7 +24,7 @@ Implantar una nueva versión de Acadex para la organización y el seguimiento de
 - Subida y descarga de adjuntos, funciones básicas del cronómetro y resumen individual de estadísticas.
 - Pruebas automatizadas, despliegue coordinado, mantenimiento, monitoreo, respaldo y recuperación.
 
-La matriz de requisitos recoge el nivel de implementación y verificación de cada función. Por ejemplo, quedan por resolver la unidad del límite de adjuntos, la obligatoriedad de la descripción de grupos y la aplicación al historial personal de algunas funciones del cronómetro. [Matriz de requisitos y cobertura](#f-matriz-de-requisitos-y-cobertura)
+La matriz de requisitos recoge el nivel de implementación y verificación de cada función. En el corte de esta implantación quedaron por resolver la unidad del límite de adjuntos, la obligatoriedad de la descripción de grupos y la aplicación al historial personal de algunas funciones del cronómetro. [Matriz de requisitos y cobertura](#f-matriz-de-requisitos-y-cobertura)
 
 ### Fuera del alcance de esta entrega
 

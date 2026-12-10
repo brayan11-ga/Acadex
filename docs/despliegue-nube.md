@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Producción se retiró el 9 de diciembre de 2026. El proyecto de Cloudflare Pages se eliminó, el backend de Render se suspendió y el proyecto de Supabase quedó pausado. Los procedimientos de esta guía se conservan como referencia histórica para un despliegue futuro autorizado. [Informe de retiro](retiro-produccion.md)
 
-Para planificar un ensayo o un alta futura, revisa la versión, la ventana y los responsables descritos en el [Plan de implantación](plan-implantacion.md#1-información-general-del-proyecto). Usa infraestructura y datos de ensayo aislados.
+Para planificar un ensayo o un alta futura, define la versión, la ventana y los responsables de la intervención. Usa el [plan de implantación de v0.1.0](plan-implantacion.md#1-información-general-del-proyecto) como referencia. Prepara el ensayo con infraestructura aislada y datos sintéticos.
 
 ## Servicios y orígenes
 
@@ -108,7 +108,7 @@ El 9 de diciembre de 2026 se revocó manualmente la contraseña de aplicación d
 | Enlace vencido o reutilizado | Las pruebas aisladas rechazaron ambos enlaces. La interfaz permite solicitar otro. |
 | Fallo de envío | Al simular un fallo SMTP, la API invalida el enlace y mantiene el mismo mensaje público. |
 
-Las suites aisladas de recuperación y correo aprobaron 10 pruebas y 2 subpruebas. #166 sigue en `In review / QA` hasta registrar la autorización de la cuenta y el correo de ensayo, los tiempos por paso y la revisión del backend que atendió la prueba en producción. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Registro de #166](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393)
+Las suites aisladas de recuperación y correo aprobaron 10 pruebas y 2 subpruebas. En el registro de la prueba, la issue #166 figuraba en `In review / QA`. Quedaban por documentar la autorización de la cuenta y el correo de ensayo, los tiempos por paso y la revisión del backend que atendió la prueba en producción. [Pruebas de recuperación](../backend/tests/test_recuperacion_contrasena.py) · [Pruebas de correo](../backend/tests/test_email_service.py) · [Registro de #166](https://github.com/brayan11-ga/Acadex/issues/166#issuecomment-7439199393)
 
 ## Seguridad, usuarios y permisos
 

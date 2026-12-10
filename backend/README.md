@@ -8,11 +8,23 @@ Para preparar Python, variables, base y migraciones, sigue [Inicio manual](../do
 
 Ejecuta los comandos Python desde `backend/`: [settings.py](app/config/settings.py) busca `.env` en el directorio de trabajo. API y Alembic comparten la conexión de [app/db/session.py](app/db/session.py). FastAPI no aplica migraciones al iniciar.
 
+## Contrato HTTP y autenticación
+
+Con la API iniciada en el puerto local predeterminado, abre <http://localhost:8000/docs> para consultar métodos, modelos y códigos de respuesta. El contrato también está disponible en <http://localhost:8000/openapi.json>.
+
+| Operación | Ruta | Acceso |
+| --- | --- | --- |
+| Registrar una cuenta | `POST /api/v1/usuarios/` | Público |
+| Iniciar sesión | `POST /api/v1/usuarios/login` | Público. Devuelve un token de acceso JWT cuando se aceptan las credenciales. |
+| Consultar la cuenta activa | `GET /api/v1/usuarios/me` | Requiere `Authorization: Bearer <token>`. |
+
+La [dependencia de autenticación](app/dependencies/auth.py) valida el token y carga la cuenta. Los permisos de administración y liderazgo se comprueban en el servidor.
+
 ## Sondas de salud
 
 La sonda `/health/live` devuelve HTTP 200 si el proceso responde. Usa `/health/ready` para comprobar PostgreSQL, el esquema requerido y, cuando aplica, el almacenamiento de adjuntos. Readiness devuelve HTTP 503 si falla alguna de esas comprobaciones y vuelve a HTTP 200 al recuperarse.
 
-Ambas sondas aceptan GET y HEAD con los mismos códigos. GET devuelve JSON y HEAD responde sin cuerpo. Comprueba HEAD en un entorno local o de ensayo con `curl -I http://127.0.0.1:8000/health/live` y repite con `/health/ready`. En producción, UptimeRobot usaba `/health/live` para el monitor de la API y el proxy público de Render respondía HTTP 503 durante el mantenimiento. [Guía histórica de mantenimiento](../docs/modo-mantenimiento.md)
+Ambas sondas aceptan GET y HEAD con los mismos códigos. GET devuelve JSON y HEAD responde sin cuerpo. Comprueba HEAD en un entorno local o de ensayo con `curl -I http://127.0.0.1:8000/health/live` y repite con `/health/ready`. Antes del retiro de producción, UptimeRobot usaba `/health/live` para el monitor de la API y el proxy público de Render respondía HTTP 503 durante el mantenimiento. [Guía histórica de mantenimiento](../docs/modo-mantenimiento.md)
 
 ## Configuración e integraciones
 

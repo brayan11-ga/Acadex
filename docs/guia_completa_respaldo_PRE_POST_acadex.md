@@ -3,7 +3,7 @@
 > [!NOTE]
 > Este documento describe un procedimiento anterior al [retiro de producción](retiro-produccion.md), distinto del respaldo definitivo del 9 de diciembre de 2026. Los pasos de conexión son una referencia histórica. Para ensayar una recuperación, usa un destino aislado y autorizado.
 
-Este documento reúne los dos procedimientos en el orden solicitado: primero el respaldo manual PRE y, a continuación, la guía POST de restauración y verificación.
+El procedimiento PRE cubre el respaldo manual. El procedimiento POST cubre la restauración y las comprobaciones en un entorno aislado.
 
 ---
 
@@ -11,17 +11,14 @@ Este documento reúne los dos procedimientos en el orden solicitado: primero el 
 
 ## Objetivo
 
-Realizar una copia manual de la información de ACADEX antes de continuar
-con las demás actividades. Este procedimiento incluye:
+Generar y verificar una copia manual de PostgreSQL y los adjuntos antes de la intervención. El procedimiento cubre los siguientes elementos.
 
 -   La base de datos PostgreSQL alojada en Supabase.
 -   Los archivos adjuntos guardados en Supabase Storage.
 -   La comprobación de que los respaldos se hayan generado y copiado
     correctamente.
 
-> **Alcance:** esta guía documenta únicamente el respaldo manual PRE. No
-> incluye el procedimiento de restauración ni el respaldo manual POST
-> realizado por el compañero.
+> La sección PRE documenta la generación de la copia inicial. La restauración se describe en la sección POST, elaborada por otro integrante del equipo.
 
 ------------------------------------------------------------------------
 
@@ -453,13 +450,11 @@ copia sea idéntica al origen.
 
 ## Continuación: POST — guía de restauración y comprobación de ACADEX
 
-A continuación se presenta el procedimiento complementario elaborado por el compañero. Esta sección continúa la guía después del respaldo manual PRE.
-
 ### Guía: respaldo y restauración de la base de datos de Acadex (Supabase)
 
-Resumen de todo lo trabajado hasta ahora: conceptos, preparación, restauración paso a paso (PowerShell y Linux), archivos adjuntos, errores que aparecieron y la teoría para automatizarlo.
+El procedimiento documenta la preparación del entorno, la restauración en PowerShell, sus equivalentes en Linux y la verificación de datos y adjuntos.
 
-> **Regla de oro:** todo esto se hace en un proyecto de Supabase **de práctica**. Nunca se restaura sobre la base real de Acadex.
+> Restaura la copia en un proyecto de Supabase aislado y autorizado para el ensayo.
 
 ---
 
@@ -505,7 +500,7 @@ postgresql://postgres.[REF]:[CLAVE]@aws-1-us-east-2.pooler.supabase.com:5432/pos
 - Usuario: `postgres.[REF]` (con el punto y el código).
 - Debe terminar en `:5432/postgres`.
 - **No uses Transaction pooler (puerto 6543):** rompe `pg_dump`/`pg_restore`.
-- **No uses Direct connection (`db.[REF].supabase.co`)** en redes sin IPv6 (como la del SENA): da `Name or service not known`.
+- **No uses Direct connection (`db.[REF].supabase.co`)** en redes sin conectividad IPv6: da `Name or service not known`.
 - Guárdala en un lugar privado. No la subas al repo ni la pegues en chats.
 
 ### 2.3 Herramientas
@@ -704,13 +699,13 @@ Automatizar es escribir los pasos manuales en un script que corra solo y siempre
 |---|---|---|
 | Script local (PowerShell `.ps1`) | Simple de entender | Cada PC necesita las herramientas |
 | GitHub Actions | No se instala nada; igual para todos | Hay que manejar secretos y YAML |
-| Docker | Mismo entorno en cualquier PC | Suele no poder instalarse en PC compartidos del SENA |
+| Docker | Entorno reproducible en equipos con un motor de contenedores compatible | En equipos administrados, la instalación depende de los permisos disponibles |
 
 **Qué debe estar listo:**
 - `pg_restore`/`psql` 17+, y para archivos el AWS CLI o `rclone`.
 - Cadena de **Session pooler** (los servidores de GitHub solo usan IPv4; Direct es IPv6) y claves S3 del proyecto de práctica.
 - **De dónde se baja el respaldo:** un script no puede iniciar sesión en Drive. Necesita un lugar accesible sin intervención (un bucket S3/R2, o una carpeta local fija).
-- Si el compañero usó **Cloudflare R2** para el respaldo: R2 es compatible con S3, así que se lee con las mismas herramientas. Hay que pedirle bucket, endpoint (`https://<account-id>.r2.cloudflarestorage.com`), claves de **solo lectura** limitadas a ese bucket, y la ruta del respaldo. No hace falta cuenta propia de Cloudflare.
+- Si el respaldo se almacenó en **Cloudflare R2**: R2 es compatible con S3, así que se lee con las mismas herramientas. Solicita al responsable de la copia el bucket, el endpoint (`https://<account-id>.r2.cloudflarestorage.com`), claves de **solo lectura** limitadas a ese bucket, y la ruta del respaldo. No hace falta cuenta propia de Cloudflare.
 
 **Archivos a crear en el repo** (en una carpeta aparte, por ejemplo `scripts/respaldo/`):
 
