@@ -10,7 +10,7 @@ Esta guía reúne los comandos de [package.json](../frontend/package.json), [CI]
 | CPU y RAM | Dimensionamiento sin umbral validado | Mide reposo y pico por servicio durante build, uso concurrente y restauración. Añade margen según el pico observado. |
 | Disco e I/O | Espacio para imágenes, volumen `pgdata`, volcado y restauración de prueba | Medio separado para copias. Mide espacio máximo y tiempo de restauración antes de fijar el mínimo. |
 | Red | Acceso saliente al repositorio, registros e índices de dependencias. Puertos locales libres según [Servicios y dependencias](#servicios-y-dependencias). | HTTPS para los orígenes públicos y TLS para PostgreSQL remoto. Valida DNS, conectividad y capacidad de transferencia en la ventana. |
-| Herramientas de copia | Cliente PostgreSQL compatible con el origen y destino. AWS CLI si se descarga de R2 por S3. | Usa PostgreSQL 17.11 para comparar el esquema con producción. Verifica el acceso de lectura y el espacio antes del ensayo. |
+| Herramientas de copia | Cliente PostgreSQL compatible con el origen y destino. AWS CLI si se descarga de R2 por S3. | Para reproducir la comparación histórica del esquema, usa PostgreSQL 17.11. Verifica el acceso de lectura y el espacio antes del ensayo. |
 
 En el host Linux, reúne evidencia previa sin arrancar servicios.
 
@@ -200,13 +200,13 @@ La suite HTTP entró en `develop` con el [PR #118](https://github.com/brayan11-g
 
 | Caso | Comprobación | Evidencia histórica |
 | --- | --- | --- |
-| A01 · Cuenta | Registrar una cuenta sintética, iniciar sesión y comprobar cierre y redirección. [RF-001](RF/RF-001.md) · [RF-023](RF/RF-023.md) | Alta e ingreso por HTTP en Smoke local. Cierre y redirección verificados en navegador el 02/12. |
-| A02 · Tarea | Crear, consultar, modificar y eliminar una tarea. Verificar que persiste tras recargar. [RF-003](RF/RF-003.md) · [RNF-017](RNF/RNF-017.md) | Flujo HTTP y persistencia tras reiniciar la API en Smoke local. Alta, persistencia al recargar y eliminación comprobadas en Chrome y Edge el 02/12. |
-| A03 · Asignación | Asignar una tarea como líder y comprobar que el integrante la ve. [RF-036](RF/RF-036.md) · [RF-038](RF/RF-038.md) | Alta y consulta por API confirmadas el 02/12. |
-| A04 · Permisos | Verificar el acceso del líder y el rechazo de operaciones reservadas a una cuenta sin privilegios. [RF-053](RF/RF-053.md) · [RF-058](RF/RF-058.md) · [RNF-023](RNF/RNF-023.md) | Rechazo de operaciones de líder y administración en el alcance HTTP local. |
-| A05 · Adjuntos | Subir, descargar, comparar bytes y eliminar el adjunto sin borrar la tarea. Verificar que otra cuenta no accede al archivo. [RF-002](RF/RF-002.md) | Alcance HTTP validado en laboratorio. La evidencia E05 de producción incluye vista previa. |
-| A06 · Disponibilidad | Verificar sondas GET y HEAD y acordar el periodo que se comparará con el 99 % de disponibilidad. [RNF-009](RNF/RNF-009.md) | Incidentes de HEAD resueltos según las capturas. Falta el historial del periodo evaluado. [Monitoreo](despliegue-nube.md#monitoreo) |
-| A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, verificar integridad y contrastar antigüedad y duración con los objetivos acordados. [RNF-010](RNF/RNF-010.md) | Paquete real de R2 restaurado en aislamiento. Conteos, Alembic, referencias y descarga autenticada verificados. [Evidencia y tiempos del ensayo](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
+| A01 · Cuenta | Registrar una cuenta sintética, iniciar sesión y comprobar cierre y redirección. [RF-001](RF/RF-001.md) · [RF-003](RF/RF-003.md) · [RF-004](RF/RF-004.md) | Alta e ingreso por HTTP en Smoke local. Cierre y redirección verificados en navegador el 02/12. |
+| A02 · Tarea | Crear, consultar, modificar y eliminar una tarea. Verificar que persiste tras recargar. [RF-007](RF/RF-007.md) · [RNF-021](RNF/RNF-021.md) | Flujo HTTP y persistencia tras reiniciar la API en Smoke local. Alta, persistencia al recargar y eliminación comprobadas en Chrome y Edge el 02/12. |
+| A03 · Asignación | Asignar una tarea como líder y comprobar que el integrante la ve. [RF-046](RF/RF-046.md) · [RF-048](RF/RF-048.md) | Alta y consulta por API confirmadas el 02/12. |
+| A04 · Permisos | Verificar el acceso del líder y el rechazo de operaciones reservadas a una cuenta sin privilegios. [RF-063](RF/RF-063.md) · [RF-068](RF/RF-068.md) · [RNF-010](RNF/RNF-010.md) | Rechazo de operaciones de líder y administración en el alcance HTTP local. |
+| A05 · Adjuntos | Subir, descargar, comparar bytes y eliminar el adjunto sin borrar la tarea. Verificar que otra cuenta no accede al archivo. [RF-016](RF/RF-016.md) · [RNF-002](RNF/RNF-002.md) | Alcance HTTP validado en laboratorio. La evidencia E05 de producción incluye vista previa. |
+| A06 · Disponibilidad | Verificar sondas GET y HEAD y acordar el periodo que se comparará con el 99 % de disponibilidad. [RNF-019](RNF/RNF-019.md) | Incidentes de HEAD resueltos según las capturas. Falta el historial del periodo evaluado. [Monitoreo](despliegue-nube.md#monitoreo) |
+| A07 · Respaldo y recuperación | Recuperar PostgreSQL y adjuntos en aislamiento, verificar integridad y contrastar antigüedad y duración con los objetivos acordados. [RNF-020](RNF/RNF-020.md) | Paquete real de R2 restaurado en aislamiento. Conteos, Alembic, referencias y descarga autenticada verificados. [Evidencia y tiempos del ensayo](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
 | A08 · Rollback | Verificar el artefacto anterior, compatibilidad con el esquema, persistencia y respuesta a las sondas requeridas. | Ensayo ejecutado en Docker. El operador confirmó los dos destinos de retorno sobre `843925c`. `b79c2e5` queda excluido mientras se requiera HEAD. Un ensayo de reversión en proveedores requiere autorización aparte. [Verificación previa del retorno](despliegue-nube.md#verificación-previa-del-retorno) |
 
 ### Evidencias transferidas

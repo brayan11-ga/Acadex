@@ -24,20 +24,21 @@ Producción se retiró el 9 de diciembre de 2026. El [informe de retiro](retiro-
 | [Retiro de producción](retiro-produccion.md) | Informe de cierre, inventario, respaldo definitivo, seguridad, facturación y pendientes |
 | [Modo de mantenimiento](modo-mantenimiento.md) | Procedimiento histórico de activación en Render, aviso de Pages y recuperación |
 | [CD coordinado](cd-coordinado.md) | Procedimiento histórico de publicación, configuración, verificación de SHA y evidencias |
-| [Plan de implantación](plan-implantacion.md) | Plan y evidencias de la implantación académica en el SENA |
+| [Plan de implantación](plan-implantacion.md) | Plan, ejecución y resultados de la implantación de v0.1.0 |
 | [Despliegue y operación en la nube](despliegue-nube.md) | Infraestructura histórica, configuración por ambiente y procedimientos para un alta autorizada |
 | [Respaldo y restauración](respaldo-y-restauracion.md) | Automatización histórica, verificación por huellas, restauración aislada y traslado de datos |
+| [Respaldo manual PRE y restauración POST](guia_completa_respaldo_PRE_POST_acadex.md) | Registro histórico de dos procedimientos manuales en Supabase |
 | [Laboratorio de implantación](laboratorio-implantacion.md) | Práctica en tres computadores y fichas de red y estrés |
 | [Calidad y pruebas](calidad-y-pruebas.md) | Requisitos del ensayo, clon limpio, humo, entorno aislado de PostgreSQL y alcance de CI |
 | [Aseguramiento de calidad](calidad/README.md) | Plan de QA, criterios de aceptación, métricas y guías de verificación |
 | [Informe final de verificación](calidad/informe-final-calidad.md) | Resultados de v0.2.0, cobertura y rendimiento históricos, defectos resueltos y pendientes |
-| [Matriz de cumplimiento](calidad/matriz-cumplimiento.md) | Estado de los requisitos de Acadex Web y API y pruebas que lo respaldan |
-| [Product Backlog](gestion/backlog-final.md) | Avance de las actividades, entregas y trabajo pendiente por módulo |
+| [Matriz de cumplimiento](calidad/matriz-cumplimiento.md) | Estado de los requisitos de Acadex Web y API en el corte de v0.2.0 y pruebas que lo respaldan |
+| [Product Backlog](gestion/backlog-final.md) | Avance, entregas y pendientes por módulo al 5 de diciembre de 2026 |
 | [Rendimiento](rendimiento.md) | Perfiles Locust, laboratorio Docker y criterios para interpretar las métricas |
 | [Smoke de aceptación](smoke-aceptacion.md) | Pruebas aisladas, procedimiento histórico de producción y revisión visual |
 | [Diseño frontend](diseno-frontend.md) | Tokens, estilos y convenciones de interfaz existentes |
-| [RF](RF/README.md) y sus 58 fichas | Requisitos funcionales, historias y escenarios |
-| [RNF](RNF/README.md) y sus 32 fichas | Requisitos no funcionales y restricciones |
+| [RF](RF/README.md) y sus 75 fichas | Requisitos funcionales, historias y escenarios |
+| [RNF](RNF/README.md) y sus 36 fichas | Requisitos no funcionales y restricciones |
 | [Decisiones sobre tareas grupales](decisiones/tareas-grupales.md) | Documento de trabajo fechado: decisiones, hallazgos y pendientes de ese momento |
 
 Las fichas RF/RNF describen objetivos, no certifican su implementación. «Tipo de cambio» en RF clasifica una edición del requisito. Para saber si está resuelto, consulta implementación, issue, PR y pruebas.

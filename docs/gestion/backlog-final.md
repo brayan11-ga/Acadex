@@ -1,6 +1,6 @@
 # Product Backlog de Acadex
 
-Consulta el avance, las entregas y el trabajo pendiente de Acadex Web y API. [Tablero de Acadex](https://github.com/users/brayan11-ga/projects/2/views/7) · [Matriz de cumplimiento](../calidad/matriz-cumplimiento.md)
+Este documento registra el avance, las entregas y los pendientes de Acadex Web y API al 5 de diciembre de 2026. Consulta el tablero para conocer el estado actualizado. [Tablero de Acadex](https://github.com/users/brayan11-ga/projects/2/views/7) · [Matriz de cumplimiento](../calidad/matriz-cumplimiento.md)
 
 [Avance del Product Backlog](#avance-del-product-backlog) · [Entregas principales](#entregas-principales) · [Issues completadas](#issues-completadas) · [Pendientes por módulo](#pendientes-por-módulo) · [Estado en producción](#estado-en-producción)
 
@@ -14,7 +14,7 @@ Al 5 de diciembre de 2026 se completaron **66 de 93 actividades (70,97 %)**. El 
 
 ![Hitos de Acadex en 2026, desde el inicio del repositorio en mayo hasta la integración del PR #184 y la confirmación de recuperación en diciembre.](assets/hitos.svg)
 
-| Módulo | Funciones disponibles |
+| Módulo | Resultados del corte |
 | --- | --- |
 | Cuenta y sesión | Registro por correo, inicio de sesión con JWT, bloqueo de cuenta y edición de datos básicos del perfil. [Integración de autenticación](https://github.com/brayan11-ga/Acadex/pull/17) · [Controles de seguridad](https://github.com/brayan11-ga/Acadex/pull/38) |
 | Tareas y seguimiento | Alta, edición, calendario, cronómetro y priorización. Se corrigieron vencimientos anticipados, validaciones y orden de tareas. [Integración de tareas y seguimiento](https://github.com/brayan11-ga/Acadex/pull/151) · [Correcciones de fechas y formularios](https://github.com/brayan11-ga/Acadex/pull/157) |
@@ -24,7 +24,7 @@ Al 5 de diciembre de 2026 se completaron **66 de 93 actividades (70,97 %)**. El 
 
 ## Issues completadas
 
-Estas actividades de la versión 0.2.0 están en `Done`. Cada issue enlaza las pruebas que respaldan el cierre.
+Estas actividades de la versión 0.2.0 estaban en `Done` al cierre del corte. Cada issue enlaza las pruebas que respaldan el cierre.
 
 | Issue | Resultado |
 | --- | --- |
@@ -116,8 +116,8 @@ La vista Grupal se habilita cuando el usuario pertenece a un grupo. La vista Ind
 
 ## Estado en producción
 
-La versión 0.2.0 incluye los cambios del PR #184. Los archivos servidos por Cloudflare Pages coincidieron con el artefacto de la publicación. El contrato OpenAPI de Render coincidió con el de la API integrada, y las rutas protegidas rechazaron solicitudes sin sesión. La revisión exacta del backend sigue pendiente de confirmar. La publicación es histórica desde el [retiro de producción](../retiro-produccion.md). [PR #184](https://github.com/brayan11-ga/Acadex/pull/184) · [CI de main](https://github.com/brayan11-ga/Acadex/actions/runs/47523963665) · [Pruebas de la versión](../calidad/matriz-cumplimiento.md#evidencias-de-verificación)
+La versión 0.2.0 incluye los cambios del PR #184. Los archivos servidos por Cloudflare Pages coincidieron con el artefacto de la publicación. El contrato OpenAPI de Render coincidió con el de la API integrada, y las rutas protegidas rechazaron solicitudes sin sesión. La revisión exacta del backend sigue pendiente de confirmar. Estas comprobaciones corresponden al entorno anterior al [retiro de producción](../retiro-produccion.md) del 9 de diciembre de 2026. [PR #184](https://github.com/brayan11-ga/Acadex/pull/184) · [CI de main](https://github.com/brayan11-ga/Acadex/actions/runs/47523963665) · [Pruebas de la versión](../calidad/matriz-cumplimiento.md#evidencias-de-verificación)
 
-Las comprobaciones públicas del 5 de diciembre a las 08:19 COL registraron 9 aprobadas, 0 fallidas y 2 omitidas. Pages informó estado operativo y `/health/live` y `/health/ready` respondieron HTTP 200 a GET y HEAD. Para comprobar el perfil y las tareas hace falta un JWT de ensayo autorizado. [Procedimiento Smoke](../smoke-aceptacion.md#ejecutar-en-producción) · [Aceptación de implantación #162](https://github.com/brayan11-ga/Acadex/issues/162)
+Las comprobaciones públicas del 5 de diciembre a las 08:19 COL registraron 9 aprobadas, 0 fallidas y 2 omitidas. Pages informó estado operativo y `/health/live` y `/health/ready` respondieron HTTP 200 a GET y HEAD. El procedimiento requería un JWT de ensayo autorizado para comprobar el perfil y las tareas. [Procedimiento Smoke](../smoke-aceptacion.md#ejecutar-en-producción) · [Aceptación de implantación #162](https://github.com/brayan11-ga/Acadex/issues/162)
 
 La recuperación de contraseña por Gmail SMTP se confirmó en producción el 5 de diciembre a las 08:46 COL. [Recuperación #166](https://github.com/brayan11-ga/Acadex/issues/166)
