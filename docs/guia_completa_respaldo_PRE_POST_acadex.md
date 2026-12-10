@@ -1,5 +1,8 @@
 # Guía completa de respaldo manual PRE y continuación POST de ACADEX
 
+> [!NOTE]
+> Este documento describe un procedimiento anterior al [retiro de producción](retiro-produccion.md), distinto del respaldo definitivo del 9 de diciembre de 2026. Los pasos de conexión son una referencia histórica. Para ensayar una recuperación, usa un destino aislado y autorizado.
+
 Este documento reúne los dos procedimientos en el orden solicitado: primero el respaldo manual PRE y, a continuación, la guía POST de restauración y verificación.
 
 ---
@@ -28,7 +31,7 @@ Abrir PowerShell y ubicarse en la carpeta donde se guardará el respaldo.
 En nuestro caso, se utilizó una carpeta con fecha y hora:
 
 ``` powershell
-$backup = "C:\Users\sena\acadex-backups\2026-12-01_15-22-41"
+$backup = "<RUTA_ABSOLUTA_DEL_RESPALDO>"
 New-Item -ItemType Directory -Path $backup -Force
 ```
 
@@ -52,7 +55,7 @@ PostgreSQL supieran a qué servidor conectarse:
 $env:PGHOST = "aws-0-us-east-1.pooler.supabase.com"
 $env:PGPORT = "5432"
 $env:PGDATABASE = "postgres"
-$env:PGUSER = "postgres.rvzpzfjmcypehwcglijj"
+$env:PGUSER = "postgres.[REF]"
 $env:PGSSLMODE = "require"
 ```
 
@@ -171,10 +174,10 @@ $env:RCLONE_CONFIG_ACADEX_REGION = Read-Host "Region S3"
 $env:RCLONE_CONFIG_ACADEX_ACCESS_KEY_ID = Read-Host "Access Key ID"
 ```
 
-El endpoint utilizado en este proyecto fue:
+El endpoint de Storage seguía este formato:
 
 ``` text
-https://rvzpzfjmcypehwcglijj.storage.supabase.co/storage/v1/s3
+https://[REF].storage.supabase.co/storage/v1/s3
 ```
 
 La región utilizada fue:
@@ -533,7 +536,7 @@ Una carpeta en Drive con fecha (por ejemplo `2026-11-24_15-19-57`):
 
 ## 3. Restauración paso a paso (Windows, PowerShell)
 
-> **Importante:** todo va en **PowerShell**, no en CMD. El prompt de PowerShell empieza con `PS`. Si ves `C:\Users\sena>` sin `PS`, escribe `powershell` y pulsa Enter.
+> **Importante:** todo va en **PowerShell**, no en CMD. El prompt de PowerShell empieza con `PS`. Si ves `C:\>` sin `PS`, escribe `powershell` y pulsa Enter.
 
 ### Paso 1: bajar y descomprimir
 Drive baja la carpeta como `.zip` (a veces partido en varios: `-001`, `-002`).

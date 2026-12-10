@@ -1,5 +1,8 @@
 # CD coordinado de Acadex
 
+> [!IMPORTANT]
+> El workflow de CD coordinado se desactivó tras el retiro de producción del 9 de diciembre de 2026. Se revocaron las credenciales de despliegue de Render y Cloudflare y se eliminaron tres secretos de `production-cd`. Esta guía conserva el flujo y sus evidencias como referencia histórica. [Informe de retiro](retiro-produccion.md)
+
 El [plan de implantación](plan-implantacion.md) define quién autoriza el corte, la recuperación y la reapertura. El CD se integró en `develop` mediante el [PR #126](https://github.com/brayan11-ga/Acadex/pull/126) y se ejecutó para la candidata `v0.1.0-rc.1` el 03/12/2026. [Registro de ejecución](#ejecución-de-v010)
 
 ## Auditoría de partida
@@ -16,7 +19,7 @@ Este registro describe la configuración comprobada antes de la intervención.
 
 ### Automatismos de publicación
 
-Los workflows versionados ejecutan CI en PR a `develop` o `main` y en push a `main`, respaldos manuales o programados a R2 y Smoke manual en laboratorio. Solo `cd.yml` publica la aplicación. Requiere despacho manual desde `main`, la aprobación de `production-cd` y `ACADEX_CD_ENABLED=true`.
+CI se ejecuta en PR a `develop` o `main` y en push a `main`. Smoke sigue disponible para ejecución manual en laboratorio. Antes del retiro, `backup.yml` realizaba respaldos manuales o programados en R2 y `cd.yml` coordinaba la publicación. El CD exigía despacho manual desde `main`, aprobación de `production-cd` y `ACADEX_CD_ENABLED=true`.
 
 En la auditoría previa, el operador comprobó que GitHub carecía de webhooks de repositorio y tenía instaladas las apps Codex, Cloudflare y Render. Confirmó que Pages carecía de Deploy Hooks, que los despliegues automáticos de producción estaban desactivados en ambos proveedores y que `ACADEX_CD_ENABLED` estaba en `false`.
 
@@ -35,8 +38,8 @@ Los disparadores nativos de Render y Pages reaccionan al cambio de `main` fuera 
 | Plataforma | Configuración y comprobaciones |
 | --- | --- |
 | GitHub | El operador confirmó `RENDER_SERVICE_ID`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PAGES_PROJECT` y `ACADEX_CD_ENABLED=false` en `production-cd`. Los secretos de entorno previstos son `RENDER_API_KEY`, `CLOUDFLARE_API_TOKEN` y `ACADEX_SMOKE_BEARER_TOKEN`. Mantén el interruptor en `false` hasta validar el flujo en un entorno aprobado y recibir autorización. [Environments de GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) |
-| Render | Configuración confirmada por el operador: rama `main`, raíz `backend/`, Dockerfile de backend, **Auto-Deploy: Off**, sonda `/health/live` y Pre-Deploy `python -m scripts.migrar_bd`. Maintenance Mode está desactivado y conserva `https://acadex-2r2.pages.dev/maintenance/` como aviso. El preflight exige que el Dockerfile y el contexto resuelvan a `backend/Dockerfile` y `backend` respecto a la raíz del repositorio. La clave requiere **Services: Read** y **Deploys: Run**. [Permisos de claves](https://render.com/docs/api-keys) · [Mantenimiento](https://render.com/docs/maintenance-mode) |
-| Cloudflare Pages | El operador confirmó la pausa de despliegues automáticos de producción y `VITE_API_URL=https://acadex-b3ff.onrender.com` en producción. El preflight exige la integración Git de Acadex con rama de producción `main`. El token requiere **Account → Cloudflare Pages → Edit** para la cuenta del proyecto. [Control por rama](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Permiso del token](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/#generate-an-api-token) |
+| Render | Configuración confirmada por el operador: rama `main`, raíz `backend/`, Dockerfile de backend, **Auto-Deploy: Off**, sonda `/health/live` y Pre-Deploy `python -m scripts.migrar_bd`. Maintenance Mode estaba desactivado y conservaba la página de aviso de Pages. El preflight exige que el Dockerfile y el contexto resuelvan a `backend/Dockerfile` y `backend` respecto a la raíz del repositorio. La clave requiere **Services: Read** y **Deploys: Run**. [Permisos de claves](https://render.com/docs/api-keys) · [Mantenimiento](https://render.com/docs/maintenance-mode) |
+| Cloudflare Pages | El operador confirmó la pausa de despliegues automáticos y el origen de Render en `VITE_API_URL`. El preflight exige una integración Git con rama de producción `main`. El token requiere **Account → Cloudflare Pages → Edit** para la cuenta del proyecto. [Control por rama](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Permiso del token](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/#generate-an-api-token) |
 
 El operador confirmó que verificó las credenciales nuevas de Render y Pages por GET y las actualizó en `production-cd`. Confirma el alcance de publicación requerido para ambas credenciales antes de autorizar el corte. Confirma también la vigencia y el uso autorizado del JWT de una cuenta de prueba. El token se entrega solo al paso Smoke. La compilación y las pruebas de PR usan runners efímeros y prescinden de credenciales de los proveedores.
 

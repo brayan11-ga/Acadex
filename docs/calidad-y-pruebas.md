@@ -194,7 +194,7 @@ curl -fsSi -X OPTIONS "$API/api/v1" \
 
 Registra el resultado de los [casos de aceptación](plan-implantacion.md#casos-de-aceptación). Para la práctica de red y carga, usa las [fichas del laboratorio](laboratorio-implantacion.md). Para el cierre de una entrega, verifica también HEAD en `/health/live` y `/health/ready`.
 
-La suite HTTP entró en `develop` con el [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). Usa su [guía de Smoke Testing](https://github.com/brayan11-ga/Acadex/blob/20392621bff15d2571a7ee2985e43b8cd4871a24/docs/smoke-aceptacion.md) para reproducir las comprobaciones. El modo de producción de la suite usa lecturas. Acuerda por separado el entorno, las cuentas y las operaciones de escritura autorizadas para los casos funcionales.
+La suite HTTP entró en `develop` con el [PR #118](https://github.com/brayan11-ga/Acadex/pull/118). Usa la [guía de Smoke local](smoke-aceptacion.md#ejecutar-local) para reproducir las comprobaciones en aislamiento. Las consultas a producción se conservan como referencia histórica tras el [retiro del ambiente](retiro-produccion.md). Acuerda por separado el entorno, las cuentas y las operaciones de escritura autorizadas para los casos funcionales.
 
 ### Casos funcionales de aceptación
 

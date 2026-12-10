@@ -1,9 +1,11 @@
 # Migraciones y adopción de Alembic
 
 Para instalar Acadex por primera vez, usa [Inicio con Docker](inicio-docker.md) o
-[Inicio manual](inicio-manual.md). Esta guía es para una intervención de datos
-coordinada con el responsable. Supabase es producción; sus comandos no forman
-parte del arranque local.
+[Inicio manual](inicio-manual.md). Esta guía se usa para intervenciones de datos
+coordinadas con el responsable.
+
+> [!NOTE]
+> Supabase quedó pausado y Render suspendido tras el [retiro de producción](retiro-produccion.md) del 9 de diciembre de 2026. Las referencias a la nube corresponden a la implantación histórica. Usa una base local o aislada para ensayar migraciones y adopciones.
 
 ## Alcance
 
@@ -141,7 +143,7 @@ el ensayo, no lo supongas. Consulta la documentación de PostgreSQL 17 sobre
 
 ## Pre-Deploy de Render
 
-Render tiene activo este comando en **Pre-Deploy Command** para la entrega
+Render utilizaba este comando en **Pre-Deploy Command** para la entrega
 `345ee08`. El directorio de trabajo de la imagen es `/app`. Uvicorn sigue
 siendo el comando de arranque.
 

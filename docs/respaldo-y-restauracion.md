@@ -1,14 +1,17 @@
 # Respaldo y restauración de Acadex
 
+> [!IMPORTANT]
+> El workflow de respaldo quedó desactivado tras la ejecución definitiva del 9 de diciembre de 2026. El bucket de R2 se conserva privado y se desactivó la regla de eliminación a los 30 días. Consulta la [recuperación del respaldo definitivo](retiro-produccion.md#6-respaldo-definitivo-y-recuperación) y los [resultados de verificación](retiro-produccion.md#7-resultados-de-verificación). Los pasos de copia automática describen la configuración anterior al retiro.
+
 Un **respaldo** es una copia que se conserva para recuperar datos. Un **volcado lógico** exporta la estructura y los registros de la base a un archivo. Se considera recuperable después de restaurarlo y verificarlo en un destino aislado.
 
-## Alcance y configuración vigente
+## Alcance y configuración histórica
 
 | Elemento | Configuración |
 | --- | --- |
 | Contenido | `acadex.dump` incluye el esquema `public`, sus registros y la revisión de Alembic. `acadex-adjuntos/` contiene los objetos de Supabase Storage. |
-| Frecuencia | `main` programa la copia a las 07:00 UTC (02:00 en Colombia) y permite iniciarla desde Actions. |
-| Destino y retención | Bucket privado `acadex-respaldos` de Cloudflare R2. El operador confirmó que `eliminar-respaldos-antiguos` está habilitada para `backups/` y elimina objetos después de 30 días. El expediente conserva la captura del formulario en `Implantacion/Respaldos/`. |
+| Frecuencia | Antes del retiro, la copia se programaba desde `main` a las 07:00 UTC (02:00 en Colombia) y admitía ejecuciones manuales. |
+| Destino y retención | Bucket privado de Cloudflare R2. Antes del retiro, una regla eliminaba objetos del prefijo de copias después de 30 días. El expediente conserva la captura de esa configuración en `Implantacion/Respaldos/`. |
 | Integridad | `sha256.txt` contiene el SHA-256 del volcado y los archivos. `_SUCCESS` se publica al terminar la carga. |
 | Evidencia | Una ejecución programada del 30 de noviembre y dos manuales del 1 de diciembre, hora COL, completaron el volcado, la copia de Storage, la verificación de huellas y la carga a R2. La ejecución programada del 1 de diciembre falló en Storage antes de publicar. [Registro de recuperación y tiempos](#evidencia-de-recuperación) · [Fallo programado](https://github.com/brayan11-ga/Acadex/actions/runs/46804524207/job/143199073894) |
 
@@ -65,7 +68,7 @@ test -s "$HUELLA"
 
 ### Copia programada o bajo demanda
 
-**Respaldo diario Acadex** usa PostgreSQL 17 y rclone. Genera el volcado en formato custom, comprueba que `pg_restore` pueda leerlo y verifica la copia de Storage con `rclone check --download`. Después genera y comprueba `sha256.txt`, carga el paquete a R2 en `backups/acadex_<fecha_UTC>_<run_id>_<intento>/` y publica `_SUCCESS` al final. Para una copia bajo demanda, el operador autorizado selecciona **Run workflow** en `main`. Para revisar una copia programada, busca una ejecución con evento `schedule`. [Workflow vigente](https://github.com/brayan11-ga/Acadex/blob/843925cc8864de0f3ada7dd4b31508aed67cdf1a/.github/workflows/backup.yml).
+**Respaldo diario Acadex** usaba PostgreSQL 17 y rclone. Generaba el volcado en formato custom, comprobaba que `pg_restore` pudiera leerlo y verificaba la copia de Storage con `rclone check --download`. Después generaba y comprobaba `sha256.txt`, cargaba el paquete a R2 en `backups/acadex_<fecha_UTC>_<run_id>_<intento>/` y publicaba `_SUCCESS` al final. En el historial de Actions, el disparador `workflow_dispatch` identifica las ejecuciones iniciadas con **Run workflow** en `main` y `schedule` las programadas. [Configuración versionada](../.github/workflows/backup.yml)
 
 ### Copia manual con huellas
 

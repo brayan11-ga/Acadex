@@ -1,5 +1,8 @@
 # Plan de implantación — Acadex
 
+> [!NOTE]
+> Este documento conserva el plan y las evidencias de la implantación académica. El estado posterior de los servicios consta en el [informe de retiro de producción](retiro-produccion.md) del 9 de diciembre de 2026.
+
 ## 1. Información general del proyecto
 
 - **Nombre del Sistema:** Acadex — Sistema de Gestión de Tareas Académicas.
@@ -253,7 +256,7 @@ El PR #141 documenta la aceptación nominal según los roles vigentes el 03/12/2
 
 | Registro | Datos de referencia |
 | --- | --- |
-| Respaldo diario y de corte | El respaldo diario se programó a las 02:00 COL. Ambos cubren el esquema `public` y los adjuntos. Los roles, propietarios, privilegios y ajustes globales se gestionan por separado. [Alcance del respaldo](respaldo-y-restauracion.md#alcance-y-configuración-vigente) |
+| Respaldo diario y de corte | El respaldo diario se programó a las 02:00 COL. Ambos cubren el esquema `public` y los adjuntos. Los roles, propietarios, privilegios y ajustes globales se gestionan por separado. [Alcance del respaldo](respaldo-y-restauracion.md#alcance-y-configuración-histórica) |
 | Respaldo del primer intento | El operador registró la suspensión a las 10:36:06 COL. El respaldo terminó a las 10:39:40 COL. [Respaldo 47141100857](https://github.com/brayan11-ga/Acadex/actions/runs/47141100857) · [Registro de la suspensión](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7383557432) |
 | Respaldo del segundo intento | Se ejecutó de 13:16:31 a 13:17:06 COL. El registro indica nueve adjuntos, cero diferencias y diez archivos verificados mediante SHA-256. El paquete y `_SUCCESS` se guardaron bajo `backups/acadex_2026-12-03_181657_47171924375_1/`. [Respaldo 47171924375](https://github.com/brayan11-ga/Acadex/actions/runs/47171924375) · [Registro del segundo corte](https://github.com/brayan11-ga/Acadex/issues/128#issuecomment-7387925813) · [Guía de respaldo de corte](respaldo-y-restauracion.md#respaldo-de-corte-de-v010) |
 | Ensayo de recuperación | Se restauró en local el paquete `46811126827`. Se verificaron 19 tablas, nueve adjuntos y una descarga autenticada. El ensayo duró unos 7 min 9 s desde que el paquete estaba descargado. Quedaron fuera la descarga desde R2 y la recuperación del servicio público. [Ensayo con el paquete real de R2](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
