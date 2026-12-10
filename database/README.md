@@ -17,6 +17,17 @@ Alembic es el único sistema de migraciones activo. Su revisión inicial lleva i
 
 No añadas cambios nuevos a los SQL históricos. Tampoco hay un `seed.sql` vigente para crear administradores: usa el comando dedicado más abajo.
 
+## Relaciones principales
+
+| Entidades | Relación |
+| --- | --- |
+| [`usuarios`](../backend/app/models/usuario.py) y [`perfiles`](../backend/app/models/perfil.py) | Cada perfil referencia a una cuenta mediante una clave foránea única. |
+| [`tareas`](../backend/app/models/tarea.py), usuarios y grupos | Cada tarea pertenece a una cuenta o a un grupo. La restricción `chk_tarea_owner` exige exactamente uno de los dos propietarios. |
+| [`integrantes`](../backend/app/models/integrante.py) y [`asignacion_tareas`](../backend/app/models/asignacion_tarea.py) | La pertenencia vincula una cuenta con un grupo. Las asignaciones vinculan una tarea con un integrante. |
+| [`archivos`](../backend/app/models/archivo.py) y [`sesiones_cronometro`](../backend/app/models/sesion_cronometro.py) | Los registros de adjuntos y de sesiones de trabajo referencian una tarea. |
+
+Las migraciones versionadas definen el esquema aplicado. Consulta los [modelos de SQLAlchemy](../backend/app/models) para seguir estas relaciones en el código.
+
 ## Actualizar una base local existente
 
 Antes de aplicar cambios:
@@ -82,7 +93,7 @@ Antes de crear o eliminar esquemas, verifica esas condiciones; después de conec
 
 La [guía de Alembic](../docs/DESPLIEGUE_ALEMBIC.md#estado-informado-de-supabase) recoge el estado informado de Supabase y el procedimiento para aplicar revisiones nuevas en producción.
 
-Esta guía no verifica ni modifica Supabase por sí sola. Las evidencias históricas de migraciones y pruebas locales no garantizan el estado actual de producción.
+Las evidencias de esa guía registran el estado de Supabase durante la operación y los ensayos realizados. El [informe de retiro](../docs/retiro-produccion.md#11-estado-final-de-los-servicios) registra el estado al cierre.
 
 Antes de cualquier migración en producción, se deben comprobar el esquema, el historial de Alembic, un respaldo recuperable, las políticas RLS y los permisos del rol de migración.
 

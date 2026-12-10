@@ -5,6 +5,8 @@
 
 Un **respaldo** es una copia que se conserva para recuperar datos. Un **volcado lógico** exporta la estructura y los registros de la base a un archivo. Se considera recuperable después de restaurarlo y verificarlo en un destino aislado.
 
+Para recuperar una copia existente, empieza por [Restaurar y verificar](#restaurar-y-verificar). Para preparar una copia manual en un entorno de ensayo, identifica el origen, las herramientas y el destino en [Antes de la copia](#antes-de-la-copia).
+
 ## Alcance y configuración histórica
 
 | Elemento | Configuración |

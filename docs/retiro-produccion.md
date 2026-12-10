@@ -2,11 +2,11 @@
 
 ## 1. Información general
 
-El 9 de diciembre de 2026 se retiró de forma controlada el ambiente de producción de Acadex. El repositorio se conserva como evidencia académica y técnica del proyecto desarrollado en el SENA. Su incorporación al portafolio personal del líder del proyecto queda para una etapa posterior. [Issue #203](https://github.com/brayan11-ga/Acadex/issues/203)
+El entorno de producción de Acadex se retiró el 9 de diciembre de 2026. El [inicio local](../README.md#instalación) sigue disponible para desarrollo y pruebas. [Issue #203](https://github.com/brayan11-ga/Acadex/issues/203)
 
 ## 2. Objetivo y motivo del retiro
 
-El cierre de la etapa académica eliminó la necesidad de ofrecer el servicio al público. El retiro buscó reducir los costos operativos y la exposición de los servicios, y preservar los datos y adjuntos en un respaldo recuperable.
+El retiro puso fin a la prestación pública del servicio para reducir los costos operativos y la exposición de la infraestructura. La intervención incluyó un respaldo recuperable de los datos y adjuntos.
 
 ## 3. Alcance
 
@@ -71,7 +71,7 @@ La eliminación de los secretos de GitHub correspondientes a Supabase está regi
 
 Se conservaron dos copias del respaldo definitivo, una en el bucket privado de Cloudflare R2 y otra descargada localmente. El acceso público al bucket quedó deshabilitado y se desactivó la regla que eliminaba los respaldos a los 30 días. Queda pendiente definir y documentar el plazo de retención, los responsables de custodia y la disposición final de ambas copias.
 
-El repositorio y el futuro portafolio deben limitarse a evidencia técnica y resultados agregados. El acceso al respaldo y a cualquier copia restaurada se debe restringir a las personas autorizadas.
+En el repositorio se deben publicar únicamente evidencias técnicas y resultados agregados. El acceso al respaldo y a cualquier copia restaurada se debe restringir a las personas autorizadas.
 
 ## 10. Estado de facturación
 
@@ -118,4 +118,4 @@ Para planificar ese trabajo, consulta las guías de [despliegue en la nube](desp
 
 ## 14. Conclusiones
 
-El retiro cerró la disponibilidad pública de Acadex y preservó su evidencia académica y técnica. La restauración recuperó 19 tablas sin errores y la verificación SHA256 confirmó la integridad de los 14 archivos. La política definitiva de retención, el seguimiento de facturación y una eventual validación integral en la nube quedan pendientes.
+La restauración recuperó 19 tablas sin errores y la verificación SHA256 confirmó la integridad de los 14 archivos. La política definitiva de retención, el seguimiento de facturación y una eventual validación integral en la nube quedan pendientes.

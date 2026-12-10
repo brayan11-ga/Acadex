@@ -27,7 +27,7 @@ Problema:
 Después de clonar, no queda claro cómo crear la base ni aplicar el esquema.
 
 Resultado esperado:
-Un compañero puede iniciar API e interfaz sin usar credenciales de producción.
+Una persona que clona el repositorio puede iniciar la API y la interfaz con credenciales locales.
 
 Criterios de aceptación:
 - [ ] Se indica cómo preparar y comprobar PostgreSQL local.
@@ -79,7 +79,7 @@ Las plantillas de issues ya existen como formularios YAML en [.github/ISSUE_TEMP
 
 Este flujo coincide con los PR consultados: por ejemplo, el #54 se integró en `develop` y el #52 llevó `develop` a `main`. No hagas commits directamente en `main` ni en `develop`.
 
-El historial usa `feature/` y también `feat/` para funcionalidades, `fix/` para errores y `chore/` para mantenimiento. La rama de esta revisión usa `docs/`. No se encontró una regla única que valide nombres. Usa un prefijo existente, una descripción breve y el número de issue cuando ayude a identificarla: `fix/123-sesion-duplicada` o `docs/123-inicio-local` son ejemplos, no ramas que debas reutilizar.
+El historial usa `feature/` y también `feat/` para funcionalidades, `fix/` para errores y `chore/` para mantenimiento. Para documentación, usa `docs/`. No se encontró una regla única que valide nombres. Usa un prefijo existente, una descripción breve y el número de issue cuando ayude a identificarla: `fix/123-sesion-duplicada` o `docs/123-inicio-local` son ejemplos, no ramas que debas reutilizar.
 
 Con tu árbol de trabajo limpio, desde la raíz:
 
@@ -97,7 +97,7 @@ Sustituye el número y nombre por los de tu tarea. Si tienes cambios pendientes 
 
 Mantén cada commit centrado en un cambio que se pueda revisar. No mezcles una corrección con reformateos o refactorizaciones ajenas. Si compartes archivos o contratos con otra tarea, coordina el cambio en la issue.
 
-Ejecuta las [validaciones del área afectada](docs/calidad-y-pruebas.md). Para documentación, comprueba enlaces, rutas, comandos y diff. Para esquema o consultas, usa las pruebas PostgreSQL aisladas; nunca Supabase ni la base personal de otro compañero.
+Ejecuta las [validaciones del área afectada](docs/calidad-y-pruebas.md). Para documentación, comprueba enlaces, rutas, comandos y diff. Para cambios de esquema o consultas, ejecuta las pruebas de PostgreSQL en la instancia aislada descrita en esa guía.
 
 Antes de guardar un commit, desde la raíz:
 
@@ -122,7 +122,7 @@ git push -u origin docs/123-inicio-local
 
 En GitHub, crea el Pull Request con **base: `develop`** y tu rama como origen. Revisa la base: GitHub puede sugerir `main` porque es la predeterminada. Usa un borrador si todavía no está listo para revisar.
 
-Completa la [plantilla del PR](.github/PULL_REQUEST_TEMPLATE.md): explica qué cambia y por qué, enlaza la issue, indica las pruebas ejecutadas y sus resultados, y señala lo pendiente. Solicita revisión a un compañero. Cuando esté listo, cambia la issue a `In review / QA`.
+Completa la [plantilla del PR](.github/PULL_REQUEST_TEMPLATE.md): explica qué cambia y por qué, enlaza la issue, indica las pruebas ejecutadas y sus resultados, y señala lo pendiente. Cuando el PR esté listo para revisión, solicita la revisión a otro integrante del equipo y cambia la issue a `In review / QA`.
 
 Ejemplo de contenido para el PR de documentación, también ilustrativo:
 

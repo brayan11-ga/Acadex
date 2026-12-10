@@ -22,15 +22,15 @@
 </p>
 
 > [!IMPORTANT]
-> El ambiente de producción de Acadex se retiró el **9 de diciembre de 2026**, tras finalizar su etapa académica en el SENA. La aplicación está disponible para ejecución local. El repositorio se conserva como evidencia académica y técnica. [Informe de retiro](docs/retiro-produccion.md)
+> El entorno de producción de Acadex se retiró el **9 de diciembre de 2026**. Para ejecutar la aplicación, sigue la [guía de instalación local](#instalación). [Informe de retiro](docs/retiro-produccion.md)
 
 ## Índice
 
 - [Propósito](#propósito) y [funcionalidades](#funcionalidades)
 - [Arquitectura](#arquitectura), [stack tecnológico](#stack-tecnológico) y [producción](#producción)
-- [🚀 Instalación](#instalación) y [estructura del repositorio](#estructura-del-repositorio)
-- [🧪 Calidad](#calidad) y [Product Backlog](#product-backlog)
-- [📚 Documentación](#documentación), [equipo](#equipo), [contribución](#contribución) y [licencia](#licencia)
+- [Instalación](#instalación) y [estructura del repositorio](#estructura-del-repositorio)
+- [Calidad](#calidad) y [Product Backlog](#product-backlog)
+- [Documentación](#documentación), [equipo](#equipo), [contribución](#contribución) y [licencia](#licencia)
 
 ---
 

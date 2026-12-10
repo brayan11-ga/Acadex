@@ -6,7 +6,7 @@ Este informe presenta los resultados de las pruebas realizadas a Acadex, las mé
 **Versión:** 0.2.0  
 **Código evaluado:** [`1d99776`](https://github.com/brayan11-ga/Acadex/commit/1d99776ef613bcebb08da427336bdb4e988cf977) (main, PR #198).
 
-La integración continua (CI) aprobó sus cuatro trabajos. Las pruebas automatizadas permiten comprobar el código antes de publicar, pero todavía hace falta completar las pruebas y mediciones de producción.
+La integración continua (CI) aprobó sus cuatro trabajos. Al cierre del informe quedaron pendientes las pruebas autenticadas y las mediciones de producción indicadas abajo. Las observaciones de producción corresponden al entorno anterior al [retiro del 9 de diciembre de 2026](../retiro-produccion.md).
 
 ## Contenido
 
