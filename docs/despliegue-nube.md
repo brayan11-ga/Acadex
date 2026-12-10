@@ -1,19 +1,22 @@
 # Despliegue y operación en la nube
 
-Usa esta guía con la versión, la ventana y el responsable aprobados en el [Plan de implantación](plan-implantacion.md#1-información-general-del-proyecto). Mantén el laboratorio y las pruebas aisladas separados de estos servicios.
+> [!IMPORTANT]
+> Producción se retiró el 9 de diciembre de 2026. El proyecto de Cloudflare Pages se eliminó, el backend de Render se suspendió y el proyecto de Supabase quedó pausado. Los procedimientos de esta guía se conservan como referencia histórica para un despliegue futuro autorizado. [Informe de retiro](retiro-produccion.md)
+
+Para planificar un ensayo o un alta futura, revisa la versión, la ventana y los responsables descritos en el [Plan de implantación](plan-implantacion.md#1-información-general-del-proyecto). Usa infraestructura y datos de ensayo aislados.
 
 ## Servicios y orígenes
 
-| Ambiente o servicio | Tipo de hosting | Dirección del ambiente | Artefacto y transferencia |
+| Ambiente o servicio | Tipo de hosting | Estado tras el retiro | Artefacto y transferencia |
 | --- | --- | --- | --- |
-| Frontend de producción | Cloudflare Pages con Functions | [Interfaz pública](https://acadex-2r2.pages.dev) | El build Vite genera `dist/`. Pages Functions comprueba el estado de la API. |
-| API de producción | Render, servicio gestionado con Docker | [Origen de la API](https://acadex-b3ff.onrender.com) | Imagen Docker. [Flujo de entrega](#orden-de-instalación-y-publicación). |
-| Datos y adjuntos de producción | Supabase PostgreSQL y Storage | Bucket privado `acadex-adjuntos` | PostgreSQL conserva los datos y las referencias. Storage conserva los objetos. |
-| Respaldo | Cloudflare R2 | Bucket privado `acadex-respaldos`, prefijo `backups/` | GitHub Actions publica el volcado de `public`, los adjuntos y su manifiesto. [Alcance de la copia](respaldo-y-restauracion.md#alcance-y-configuración-vigente). |
+| Frontend de producción | Cloudflare Pages con Functions | Proyecto eliminado | El build Vite genera `dist/`. Pages Functions comprueba el estado de la API. |
+| API de producción | Render, servicio gestionado con Docker | Backend suspendido | Imagen Docker. [Flujo de entrega](#orden-de-instalación-y-publicación) |
+| Datos y adjuntos de producción | Supabase PostgreSQL y Storage | Proyecto pausado | PostgreSQL conserva los datos y las referencias. Storage conserva los objetos. |
+| Respaldo | Cloudflare R2 | Bucket privado conservado | El paquete definitivo incluye el volcado de `public`, los adjuntos y su manifiesto. [Respaldo definitivo](retiro-produccion.md#6-respaldo-definitivo-y-recuperación) |
 
 ### DNS, HTTPS y acceso de red
 
-Pages sirve la interfaz por HTTPS. Render publica el origen HTTPS y enruta al puerto HTTP del proceso. La comprobación desde Render confirmó TLS hasta Supavisor y desde Supavisor hasta PostgreSQL con SSL Enforcement activo. [Evidencia de TLS](DESPLIEGUE_ALEMBIC.md#tls-de-supabase)
+Durante la operación, Pages servía la interfaz por HTTPS y Render publicaba la API por HTTPS y enrutaba al puerto HTTP del proceso. La comprobación desde Render confirmó TLS hasta Supavisor y desde Supavisor hasta PostgreSQL con SSL Enforcement activo. [Evidencia de TLS](DESPLIEGUE_ALEMBIC.md#tls-de-supabase)
 
 Si se incorpora un dominio propio, registra zona, titular, nombre, tipo y destino del registro que exige cada proveedor. Verifica resolución, certificado, redirecciones y la lista de orígenes que la API permite al navegador (CORS) antes de usarlo. Las reglas de publicación y acceso están en [Acceso y custodia de secretos](#acceso-y-custodia-de-secretos). [Dominios en Pages](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Servicios web de Render](https://render.com/docs/web-services#port-binding).
 
@@ -27,7 +30,7 @@ Antes de una nueva publicación, registra el SHA (identificador del commit) y el
 
 ## Orden de instalación y publicación
 
-Esta secuencia sirve para un alta o una actualización autorizada. Los orígenes y el Pre-Deploy vigentes están en [Servicios y orígenes](#servicios-y-orígenes) y [Guía de Alembic](DESPLIEGUE_ALEMBIC.md#aplicar-migraciones-nuevas-en-producción). Las rutas de build de los pasos siguientes son configuraciones compatibles con el repositorio. El operador confirma los ajustes efectivos en los paneles.
+Esta secuencia sirve como referencia para un alta o una actualización autorizada. Define orígenes nuevos y revisa la [guía de Alembic](DESPLIEGUE_ALEMBIC.md#aplicar-migraciones-nuevas-en-producción) para preparar Pre-Deploy. Las rutas de build de los pasos siguientes son configuraciones compatibles con el repositorio. El operador confirma los ajustes efectivos en los paneles del nuevo entorno.
 
 1. **Fijar los orígenes y proteger la ventana.** Identifica los dos orígenes HTTPS que se usarán. La interfaz necesita conocer la API durante el build mediante `VITE_API_URL`. A la vez, la API necesita el origen de la interfaz en `CORS_ORIGINS` y lo usa en `FRONTEND_URL` para los enlaces de recuperación. Resuelve la dependencia mutua reservando ambos orígenes antes de publicar. Mantén controlados los automatismos de publicación durante cambios de esquema. **Verificación:** cada valor contiene su origen previsto y `VITE_API_URL` carece del sufijo `/api/v1`.
 2. **Preparar Supabase.** El administrador confirma conexión autorizada con TLS, bucket privado y credencial de servidor. Para una base realmente vacía, inicializa el esquema en una sesión controlada desde `backend/` con `python -m alembic upgrade head` y comprueba `python -m alembic current` antes de habilitar Pre-Deploy. Para una base existente con historial, prepara el respaldo y el ensayo de [Guía de Alembic](DESPLIEGUE_ALEMBIC.md#aplicar-migraciones-nuevas-en-producción). Si hay tablas sin historial, sigue [Adopción de una base](DESPLIEGUE_ALEMBIC.md#adopción-de-una-base-sin-historial). **Verificación:** revisión, comprobaciones SQL y permisos corresponden al destino aprobado.
@@ -91,9 +94,11 @@ El workflow de copia lee `SUPABASE_DB_URL`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_AC
 
 ## Correo de recuperación en producción
 
-El backend de Render envía los correos de recuperación por Gmail SMTP. Usa `smtp.gmail.com`, puerto `587`, STARTTLS y una contraseña de aplicación. Configura el servicio con las variables SMTP de Render y guarda la contraseña como secreto. Para desarrollo local, Compose usa Mailpit. [Configuración de Gmail](https://support.google.com/mail/answer/7104828) · [Correo local](inicio-docker.md) · [Servicio de correo](../backend/app/services/email_service.py)
+El backend de Render enviaba los correos de recuperación por Gmail SMTP con `smtp.gmail.com`, puerto `587`, STARTTLS y una contraseña de aplicación. En un entorno futuro, configura el proveedor aprobado mediante variables SMTP y guarda la contraseña como secreto. Para desarrollo local, Compose usa Mailpit. [Configuración de Gmail](https://support.google.com/mail/answer/7104828) · [Correo local](inicio-docker.md) · [Servicio de correo](../backend/app/services/email_service.py)
 
 Gmail SMTP sustituyó a Brevo mediante un cambio de configuración. La prueba del **5 de diciembre de 2026 a las 08:46 COL** confirmó la recuperación de contraseña en producción. [Seguimiento #166](https://github.com/brayan11-ga/Acadex/issues/166)
+
+El 9 de diciembre de 2026 se revocó manualmente la contraseña de aplicación de Google utilizada por Acadex para Gmail SMTP. [Registro de seguridad del retiro](retiro-produccion.md#8-gestión-de-credenciales-y-seguridad)
 
 ### Comprobaciones de recuperación
 
@@ -175,8 +180,8 @@ El destino previsto es `843925cc8864de0f3ada7dd4b31508aed67cdf1a`. El 02/12/2026
 
 | Control | Evidencia del 02/12/2026 |
 | --- | --- |
-| Render | El operador confirmó `dep-dc86l1k0916s73aqq6t0` como `Live` sobre `843925c`. Confirmó rama `main`, raíz `backend/`, Dockerfile de backend, **Auto-Deploy: Off**, `/health/live` y Pre-Deploy `python -m scripts.migrar_bd`. Maintenance Mode está desactivado y conserva la [URL personalizada](https://acadex-2r2.pages.dev/maintenance/). |
-| Cloudflare Pages | El operador confirmó `9640e0e2-47a0-4525-897b-c5fc81996761` como publicación vigente de producción sobre `843925c`, la pausa de despliegues automáticos de producción y `VITE_API_URL=https://acadex-b3ff.onrender.com`. El check de GitHub identifica el mismo artefacto. El HTML público coincidió con el de su URL por SHA-256. [URL del artefacto](https://9640e0e2.acadex-2r2.pages.dev) · [Check del commit](https://api.github.com/repos/brayan11-ga/Acadex/commits/843925cc8864de0f3ada7dd4b31508aed67cdf1a/check-runs) |
+| Render | El operador confirmó el estado `Live` sobre `843925c`, la rama `main`, la raíz `backend/`, el Dockerfile de backend, **Auto-Deploy: Off**, `/health/live` y el Pre-Deploy `python -m scripts.migrar_bd`. Maintenance Mode estaba desactivado y conservaba la página de aviso de Pages. |
+| Cloudflare Pages | El operador confirmó la publicación de producción sobre `843925c`, la pausa de despliegues automáticos y el origen de Render en `VITE_API_URL`. El check de GitHub identificó el mismo artefacto. El HTML público coincidió con el de su URL por SHA-256. [Check del commit](https://api.github.com/repos/brayan11-ga/Acadex/commits/843925cc8864de0f3ada7dd4b31508aed67cdf1a/check-runs) |
 | DNS, TLS y sondas | A las 22:04 COL ambos orígenes resolvieron y respondieron por HTTPS con validación TLS. Render devolvió 200 con `ok` para GET en `/health/live` y `/health/ready`, y 200 sin cuerpo para HEAD en ambas. Pages devolvió 200 con `operational` para GET en `/_service/status` y 200 sin cuerpo para HEAD. |
 | CORS y Supabase | El preflight de `POST /api/v1/usuarios/login` devolvió 200 y habilitó `POST` para el origen de Pages. El operador confirmó `20261115_01`, `acadex-adjuntos` privado y TLS en ambos tramos tras activar SSL Enforcement antes de la ventana prevista. Readiness público devolvió 200. [Resultados de TLS](DESPLIEGUE_ALEMBIC.md#tls-de-supabase) · [Restauración verificada](respaldo-y-restauracion.md#ensayo-con-el-paquete-real-de-r2) |
 

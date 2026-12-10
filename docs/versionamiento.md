@@ -16,6 +16,6 @@ Mantener issues y PR hacia develop. Usar **Create a merge commit** en todos los 
 
 Durante la fase 0.x, los cambios incompatibles aumentan la versión menor. El manifest y version.txt son gestionados por Release Please. No editar manualmente los tags ni modificar la release histórica. El PR de liberación requiere los checks y la revisión normal; la app no puede saltar esas reglas. Tras cada release, sincronizar main con develop mediante un PR de retorno con merge commit para conservar el manifest y changelog. Si solo hay documentación o mantenimiento sin cambios publicables, puede no generarse PR.
 
-La publicación rutinaria usa los automatismos nativos de Render y Cloudflare Pages reactivados por el operador. Mantener ACADEX_CD_ENABLED=false en production-cd. Para una implantación especial desactivar primero los automatismos nativos y seguir el [CD coordinado](cd-coordinado.md). Los respaldos diarios, monitoreo y CI se conservan.
+Tras el [retiro de producción](retiro-produccion.md) del 9 de diciembre de 2026, se conservan Release Please, CI y el workflow de Smoke local. Render quedó suspendido con Auto-Deploy desactivado y el proyecto de Pages fue eliminado. Los respaldos automáticos y el [CD coordinado](cd-coordinado.md) se desactivaron y los monitores quedaron pausados. La publicación de una versión en GitHub conserva su propio flujo de revisión.
 
 Para pausar Release Please, cambiar ACADEX_RELEASE_ENABLED a false. Si falla, revisar Actions y la autorización de la app antes de reintentar; nunca mover un tag existente para reparar una release.

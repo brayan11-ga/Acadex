@@ -1,6 +1,6 @@
 # Base de datos de Acadex
 
-PostgreSQL guarda los datos de la aplicación y Alembic mantiene el esquema. **Supabase es la base de producción.** Las guías de [Docker](../docs/inicio-docker.md) e [inicio manual](../docs/inicio-manual.md) preparan una base local; empieza por una de ellas para instalar el proyecto.
+PostgreSQL guarda los datos de la aplicación y Alembic mantiene el esquema. El proyecto de Supabase quedó pausado tras el [retiro de producción](../docs/retiro-produccion.md) del 9 de diciembre de 2026. Las guías de [Docker](../docs/inicio-docker.md) e [inicio manual](../docs/inicio-manual.md) preparan una base local; empieza por una de ellas para instalar el proyecto.
 
 Este documento cubre cambios de esquema, administración local y las barreras del entorno de pruebas.
 
@@ -86,4 +86,4 @@ Esta guía no verifica ni modifica Supabase por sí sola. Las evidencias histór
 
 Antes de cualquier migración en producción, se deben comprobar el esquema, el historial de Alembic, un respaldo recuperable, las políticas RLS y los permisos del rol de migración.
 
-Render tiene configurado el [Pre-Deploy](../docs/DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). La comprobación del 22 de noviembre de 2026 mantuvo `20261120_01`. Cada revisión nueva que cambie el esquema requiere un ensayo propio antes de liberar.
+Durante la operación en Render se utilizó el [Pre-Deploy](../docs/DESPLIEGUE_ALEMBIC.md#pre-deploy-de-render). La comprobación del 22 de noviembre de 2026 mantuvo `20261120_01`. Cada revisión nueva que cambie el esquema requiere un ensayo propio antes de liberar.

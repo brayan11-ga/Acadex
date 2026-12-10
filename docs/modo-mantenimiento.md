@@ -1,5 +1,8 @@
 # Modo de mantenimiento
 
+> [!NOTE]
+> Este procedimiento corresponde al ambiente anterior al [retiro de producción](retiro-produccion.md) del 9 de diciembre de 2026. La suspensión de Render y la eliminación del proyecto de Pages retiraron el servicio público y su página de aviso. Para reproducir el mecanismo, prepara los dos servicios en un entorno de ensayo autorizado.
+
 Render bloquea el tráfico público de la API. Cloudflare Pages consulta `/health/ready` desde el servidor antes de servir la aplicación. Un HTTP 503 con el marcador de la página de Acadex significa mantenimiento programado. Un 503 genérico, una respuesta inesperada o un error de red muestran indisponibilidad. Esta señal usa el mismo origen de la interfaz y funciona aunque el 503 nativo de Render carezca de CORS.
 
 Las rutas de la aplicación devuelven HTTP 503 durante el bloqueo. La página de mantenimiento y los recursos estáticos siguen disponibles. Las pestañas visibles comprueban el estado cada 30 segundos y al volver a la pestaña. La API pública queda bloqueada desde que Render confirma la activación. Una pestaña ya abierta puede mostrar datos que recibió antes del bloqueo hasta su siguiente comprobación. Las solicitudes admitidas antes del corte y los procesos privados requieren coordinación aparte.

@@ -19,6 +19,9 @@ El lanzador desmonta el proyecto y retira sus volúmenes e imágenes locales inc
 
 ## Ejecutar en producción
 
+> [!IMPORTANT]
+> Los comandos de esta sección se conservan como referencia histórica. La modalidad apunta a los orígenes fijos que quedaron fuera de servicio con el [retiro de producción](retiro-produccion.md) del 9 de diciembre de 2026. Para verificar Acadex, usa el [Smoke local](#ejecutar-local).
+
 Desde la raíz, en PowerShell:
 
 ~~~powershell

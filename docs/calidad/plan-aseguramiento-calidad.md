@@ -1,5 +1,8 @@
 # Plan de aseguramiento de calidad de Acadex
 
+> [!NOTE]
+> Las actividades de verificación en la nube describen la implantación anterior al [retiro de producción](../retiro-produccion.md) del 9 de diciembre de 2026. Para ensayos actuales, utiliza los entornos aislados de la [guía de calidad y pruebas](../calidad-y-pruebas.md).
+
 QA verifica que cada entrega permita trabajar con tareas individuales y grupales, respete los permisos y conserve los datos y adjuntos. Antes de probar, acuerda con el equipo el alcance de la versión, los entornos, los casos críticos y el criterio de aceptación de cada caso.
 
 [Alcance](#1-alcance) · [Responsabilidades](#2-responsabilidades) · [Criterios](#3-criterios-de-calidad) · [Herramientas](#4-herramientas) · [Pruebas](#5-preparación-y-ejecución) · [Liberación](#6-verificación-de-la-entrega) · [Métricas](#7-métricas-de-calidad) · [Defectos](#8-gestión-de-defectos) · [Registros](#9-registros-y-control-de-cambios)

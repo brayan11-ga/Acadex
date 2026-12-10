@@ -88,6 +88,6 @@ La validación automatizada de estos flujos usa una API simulada. Para comprobar
 
 ## Privacidad y almacenamiento
 
-El registro enlaza los avisos publicados por Acadex. Ambos siguen identificados como borradores del prototipo. El aviso de almacenamiento describe el `localStorage` del sitio web principal. Antes de usar el cliente móvil con datos reales, quedan por validar esos textos y adaptar el aviso al almacenamiento seguro en Android y a la sesión en memoria de Expo web. [Política de tratamiento de datos](https://acadex-2r2.pages.dev/politica-privacidad) · [Aviso de cookies y almacenamiento local](https://acadex-2r2.pages.dev/politica-cookies)
+El registro enlaza dos borradores del prototipo, la política de tratamiento de datos y el aviso de cookies y almacenamiento local. Los enlaces públicos quedaron fuera de servicio con el [retiro de producción](../docs/retiro-produccion.md) del 9 de diciembre de 2026. Los textos se pueden consultar en el [código del frontend](../frontend/src/pages/LegalInformation.tsx). El aviso describe el `localStorage` del sitio web principal. Antes de usar el cliente móvil con datos reales, quedan por validar esos textos y adaptar el aviso al almacenamiento seguro en Android y a la sesión en memoria de Expo web.
 
 Los archivos de entorno locales, las notas de trabajo y las exportaciones se mantienen fuera de Git. Las licencias de las fuentes incluidas están en [assets/fonts/](assets/fonts/).

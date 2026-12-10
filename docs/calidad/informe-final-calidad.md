@@ -215,7 +215,7 @@ Las pruebas de humo (Smoke Testing) comprueban que las funciones esenciales del 
 
 Estas pruebas corresponden a publicaciones anteriores. Para el código integrado en #196 y conservado en #198, todavía se necesitan los IDs de despliegue, un Smoke de la revisión y el registro de las dos horas de observación.
 
-Actualmente, los despliegues habituales se realizan mediante Render y Cloudflare Pages desde main. La entrega coordinada queda disponible para intervenciones especiales. [Procedimiento Smoke](../smoke-aceptacion.md#ejecutar-en-producción) · [Versionamiento](../versionamiento.md) · [Seguimiento de implantación #162](https://github.com/brayan11-ga/Acadex/issues/162).
+En la fecha del informe, los despliegues habituales se realizaban mediante Render y Cloudflare Pages desde `main`. La entrega coordinada quedaba disponible para intervenciones especiales. Consulta el [informe de retiro de producción](../retiro-produccion.md) para conocer el estado desde el 9 de diciembre de 2026. [Procedimiento histórico de Smoke](../smoke-aceptacion.md#ejecutar-en-producción) · [Versionamiento](../versionamiento.md) · [Seguimiento de implantación #162](https://github.com/brayan11-ga/Acadex/issues/162)
 
 ## 6. Gestión de defectos
 
